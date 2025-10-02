@@ -1,0 +1,62 @@
+import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+import 'package:tekka_flutter_project/core/constants/strings.dart';
+import 'package:tekka_flutter_project/core/constants/ui_values.dart';
+import 'package:tekka_flutter_project/core/services/api_service.dart';
+import 'package:tekka_flutter_project/core/services/session_data.dart';
+import 'package:tekka_flutter_project/models/user/user_model.dart';
+import 'package:tekka_flutter_project/usecases/user_usecase.dart';
+
+class SplashPage extends StatefulWidget {
+  const SplashPage({super.key});
+
+  @override
+  State<SplashPage> createState() => _SplashPageState();
+}
+
+class _SplashPageState extends State<SplashPage> {
+  final UserUsecases _userUsecases = UserUsecases();
+
+  @override
+  void initState() {
+    _checkLogin();
+    super.initState();
+  }
+
+  Future<void> _checkLogin() async {
+    final token = await SessionData.token();
+    if (token.isEmpty) {
+      Future.delayed(const Duration(seconds: 2), () {
+        context.goNamed('login-page');
+      });
+    } else {
+      ApiService.authorizeHeader(token);
+      final User? user = await _userUsecases.getProfileByToken(token);
+      if (user != null) {
+        SessionData.login(token, user.toJson());
+        context.goNamed('home-page');
+      } else {
+        SessionData.logout();
+        context.goNamed('login-page');
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: Center(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+            Image.asset(AppString.logoApp, height: 250),
+            const CircularProgressIndicator(
+              color: AppColor.primaryColor,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

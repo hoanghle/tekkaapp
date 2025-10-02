@@ -1,0 +1,44 @@
+import 'package:flutter/material.dart';
+
+class AppColor {
+  static const primaryColor = Color(0xff0082FC);
+  static const secondaryColor = Color(0xffC8E4FD);
+  static const tealColor = Color(0xff11E0B2);
+  static const lightBlueColor = Color(0xff0CD6FD);
+  static const darkBlueColor = Color(0xff025BFD);
+  static const greyBorderColor = Color(0xffD9D9D9);
+  static const alertColor = Color(0xffDC0E0E);
+  static const blackColor = Colors.black;
+  static const whiteColor = Colors.white;
+}
+
+class AppPadding {
+  static const pageHorizontalPadding = EdgeInsets.symmetric(horizontal: 16.0);
+}
+
+class AppTextStyle {
+  static const montFont = "Montserrat";
+  static const lableStyle = TextStyle(
+    fontSize: AppValue.defaultFontSize,
+    color: Colors.black,
+    fontWeight: FontWeight.w600,
+    fontFamily: montFont,
+  );
+  static const montStyle = TextStyle(
+    fontFamily: montFont,
+    fontSize: AppValue.defaultFontSize,
+  );
+}
+
+class AppBoxDecoration {
+  static const textFieldBorderRadius = BorderRadius.all(Radius.circular(100.0));
+  static const buttonBorderRadius = BorderRadius.all(Radius.circular(8.0));
+}
+
+class AppValue {
+  static const defaultSpacing = 16.0;
+  static const titleFontSize = 16.0;
+  static const defaultFontSize = 14.0;
+  static const smallFontSize = 12.0;
+  static const smallestFontSize = 10.0;
+}
