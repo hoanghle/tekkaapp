@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:tekka_flutter_project/core/configs/router/app_router.dart';
+import 'package:tekka_flutter_project/core/constants/ui_values.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -15,7 +16,7 @@ class MyApp extends StatelessWidget {
     return MaterialApp.router(
       title: 'Flutter Demo',
       theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
+        colorScheme: ColorScheme.fromSeed(seedColor: AppColor.primaryColor),
         useMaterial3: true,
       ),
       routerConfig: routers,

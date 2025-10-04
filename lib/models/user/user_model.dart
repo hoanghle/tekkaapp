@@ -6,6 +6,7 @@ part 'user_model.freezed.dart';
 
 @freezed
 class User with _$User {
+  @JsonSerializable(explicitToJson: true)
   const factory User({
     @JsonKey(name: "id") @Default(0) int id,
     @JsonKey(name: "username") @Default("") String username,

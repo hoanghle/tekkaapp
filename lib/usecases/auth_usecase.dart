@@ -36,7 +36,6 @@ class AuthUsecases {
           ),
         );
       } else {
-        print("error login: ${data["message"]}");
         return AuthResponse(
           status: data["success"],
           message: data["message"],
@@ -45,6 +44,63 @@ class AuthUsecases {
       }
     } catch (e) {
       print("Error at login usecase: $e");
+      rethrow;
+    }
+  }
+
+  Future<bool> sendForgetPasswordOTP(String email) async {
+    try {
+      final bodyRequest = {"email": email};
+      final Response response = await ApiService()
+          .patch(ApiUrls().apiSendForgetPasswordOTP(), bodyRequest);
+      final Map<String, dynamic> data = json.decode(response.body);
+      return data["success"];
+    } catch (e) {
+      print("Error at send forget password otp usecase: $e");
+      return false;
+    }
+  }
+
+  Future<bool> confirmForgetPasswordOTP({
+    required String email,
+    required String providedCode,
+  }) async {
+    try {
+      final Map<String, dynamic> bodyRequest = {
+        "email": email,
+        "providedCode": providedCode,
+      };
+      final Response response = await ApiService()
+          .post(ApiUrls().apiConfirmForgetPasswordOTP(), bodyRequest);
+      final Map<String, dynamic> data = json.decode(response.body);
+      return data["success"];
+    } catch (e) {
+      print("Error at confirm forget password otp usecase: $e");
+      return false;
+    }
+  }
+
+  Future<AuthResponse> resetPassword({
+    required String email,
+    required String confirmedPassword,
+    required String newPassword,
+  }) async {
+    try {
+      final Map<String, dynamic> bodyRequest = {
+        "email": email,
+        "newPassword": newPassword,
+        "confirmedPassword": confirmedPassword,
+      };
+      final Response response =
+          await ApiService().patch(ApiUrls().apiResetPassword(), bodyRequest);
+      final Map<String, dynamic> data = json.decode(response.body);
+      return AuthResponse(
+        status: data["success"],
+        message: data["message"],
+        user: null,
+      );
+    } catch (e) {
+      print("Error at reset password usecase: $e");
       rethrow;
     }
   }

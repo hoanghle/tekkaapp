@@ -33,6 +33,7 @@ class _SplashPageState extends State<SplashPage> {
       ApiService.authorizeHeader(token);
       final User? user = await _userUsecases.getProfileByToken(token);
       if (user != null) {
+        print("user: ${user.toJson()}");
         SessionData.login(token, user.toJson());
         context.goNamed('home-page');
       } else {
@@ -45,6 +46,7 @@ class _SplashPageState extends State<SplashPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: AppColor.whiteColor,
       body: Center(
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,

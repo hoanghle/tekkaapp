@@ -9,7 +9,10 @@ class ApiUrls {
 
   // authentication
   Uri apiLogin() => Uri.parse('$baseUrl/api/auth/login');
+  Uri apiSendForgetPasswordOTP() => Uri.parse('$baseUrl/api/auth/send-forgot-password-code');
+  Uri apiConfirmForgetPasswordOTP() => Uri.parse('$baseUrl/api/auth/confirm-forgot-verification-code');
+  Uri apiResetPassword() => Uri.parse('$baseUrl/api/auth/reset-password');
 
   // user
-  Uri apiGetProfileByToken() => Uri.parse('$baseUrl/api/user/profile');
+  Uri apiGetProfileByToken() => Uri.parse('$baseUrl/api/user/get-profile-by-token');
 }

@@ -38,9 +38,12 @@ class _MyTextFieldState extends State<MyTextField> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          widget.label,
-          style: AppTextStyle.lableStyle.copyWith(fontWeight: FontWeight.w500),
+        Padding(
+          padding: const EdgeInsets.only(left: 12.0),
+          child: Text(
+            widget.label,
+            style: AppTextStyle.lableStyle.copyWith(fontWeight: FontWeight.w500),
+          ),
         ),
         const SizedBox(height: 8.0),
         TextField(
@@ -48,7 +51,7 @@ class _MyTextFieldState extends State<MyTextField> {
           controller: widget.controller,
           keyboardType: widget.keyBoardType ?? TextInputType.text,
           decoration: InputDecoration(
-            contentPadding: const EdgeInsets.symmetric(horizontal: 8.0),
+            contentPadding: const EdgeInsets.only(left: 16.0),
             hintText: widget.initialValue,
             enabledBorder: const OutlineInputBorder(
               borderRadius: AppBoxDecoration.textFieldBorderRadius,
