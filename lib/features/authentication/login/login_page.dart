@@ -68,6 +68,16 @@ class _LoginPageState extends State<LoginPage> {
                   ),
                   child: Image.asset(AppString.logoApp),
                 ),
+                const SizedBox(height: 8),
+                Text(
+                  "Đăng nhập".toUpperCase(),
+                  style: AppTextStyle.montStyle.copyWith(
+                    fontSize: 22,
+                    fontWeight: FontWeight.bold,
+                    color: AppColor.blackColor,
+                  ),
+                ),
+                const SizedBox(height: 32.0),
                 BlocBuilder<LoginBloc, LoginState>(
                   builder: (context, state) {
                     return Column(
