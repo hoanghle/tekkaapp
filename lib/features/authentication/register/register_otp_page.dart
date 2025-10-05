@@ -11,7 +11,6 @@ import 'package:tekka_flutter_project/widgets/my_text_field.dart';
 
 class RegisterOTPPage extends StatefulWidget {
   const RegisterOTPPage({super.key, required this.email});
-
   final String email;
 
   @override
@@ -21,32 +20,10 @@ class RegisterOTPPage extends StatefulWidget {
 class _RegisterOTPPageState extends State<RegisterOTPPage> {
   final TextEditingController _OTPController = TextEditingController();
 
-  Timer? _timer;
-  int _countdown = 0;
-  bool get _canResend => _countdown == 0;
-
   @override
   void dispose() {
-    _timer?.cancel();
     _OTPController.dispose();
     super.dispose();
-  }
-
-  void _startCountdown() {
-    setState(() {
-      _countdown = 30;
-    });
-
-    _timer?.cancel();
-    _timer = Timer.periodic(const Duration(seconds: 1), (timer) {
-      setState(() {
-        if (_countdown > 0) {
-          _countdown--;
-        } else {
-          timer.cancel();
-        }
-      });
-    });
   }
 
   @override
@@ -65,11 +42,12 @@ class _RegisterOTPPageState extends State<RegisterOTPPage> {
                 ));
                 context.goNamed('login-page');
               }
-
               if (state is ResendOTPSuccess) {
-                _startCountdown();
+                context.read<RegisterBloc>().add(
+                  const RegisterEvent.startCountdown()
+                );
                 ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-                  content: Text("Gửi lại thành công! Vui lòng kiểm tra email"),
+                  content: Text("Gửi lại OTP thành công! Vui lòng kiểm tra email"),
                 ));
               }
               if (state is RegisterError) {
@@ -105,6 +83,7 @@ class _RegisterOTPPageState extends State<RegisterOTPPage> {
                   const SizedBox(height: 12.0),
                   Text(
                     "Mã OTP đã được gửi qua email:\n${widget.email}\nVui lòng không được gửi mã cho bất kỳ ai.", //${widget.email}
+                    textAlign: TextAlign.center,
                     style: AppTextStyle.montStyle.copyWith(
                       fontSize: 16,
                       fontWeight: FontWeight.w500,
@@ -114,6 +93,8 @@ class _RegisterOTPPageState extends State<RegisterOTPPage> {
                   const SizedBox(height: 32.0),
                   BlocBuilder<RegisterBloc, RegisterState>(
                     builder: (context, state) {
+                      final countdown = state is Initial ? state.countdown : 0;
+                      final canResend = countdown == 0;
                       return Column(
                         children: [
                           MyTextField(
@@ -128,7 +109,7 @@ class _RegisterOTPPageState extends State<RegisterOTPPage> {
                             alignment: Alignment.bottomRight,
                             child: GestureDetector(
                               onTap: () {
-                                if (!_canResend) {
+                                if (!canResend) {
                                   return;
                                 }
                                 context.read<RegisterBloc>().add(
@@ -136,7 +117,7 @@ class _RegisterOTPPageState extends State<RegisterOTPPage> {
                                         email: widget.email));
                               },
                               child: Text(
-                                _canResend ? "Gửi lại OTP" : "$_countdown giây",
+                                canResend ? "Gửi lại OTP" : "$countdown giây",
                                 style: AppTextStyle.montStyle.copyWith(
                                   color: AppColor.primaryColor,
                                   fontWeight: FontWeight.w600,

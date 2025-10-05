@@ -27,4 +27,7 @@ class RegisterEvent with _$RegisterEvent {
 
   const factory RegisterEvent.resendOTP({required String email}) =
       _RegisterEventResendOTP;
+
+  const factory RegisterEvent.startCountdown() = _RegisterEventStartCountdown;
+  const factory RegisterEvent.tickCountdown() = _RegisterEventTickCountdown;
 }

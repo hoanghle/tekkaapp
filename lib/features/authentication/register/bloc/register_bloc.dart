@@ -13,11 +13,20 @@ part 'register_bloc.freezed.dart';
 
 class RegisterBloc extends Bloc<RegisterEvent, RegisterState> {
   final AuthUsecases _authUsecases = AuthUsecases();
+  Timer? _countdownTimer;
   RegisterBloc() : super(const RegisterState.initial()) {
     on<_RegisterEventRegister>(_handleRegister);
     on<_RegisterEventValidateRegister>(_handleValidateRegister);
     on<_RegisterEventVerifyAccount>(_handleVerifyAccount);
     on<_RegisterEventResendOTP>(_handleResendOTP);
+    on<_RegisterEventStartCountdown>(_handleStartCountdown);
+    on<_RegisterEventTickCountdown>(_handleTickCountdown);
+  }
+
+  @override
+  Future<void> close() {
+    _countdownTimer?.cancel();
+    return super.close();
   }
 
   FutureOr<void> _handleRegister(
@@ -104,6 +113,9 @@ class RegisterBloc extends Bloc<RegisterEvent, RegisterState> {
             email: event.email,
             password: event.password,
             rePassword: event.rePassword));
+      } else {
+        emit(const RegisterState.registerError(
+            "Đã có lỗi xảy ra. Vui lòng thử lại"));
       }
     }
   }
@@ -163,6 +175,43 @@ class RegisterBloc extends Bloc<RegisterEvent, RegisterState> {
       emit(const RegisterState.registerError(
           "Không thành công. Vui lòng thử lại"));
       emit(const RegisterState.initial());
+    }
+  }
+
+  FutureOr<void> _handleStartCountdown(
+    _RegisterEventStartCountdown event,
+    Emitter<RegisterState> emit,
+  ) async {
+    if (state is! Initial) return;
+
+    final initialState = state as Initial;
+    _countdownTimer?.cancel();
+
+    emit(initialState.copyWith(countdown: 30));
+
+    _countdownTimer = Timer.periodic(const Duration(seconds: 1), (timer) {
+      if (!isClosed) {
+        add(const RegisterEvent.tickCountdown()); // Dùng add() thay vì emit()
+      } else {
+        timer.cancel();
+      }
+    });
+  }
+
+  FutureOr<void> _handleTickCountdown(
+    _RegisterEventTickCountdown event,
+    Emitter<RegisterState> emit,
+  ) async {
+    if (state is Initial) {
+      final currentState = state as Initial;
+
+      if (currentState.countdown > 0) {
+        emit(currentState.copyWith(countdown: currentState.countdown - 1));
+      } else {
+        _countdownTimer?.cancel();
+      }
+    } else {
+      _countdownTimer?.cancel();
     }
   }
 }

@@ -32,7 +32,6 @@ final GoRouter routers = GoRouter(
     GoRoute(
       name: 'register-otp-page',
       path: '/register-otp',
-      //builder: (context, state) => const RegisterOTPPage(),
       builder: (context, state){
         final String email = state.uri.queryParameters['email'] ?? "";
         return RegisterOTPPage(email: email);
