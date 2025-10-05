@@ -13,6 +13,11 @@ class ApiUrls {
   Uri apiConfirmForgetPasswordOTP() => Uri.parse('$baseUrl/api/auth/confirm-forgot-verification-code');
   Uri apiResetPassword() => Uri.parse('$baseUrl/api/auth/reset-password');
 
+  Uri apiSendVerificationCode() => Uri.parse('$baseUrl/api/auth/send-verification-code');
+  Uri apiRegister() => Uri.parse('$baseUrl/api/auth/register');
+
+  Uri apiVerifyAccount() => Uri.parse('$baseUrl/api/auth/confirmed-verification-code');
+
   // user
   Uri apiGetProfileByToken() => Uri.parse('$baseUrl/api/user/get-profile-by-token');
 }
