@@ -104,4 +104,65 @@ class AuthUsecases {
       rethrow;
     }
   }
+
+  Future<AuthResponse> register({
+    required String fullName,
+    required String phone,
+    required String email,
+    required String password,
+    required String rePassword,
+  }) async {
+    final Map<String, String> bodyRequest = {
+      "username": fullName,
+      "phoneNumber": phone,
+      "email": email,
+      "password": password,
+      "confirmedPassword": rePassword,
+    };
+    try {
+      final Response response = await ApiService().post(
+        ApiUrls().apiRegister(),
+        bodyRequest,
+      );
+      final Map<String, dynamic> data = json.decode(response.body);
+      return AuthResponse(
+        status: data["success"],
+        message: data["message"],
+        user: null,
+      );
+    } catch (e) {
+      print("Error at register usecase: $e");
+      rethrow;
+    }
+  }
+
+  Future<bool> resendOTP(String email) async {
+    final Response response = await ApiService()
+        .post(ApiUrls().apiSendVerificationCode(), {"email": email.trim()});
+    final Map<String, dynamic> data = json.decode(response.body);
+    return data["success"];
+  }
+
+  Future<AuthResponse> verifyAccount(String email, String otp) async {
+    try {
+      final Response response = await ApiService().post(
+          ApiUrls().apiVerifyAccount(),
+          {"email": email.trim(), "providedCode": otp.trim()});
+      final Map<String, dynamic> data = json.decode(response.body);
+      print("Verify Account Response: $data");
+
+      return AuthResponse(
+        status: data["success"],
+        message: data["message"] ?? "",
+        user: null,
+      );
+    } catch (e) {
+      print("Error at verify account usecase: $e");
+      return AuthResponse(
+        status: false,
+        message: "Có lỗi xảy ra: $e",
+        user: null,
+      );
+    }
+  }
 }
