@@ -24,6 +24,12 @@ class AppTextStyle {
     fontWeight: FontWeight.w600,
     fontFamily: montFont,
   );
+  static const contentStyle = TextStyle(
+    fontSize: AppValue.defaultFontSize,
+    color: Colors.black,
+    fontWeight: FontWeight.w500,
+    fontFamily: montFont,
+  );
   static const montStyle = TextStyle(
     fontFamily: montFont,
     fontSize: AppValue.defaultFontSize,

@@ -32,8 +32,7 @@ class _SplashPageState extends State<SplashPage> {
     } else {
       ApiService.authorizeHeader(token);
       final User? user = await _userUsecases.getProfileByToken(token);
-      if (user != null) {
-        print("user: ${user.toJson()}");
+      if (user != null && user.verified == 1) {
         SessionData.login(token, user.toJson());
         context.goNamed('home-page');
       } else {

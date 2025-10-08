@@ -29,6 +29,7 @@ class AuthUsecases {
       if (data["success"] == true) {
         await SessionData.login(data["data"]["token"], data["data"]["user"]);
         return AuthResponse(
+          statusCode: response.statusCode,
           status: data["success"],
           message: data["message"],
           user: User.fromJson(
@@ -37,6 +38,7 @@ class AuthUsecases {
         );
       } else {
         return AuthResponse(
+          statusCode: response.statusCode,
           status: data["success"],
           message: data["message"],
           user: null,
@@ -95,6 +97,7 @@ class AuthUsecases {
           await ApiService().patch(ApiUrls().apiResetPassword(), bodyRequest);
       final Map<String, dynamic> data = json.decode(response.body);
       return AuthResponse(
+        statusCode: response.statusCode,
         status: data["success"],
         message: data["message"],
         user: null,
@@ -126,6 +129,7 @@ class AuthUsecases {
       );
       final Map<String, dynamic> data = json.decode(response.body);
       return AuthResponse(
+        statusCode: response.statusCode,
         status: data["success"],
         message: data["message"],
         user: null,
@@ -152,6 +156,7 @@ class AuthUsecases {
       print("Verify Account Response: $data");
 
       return AuthResponse(
+        statusCode: response.statusCode,
         status: data["success"],
         message: data["message"] ?? "",
         user: null,
@@ -159,6 +164,7 @@ class AuthUsecases {
     } catch (e) {
       print("Error at verify account usecase: $e");
       return AuthResponse(
+        statusCode: 500,
         status: false,
         message: "Có lỗi xảy ra: $e",
         user: null,

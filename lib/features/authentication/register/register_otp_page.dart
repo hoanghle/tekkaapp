@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -43,11 +41,12 @@ class _RegisterOTPPageState extends State<RegisterOTPPage> {
                 context.goNamed('login-page');
               }
               if (state is ResendOTPSuccess) {
-                context.read<RegisterBloc>().add(
-                  const RegisterEvent.startCountdown()
-                );
+                context
+                    .read<RegisterBloc>()
+                    .add(const RegisterEvent.startCountdown());
                 ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-                  content: Text("Gửi lại OTP thành công! Vui lòng kiểm tra email"),
+                  content:
+                      Text("Gửi lại OTP thành công! Vui lòng kiểm tra email"),
                 ));
               }
               if (state is RegisterError) {
@@ -71,24 +70,29 @@ class _RegisterOTPPageState extends State<RegisterOTPPage> {
                     ),
                     child: Image.asset(AppString.logoApp),
                   ),
-                  const SizedBox(height: 8),
-                  Text(
-                    "Đăng ký".toUpperCase(),
-                    style: AppTextStyle.montStyle.copyWith(
-                      fontSize: 22,
-                      fontWeight: FontWeight.bold,
-                      color: AppColor.blackColor,
+                  const SizedBox(height: 12.0),
+                  RichText(
+                    textAlign: TextAlign.center,
+                    text: TextSpan(
+                      children: [
+                        TextSpan(
+                          text: "Mã OTP đã được gửi qua email ",
+                          style: AppTextStyle.contentStyle.copyWith(fontSize: AppValue.defaultFontSize),
+                        ),
+                        TextSpan(
+                          text: widget.email,
+                          style: AppTextStyle.contentStyle.copyWith(
+                            color: AppColor.primaryColor,
+                            fontWeight: FontWeight.w600,
+                            fontSize: AppValue.defaultFontSize,
+                          ),
+                        ),
+                      ],
                     ),
                   ),
-                  const SizedBox(height: 12.0),
                   Text(
-                    "Mã OTP đã được gửi qua email:\n${widget.email}\nVui lòng không được gửi mã cho bất kỳ ai.", //${widget.email}
-                    textAlign: TextAlign.center,
-                    style: AppTextStyle.montStyle.copyWith(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w500,
-                      color: AppColor.blackColor,
-                    ),
+                    "Vui lòng không gửi mã cho bất kỳ ai!",
+                    style: AppTextStyle.contentStyle.copyWith(fontSize: AppValue.defaultFontSize),
                   ),
                   const SizedBox(height: 32.0),
                   BlocBuilder<RegisterBloc, RegisterState>(
@@ -132,7 +136,7 @@ class _RegisterOTPPageState extends State<RegisterOTPPage> {
                           else
                             MyButton(
                               width: myScreen.width * 0.45,
-                              label: "Đăng ký",
+                              label: "Xác thực",
                               onTap: () {
                                 context.read<RegisterBloc>().add(
                                     RegisterEvent.verifyAccount(

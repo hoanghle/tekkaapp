@@ -1,8 +1,7 @@
 import 'dart:async';
 
-import 'package:bloc/bloc.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
-import 'package:tekka_flutter_project/features/authentication/forget_password/bloc/forget_password_bloc.dart';
 import 'package:tekka_flutter_project/usecases/auth_usecase.dart';
 import 'package:tekka_flutter_project/core/constants/regexes.dart';
 import '../../../../models/auth/auth_response.dart';

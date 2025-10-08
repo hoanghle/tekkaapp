@@ -22,7 +22,7 @@ class LoginBloc extends Bloc<LoginEvent, LoginState> {
   ) async {
     String? emailError;
     String? passwordError;
-
+    
     if (event.email.isEmpty) {
       emailError = "Không được để trống";
     } else if (!AppRegex.emailRegex.hasMatch(event.email.trim())) {
@@ -50,8 +50,10 @@ class LoginBloc extends Bloc<LoginEvent, LoginState> {
         email: event.email.trim(),
         password: event.password.trim(),
       );
-
-      if (authResponse.status == true) {
+      if (authResponse.statusCode == 401) {
+        await _authUsecase.resendOTP(event.email.trim());
+        emit(const LoginState.notVerified());
+      } else if (authResponse.status == true) {
         emit(const LoginState.success());
       } else {
         emit(LoginState.error(authResponse.message));
