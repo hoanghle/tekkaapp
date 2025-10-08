@@ -20,15 +20,12 @@ class AuthUsecases {
       "email": email,
       "password": password,
     };
-    print("bodyRequest: $bodyRequest");
     try {
       final Response response = await ApiService().post(
         ApiUrls().apiLogin(),
         bodyRequest,
       );
-      print("response body: ${response.body}");
       final Map<String, dynamic> data = json.decode(response.body);
-      print("data: $data");
       if (data["success"] == true) {
         await SessionData.login(data["data"]["token"], data["data"]["user"]);
         return AuthResponse(
