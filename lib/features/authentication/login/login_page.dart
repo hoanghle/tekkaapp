@@ -53,6 +53,13 @@ class _LoginPageState extends State<LoginPage> {
                 SnackBar(content: Text(state.message)),
               );
             }
+
+            if (state is NotVerified) {
+              Navigator.pop(context);
+              context.goNamed('register-otp-page', queryParameters: {
+                'email': _emailController.text,
+              });
+            }
           },
           child: Padding(
             padding: AppPadding.pageHorizontalPadding,

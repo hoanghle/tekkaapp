@@ -11,6 +11,7 @@ class LoginState with _$LoginState {
   }) = Loaded;
   const factory LoginState.success() = Success;
   const factory LoginState.error(String message) = Error;
+  const factory LoginState.notVerified() = NotVerified;
 
   const LoginState._();
 

@@ -73,7 +73,7 @@ class _RegisterOTPPageState extends State<RegisterOTPPage> {
                   ),
                   const SizedBox(height: 8),
                   Text(
-                    "Đăng ký".toUpperCase(),
+                    "Nhập OTP".toUpperCase(),
                     style: AppTextStyle.montStyle.copyWith(
                       fontSize: 22,
                       fontWeight: FontWeight.bold,
@@ -132,7 +132,7 @@ class _RegisterOTPPageState extends State<RegisterOTPPage> {
                           else
                             MyButton(
                               width: myScreen.width * 0.45,
-                              label: "Đăng ký",
+                              label: "Xác thực",
                               onTap: () {
                                 context.read<RegisterBloc>().add(
                                     RegisterEvent.verifyAccount(
