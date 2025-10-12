@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:tekka_flutter_project/features/authentication/forget_password/forget_password_page.dart';
 import 'package:tekka_flutter_project/features/authentication/login/login_page.dart';
@@ -5,7 +6,9 @@ import 'package:tekka_flutter_project/features/authentication/register/register_
 import 'package:tekka_flutter_project/features/authentication/register/register_page.dart';
 import 'package:tekka_flutter_project/features/authentication/reset_password/reset_password.dart';
 import 'package:tekka_flutter_project/features/main/home/home_page.dart';
+import 'package:tekka_flutter_project/features/main/person/person_page.dart';
 import 'package:tekka_flutter_project/features/splash/splash_page.dart';
+import 'package:tekka_flutter_project/widgets/my_bottom_nav_bar.dart';
 
 final GoRouter routers = GoRouter(
   routes: [
@@ -13,11 +16,6 @@ final GoRouter routers = GoRouter(
       name: 'splash-page',
       path: '/',
       builder: (context, state) => const SplashPage(),
-    ),
-    GoRoute(
-      name: 'home-page',
-      path: '/home',
-      builder: (context, state) => const HomePage(),
     ),
     GoRoute(
       name: 'login-page',
@@ -30,13 +28,12 @@ final GoRouter routers = GoRouter(
       builder: (context, state) => const RegisterPage(),
     ),
     GoRoute(
-      name: 'register-otp-page',
-      path: '/register-otp',
-      builder: (context, state){
-        final String email = state.uri.queryParameters['email'] ?? "";
-        return RegisterOTPPage(email: email);
-      }
-    ),
+        name: 'register-otp-page',
+        path: '/register-otp',
+        builder: (context, state) {
+          final String email = state.uri.queryParameters['email'] ?? "";
+          return RegisterOTPPage(email: email);
+        }),
     GoRoute(
       name: 'forget-password-page',
       path: '/forget-password',
@@ -48,7 +45,32 @@ final GoRouter routers = GoRouter(
       builder: (context, state) {
         final String email = state.uri.queryParameters['email'] ?? "";
         return ResetPasswordPage(email: email);
-      } ,
+      },
+    ),
+    ShellRoute(
+      builder: (context, state, child) {
+        final location = GoRouter.of(context)
+            .routerDelegate
+            .currentConfiguration
+            .uri
+            .toString();
+        return Scaffold(
+          body: child,
+          bottomNavigationBar: MyBottomNavBar(currentLocation: location),
+        );
+      },
+      routes: [
+        GoRoute(
+          name: 'home-page',
+          path: '/home',
+          builder: (context, state) => const HomePage(),
+        ),
+        GoRoute(
+          name: 'person-page',
+          path: '/person',
+          builder: (context, state) => const PersonPage(),
+        ),
+      ],
     ),
   ],
 );
