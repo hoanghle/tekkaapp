@@ -8,6 +8,7 @@ class AppColor {
   static const darkBlueColor = Color(0xff025BFD);
   static const greyBorderColor = Color(0xffD9D9D9);
   static const greyIconColor = Color(0xff8F8F93);
+  static const greyContentColor = Color(0xffD9D9D9);
   static const alertColor = Color(0xffDC0E0E);
   static const blackColor = Colors.black;
   static const whiteColor = Colors.white;
@@ -35,6 +36,12 @@ class AppTextStyle {
     fontFamily: montFont,
     fontSize: AppValue.defaultFontSize,
   );
+  static const headerStyle = TextStyle(
+    fontFamily: montFont,
+    fontSize: AppValue.headerSize,
+    color: AppColor.blackColor,
+    fontWeight: FontWeight.bold,
+  );
 }
 
 class AppBoxDecoration {
@@ -43,6 +50,7 @@ class AppBoxDecoration {
 }
 
 class AppValue {
+  static const headerSize = 24.0;
   static const defaultSpacing = 16.0;
   static const titleFontSize = 16.0;
   static const defaultFontSize = 14.0;

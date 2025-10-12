@@ -1,13 +1,18 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:tekka_flutter_project/core/services/session_data.dart';
 import 'package:tekka_flutter_project/features/authentication/forget_password/forget_password_page.dart';
 import 'package:tekka_flutter_project/features/authentication/login/login_page.dart';
 import 'package:tekka_flutter_project/features/authentication/register/register_otp_page.dart';
 import 'package:tekka_flutter_project/features/authentication/register/register_page.dart';
 import 'package:tekka_flutter_project/features/authentication/reset_password/reset_password.dart';
 import 'package:tekka_flutter_project/features/main/home/home_page.dart';
-import 'package:tekka_flutter_project/features/main/person/person_page.dart';
+import 'package:tekka_flutter_project/features/main/person_page.dart';
+import 'package:tekka_flutter_project/features/person/customer/policy_page.dart';
+import 'package:tekka_flutter_project/features/person/customer/support_page.dart';
 import 'package:tekka_flutter_project/features/splash/splash_page.dart';
+import 'package:tekka_flutter_project/models/role/role_model.dart';
+import 'package:tekka_flutter_project/models/role/user_role.dart';
 import 'package:tekka_flutter_project/widgets/my_bottom_nav_bar.dart';
 
 final GoRouter routers = GoRouter(
@@ -68,9 +73,23 @@ final GoRouter routers = GoRouter(
         GoRoute(
           name: 'person-page',
           path: '/person',
-          builder: (context, state) => const PersonPage(),
+          builder: (context, state) {
+            final UserRole userRole =
+                SessionData.mine?.role.userRole ?? UserRole.customer;
+            return PersonPage(userRole: userRole);
+          },
         ),
       ],
+    ),
+    GoRoute(
+      name: 'policy-page',
+      path: '/policy',
+      builder: (context, state) => const PolicyPage(),
+    ),
+    GoRoute(
+      name: 'support-page',
+      path: '/support',
+      builder: (context, state) => const SupportPage(),
     ),
   ],
 );
