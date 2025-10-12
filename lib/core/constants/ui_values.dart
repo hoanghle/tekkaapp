@@ -7,6 +7,7 @@ class AppColor {
   static const lightBlueColor = Color(0xff0CD6FD);
   static const darkBlueColor = Color(0xff025BFD);
   static const greyBorderColor = Color(0xffD9D9D9);
+  static const greyIconColor = Color(0xff8F8F93);
   static const alertColor = Color(0xffDC0E0E);
   static const blackColor = Colors.black;
   static const whiteColor = Colors.white;
