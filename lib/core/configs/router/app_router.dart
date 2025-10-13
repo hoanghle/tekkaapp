@@ -9,6 +9,7 @@ import 'package:tekka_flutter_project/features/authentication/reset_password/res
 import 'package:tekka_flutter_project/features/main/home/home_page.dart';
 import 'package:tekka_flutter_project/features/main/person_page.dart';
 import 'package:tekka_flutter_project/features/person/customer/policy_page.dart';
+import 'package:tekka_flutter_project/features/person/customer/profile_page.dart';
 import 'package:tekka_flutter_project/features/person/customer/support_page.dart';
 import 'package:tekka_flutter_project/features/splash/splash_page.dart';
 import 'package:tekka_flutter_project/models/role/role_model.dart';
@@ -90,6 +91,11 @@ final GoRouter routers = GoRouter(
       name: 'support-page',
       path: '/support',
       builder: (context, state) => const SupportPage(),
+    ),
+    GoRoute(
+      name: 'profile-page',
+      path: '/profile',
+      builder: (context, state) => const ProfilePage(),
     ),
   ],
 );

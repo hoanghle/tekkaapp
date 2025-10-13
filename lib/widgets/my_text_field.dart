@@ -8,7 +8,7 @@ class MyTextField extends StatefulWidget {
   final String? errorText;
   final int? maxLines;
   final int? maxLength;
-  final String? initialValue;
+  final String? hintText;
   final bool isReadOnly;
   final TextInputType? keyBoardType;
   final String? prefixIcon;
@@ -21,7 +21,7 @@ class MyTextField extends StatefulWidget {
     this.errorText,
     this.maxLines,
     this.maxLength,
-    this.initialValue,
+    this.hintText,
     this.isReadOnly = false,
     this.keyBoardType,
     this.prefixIcon,
@@ -52,7 +52,7 @@ class _MyTextFieldState extends State<MyTextField> {
           keyboardType: widget.keyBoardType ?? TextInputType.text,
           decoration: InputDecoration(
             contentPadding: const EdgeInsets.only(left: 16.0),
-            hintText: widget.initialValue,
+            hintText: widget.hintText,
             enabledBorder: const OutlineInputBorder(
               borderRadius: AppBoxDecoration.textFieldBorderRadius,
               borderSide: BorderSide(color: AppColor.greyBorderColor, width: 1.0),

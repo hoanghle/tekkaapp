@@ -19,7 +19,9 @@ class PersonPage extends StatelessWidget {
       UserRole.customer: [
         PersonOption(
           title: 'Thay đổi thông tin cá nhân',
-          onTap: () {},
+          onTap: () {
+            context.pushNamed('profile-page');
+          },
         ),
         PersonOption(
           title: 'Kho Voucher',
