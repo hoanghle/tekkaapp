@@ -20,4 +20,7 @@ class ApiUrls {
   Uri apiGetProfileByToken() => Uri.parse('$baseUrl/api/user/get-profile-by-token');
   Uri apiUpdateUserProfileById(int userId) => Uri.parse('$baseUrl/api/user/update-profile-by-id/$userId');
   Uri apiGetAllUsers() => Uri.parse('$baseUrl/api/user/get-all-users');
+  Uri apiActivateUser(int userId) => Uri.parse('$baseUrl/api/user/activate-user/$userId');
+  Uri apiUnactivateUser(int userId) => Uri.parse('$baseUrl/api/user/unactivate-user/$userId');
+  Uri apiChangeRoleUser(int userId) => Uri.parse('$baseUrl/api/user/change-role/$userId');
 }

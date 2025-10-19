@@ -11,4 +11,8 @@ class UserManagementEvent with _$UserManagementEvent {
     int? gender,
   }) = _UpdateProfile;
   const factory UserManagementEvent.changeGender(int value) = _ChangeGender;
+  const factory UserManagementEvent.activateUser(int id) = _ActivateUser;
+  const factory UserManagementEvent.unactivateUser(int id) = _UnactivateUser;
+  const factory UserManagementEvent.chooseRole(int roleId) = _ChooseRole;
+  const factory UserManagementEvent.changeRole(int id, int roleId) = _ChangeRole;
 }

@@ -58,7 +58,9 @@ class PersonPage extends StatelessWidget {
       UserRole.admin: [
         PersonOption(
           title: 'Quản lý người dùng',
-          onTap: () {},
+          onTap: () {
+            context.pushNamed('user-management-page');
+          },
         ),
         PersonOption(
           title: 'Quản lý sản phẩm',

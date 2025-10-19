@@ -10,9 +10,11 @@ import 'package:tekka_flutter_project/widgets/my_text_field.dart';
 
 class ProfilePage extends StatefulWidget {
   final User currentUser;
+  final bool isAdminAccess;
   const ProfilePage({
     super.key,
     required this.currentUser,
+    required this.isAdminAccess,
   });
 
   @override
@@ -73,6 +75,7 @@ class _ProfilePageState extends State<ProfilePage> {
                         label: "Họ và tên",
                         hintText: widget.currentUser.username,
                         errorText: state.userNameError,
+                        isReadOnly: widget.isAdminAccess,
                       ),
                       const SizedBox(height: 24.0),
                       MyTextField(
@@ -86,6 +89,7 @@ class _ProfilePageState extends State<ProfilePage> {
                         label: "Số điện thoại",
                         hintText: widget.currentUser.phoneNumber,
                         errorText: state.phoneNumberError,
+                        isReadOnly: widget.isAdminAccess,
                       ),
                       const SizedBox(height: 16.0),
                       RadioTheme(
@@ -105,8 +109,12 @@ class _ProfilePageState extends State<ProfilePage> {
                               value: 1,
                               groupValue: state.selectedGender,
                               onChanged: (value) {
-                                context.read<UserManagementBloc>().add(
-                                    const UserManagementEvent.changeGender(1));
+                                if (!widget.isAdminAccess) {
+                                  context.read<UserManagementBloc>().add(
+                                        const UserManagementEvent.changeGender(
+                                            1),
+                                      );
+                                }
                               },
                             ),
                             const Text('Nam'),
@@ -115,8 +123,12 @@ class _ProfilePageState extends State<ProfilePage> {
                               value: 0,
                               groupValue: state.selectedGender,
                               onChanged: (value) {
-                                context.read<UserManagementBloc>().add(
-                                    const UserManagementEvent.changeGender(0));
+                                if (!widget.isAdminAccess) {
+                                  context.read<UserManagementBloc>().add(
+                                        const UserManagementEvent.changeGender(
+                                            0),
+                                      );
+                                }
                               },
                             ),
                             const Text('Nữ'),
@@ -129,14 +141,14 @@ class _ProfilePageState extends State<ProfilePage> {
                               child: MyButton(
                                 width: myScreen.width * 0.5,
                                 label: "Lưu",
+                                isDisabled: widget.isAdminAccess,
                                 onTap: () {
                                   context.read<UserManagementBloc>().add(
                                         UserManagementEvent.updateProfile(
                                           userId: widget.currentUser.id,
-                                          userName:
-                                              _nameController.text.isEmpty
-                                                  ? widget.currentUser.username
-                                                  : _nameController.text,
+                                          userName: _nameController.text.isEmpty
+                                              ? widget.currentUser.username
+                                              : _nameController.text,
                                           phoneNumber: _phoneController
                                                   .text.isEmpty
                                               ? widget.currentUser.phoneNumber

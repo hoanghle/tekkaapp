@@ -55,5 +55,66 @@ class UserUsecases {
       print("Error at update user profile usecase: $e");
       rethrow;
     }
-  } 
+  }
+
+  Future<List<User>> getUserList() async {
+    try {
+      final Response response = await ApiService().get(ApiUrls().apiGetAllUsers());
+      final Map<String, dynamic> data = json.decode(response.body);
+      if (data["success"] == true) {
+        return (data["data"] as List).map((e) => User.fromJson(e)).toList();
+      } else {
+        return [];
+      }
+    } catch (e) {
+      print("Error at get user list usecase: $e");
+      rethrow;
+    }
+  }
+
+  Future<User?> activateUser(int id) async {
+    try {
+      final Response response = await ApiService().patch(ApiUrls().apiActivateUser(id), {});
+      final Map<String, dynamic> data = json.decode(response.body);
+      if (data["success"] == true) {
+        return User.fromJson(data["data"]);
+      } else {
+        return null;
+      }
+    } catch (e) {
+      print("Error at activate user usecase: $e");
+      rethrow;
+    }
+  }
+
+  Future<User?> unactivateUser(int id) async {
+    try {
+      final Response response = await ApiService().patch(ApiUrls().apiUnactivateUser(id), {});
+      final Map<String, dynamic> data = json.decode(response.body);
+      if (data["success"] == true) {
+        return User.fromJson(data["data"]);
+      } else {
+        return null;
+      }
+    } catch (e) {
+      print("Error at unactivate user usecase: $e");
+      rethrow;
+    }
+  }
+
+  Future<User?> changeRole(int id, int roleId) async {
+    try {
+      final bodyRequest = {"roleId": roleId};
+      final Response response = await ApiService().patch(ApiUrls().apiChangeRoleUser(id), bodyRequest);
+      final Map<String, dynamic> data = json.decode(response.body);
+      if (data["success"] == true) {
+        return User.fromJson(data["data"]);
+      } else {
+        return null;
+      }
+    } catch (e) {
+      print("Error at change role usecase: $e");
+      rethrow;
+    }
+  }
 }

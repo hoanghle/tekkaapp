@@ -10,6 +10,7 @@ class UserManagementState with _$UserManagementState {
     String? userNameError,
     String? phoneNumberError,
     String? message,
+    int? selectedRoleId,
     @Default(false) bool isLoading,
   }) = Loaded;
   const factory UserManagementState.error(String message) = Error;
@@ -21,6 +22,7 @@ class UserManagementState with _$UserManagementState {
   String? get userNameError => mapOrNull(loaded: (state) => state.userNameError);
   String? get phoneNumberError => mapOrNull(loaded: (state) => state.phoneNumberError);
   int get selectedGender => mapOrNull(loaded: (state) => state.selectedGender) ?? 1;
+  int? get selectedRoleId => mapOrNull(loaded: (state) => state.selectedRoleId);
   bool get isLoading => mapOrNull(loaded: (state) => state.isLoading) ?? false;
   String get errorMessage => mapOrNull(error: (state) => state.message) ?? "";
 }

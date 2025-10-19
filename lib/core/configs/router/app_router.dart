@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:tekka_flutter_project/core/services/session_data.dart';
 import 'package:tekka_flutter_project/features/authentication/forget_password/forget_password_page.dart';
@@ -8,11 +9,12 @@ import 'package:tekka_flutter_project/features/authentication/register/register_
 import 'package:tekka_flutter_project/features/authentication/reset_password/reset_password.dart';
 import 'package:tekka_flutter_project/features/main/home/home_page.dart';
 import 'package:tekka_flutter_project/features/main/person_page.dart';
+import 'package:tekka_flutter_project/features/person/logic/user_management/user_management_bloc.dart';
+import 'package:tekka_flutter_project/features/person/presentation/admin/user_management_page.dart';
 import 'package:tekka_flutter_project/features/person/presentation/policy_page.dart';
 import 'package:tekka_flutter_project/features/person/presentation/profile_page.dart';
 import 'package:tekka_flutter_project/features/person/presentation/support_page.dart';
 import 'package:tekka_flutter_project/features/splash/splash_page.dart';
-import 'package:tekka_flutter_project/models/role/role_model.dart';
 import 'package:tekka_flutter_project/models/role/user_role.dart';
 import 'package:tekka_flutter_project/models/user/user_model.dart';
 import 'package:tekka_flutter_project/widgets/my_bottom_nav_bar.dart';
@@ -98,7 +100,18 @@ final GoRouter routers = GoRouter(
       path: '/profile',
       builder: (context, state) {
         final User currentUser = state.extra as User;
-        return ProfilePage(currentUser: currentUser);
+        final bool isAdminAccess = SessionData.mine?.role == UserRole.admin;
+        return ProfilePage(currentUser: currentUser, isAdminAccess: isAdminAccess);
+      },
+    ),
+    GoRoute(
+      name: 'user-management-page',
+      path: '/user-management',
+      builder: (context, state) {
+        return BlocProvider(
+          create: (context) => UserManagementBloc()..add(const UserManagementEvent.getUsers()),
+          child: const UserManagementPage(),
+        );
       },
     ),
   ],

@@ -14,10 +14,16 @@ part 'user_management_bloc.freezed.dart';
 class UserManagementBloc
     extends Bloc<UserManagementEvent, UserManagementState> {
   final UserUsecases _userUsecases = UserUsecases();
+  List<User> originalUserList = [];
   UserManagementBloc() : super(const UserManagementState.initial()) {
     on<_Started>(_handleStarted);
+    on<_GetUsers>(_handleGetUsers);
     on<_UpdateProfile>(_handleUpdateProfile);
     on<_ChangeGender>(_handleChangeGender);
+    on<_ActivateUser>(_handleActivateUser);
+    on<_UnactivateUser>(_handleUnactivateUser);
+    on<_ChooseRole>(_handleChooseRole);
+    on<_ChangeRole>(_handleChangeRole);
   }
 
   FutureOr<void> _handleStarted(
@@ -36,7 +42,6 @@ class UserManagementBloc
       if (state is Loaded) {
         final loadedState = state as Loaded;
         String? phoneNumberError;
-        print("phone number: ${event.phoneNumber}");
         if (event.phoneNumber != null &&
             !AppRegex.phoneRegex.hasMatch(event.phoneNumber!)) {
           phoneNumberError = "Số điện thoại không đúng định dạng!";
@@ -88,6 +93,135 @@ class UserManagementBloc
       print("Error at change gender usecase: $e");
       emit(const UserManagementState.error(
           "There's something wrong. Please try again"));
+    }
+  }
+
+  FutureOr<void> _handleGetUsers(
+    _GetUsers event,
+    Emitter<UserManagementState> emit,
+  ) async {
+    try {
+      emit(const UserManagementState.loading());
+      final List<User> users = await _userUsecases.getUserList();
+      originalUserList = users;
+      emit(UserManagementState.loaded(users: users));
+    } catch (e) {
+      print("Error at get users usecase: $e");
+      emit(const UserManagementState.error(
+          "There's something wrong. Please try again"));
+    }
+  }
+
+  FutureOr<void> _handleActivateUser(
+    _ActivateUser event,
+    Emitter<UserManagementState> emit,
+  ) async {
+    try {
+      if (state is Loaded) {
+        final loadedState = state as Loaded;
+        final User? user = await _userUsecases.activateUser(event.id);
+        if (user != null) {
+          final updatedUsers = state.users.map((u) {
+            if (u.id == event.id) {
+              return u.copyWith(isActive: 1);
+            }
+            return u;
+          }).toList();
+          emit(loadedState.copyWith(message: "Cập nhật thành công!"));
+          emit(loadedState.copyWith(
+            users: updatedUsers,
+            message: null,
+          ));
+        } else {
+          emit(loadedState.copyWith(
+              message: "Đã có lỗi xảy ra. Vui lòng thử lại!"));
+        }
+      }
+    } catch (e) {
+      print("Error at activate user usecase: $e");
+      emit(const UserManagementState.error(
+          "Đã có lỗi xảy ra. Vui lòng thử lại!"));
+    }
+  }
+
+  FutureOr<void> _handleUnactivateUser(
+    _UnactivateUser event,
+    Emitter<UserManagementState> emit,
+  ) async {
+    try {
+      if (state is Loaded) {
+        final loadedState = state as Loaded;
+        final User? user = await _userUsecases.unactivateUser(event.id);
+        if (user != null) {
+          final updatedUsers = state.users.map((u) {
+            if (u.id == event.id) {
+              return u.copyWith(isActive: 0);
+            }
+            return u;
+          }).toList();
+          emit(loadedState.copyWith(message: "Cập nhật thành công!"));
+          emit(loadedState.copyWith(
+            users: updatedUsers,
+            message: null,
+          ));
+        } else {
+          emit(loadedState.copyWith(
+              message: "Đã có lỗi xảy ra. Vui lòng thử lại!"));
+        }
+      }
+    } catch (e) {
+      print("Error at unactivate user usecase: $e");
+      emit(const UserManagementState.error(
+          "Đã có lỗi xảy ra. Vui lòng thử lại!"));
+    }
+  }
+
+  FutureOr<void> _handleChooseRole(
+    _ChooseRole event,
+    Emitter<UserManagementState> emit,
+  ) async {
+    try {
+      if (state is Loaded) {
+        final loadedState = state as Loaded;
+        emit(loadedState.copyWith(selectedRoleId: event.roleId));
+      }
+    } catch (e) {
+      print("Error at choose role usecase: $e");
+      emit(const UserManagementState.error(
+          "There's something wrong. Please try again"));
+    }
+  }
+
+  FutureOr<void> _handleChangeRole(
+    _ChangeRole event,
+    Emitter<UserManagementState> emit,
+  ) async {
+    try {
+      if (state is Loaded) {
+        final loadedState = state as Loaded;
+        final User? user =
+            await _userUsecases.changeRole(event.id, event.roleId);
+        if (user != null) {
+          final updatedUsers = state.users.map((u) {
+            if (u.id == event.id) {
+              return u.copyWith(role: userRoleFromJson(event.roleId));
+            }
+            return u;
+          }).toList();
+          emit(loadedState.copyWith(message: "Cập nhật thành công!"));
+          emit(loadedState.copyWith(
+            users: updatedUsers,
+            message: null,
+          ));
+        } else {
+          emit(loadedState.copyWith(
+              message: "Đã có lỗi xảy ra. Vui lòng thử lại!"));
+        }
+      }
+    } catch (e) {
+      print("Error at change role usecase: $e");
+      emit(const UserManagementState.error(
+          "Đã có lỗi xảy ra. Vui lòng thử lại!"));
     }
   }
 }
