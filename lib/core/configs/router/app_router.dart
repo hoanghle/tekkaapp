@@ -8,12 +8,13 @@ import 'package:tekka_flutter_project/features/authentication/register/register_
 import 'package:tekka_flutter_project/features/authentication/reset_password/reset_password.dart';
 import 'package:tekka_flutter_project/features/main/home/home_page.dart';
 import 'package:tekka_flutter_project/features/main/person_page.dart';
-import 'package:tekka_flutter_project/features/person/customer/policy_page.dart';
-import 'package:tekka_flutter_project/features/person/customer/profile_page.dart';
-import 'package:tekka_flutter_project/features/person/customer/support_page.dart';
+import 'package:tekka_flutter_project/features/person/presentation/policy_page.dart';
+import 'package:tekka_flutter_project/features/person/presentation/profile_page.dart';
+import 'package:tekka_flutter_project/features/person/presentation/support_page.dart';
 import 'package:tekka_flutter_project/features/splash/splash_page.dart';
 import 'package:tekka_flutter_project/models/role/role_model.dart';
 import 'package:tekka_flutter_project/models/role/user_role.dart';
+import 'package:tekka_flutter_project/models/user/user_model.dart';
 import 'package:tekka_flutter_project/widgets/my_bottom_nav_bar.dart';
 
 final GoRouter routers = GoRouter(
@@ -76,7 +77,7 @@ final GoRouter routers = GoRouter(
           path: '/person',
           builder: (context, state) {
             final UserRole userRole =
-                SessionData.mine?.role.userRole ?? UserRole.customer;
+                SessionData.mine?.role ?? UserRole.customer;
             return PersonPage(userRole: userRole);
           },
         ),
@@ -95,7 +96,10 @@ final GoRouter routers = GoRouter(
     GoRoute(
       name: 'profile-page',
       path: '/profile',
-      builder: (context, state) => const ProfilePage(),
+      builder: (context, state) {
+        final User currentUser = state.extra as User;
+        return ProfilePage(currentUser: currentUser);
+      },
     ),
   ],
 );

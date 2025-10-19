@@ -24,10 +24,10 @@ class SessionData {
   }
 
   static Future<void> login(String token, Map<String, dynamic> data) async {
+    print("data in session: $data");
     final User myInformation = User.fromJson(data);
     _mine = myInformation;
     print("username: ${myInformation.username}");
-    print("role: ${myInformation.role.name}");
     ApiService.authorizeHeader(token);
     await setToken(token);
   }

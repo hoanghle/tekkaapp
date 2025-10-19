@@ -3,7 +3,6 @@ import 'package:go_router/go_router.dart';
 import 'package:tekka_flutter_project/core/constants/strings.dart';
 import 'package:tekka_flutter_project/core/constants/ui_values.dart';
 import 'package:tekka_flutter_project/core/services/session_data.dart';
-import 'package:tekka_flutter_project/models/role/role_model.dart';
 import 'package:tekka_flutter_project/models/role/user_role.dart';
 
 class PersonPage extends StatelessWidget {
@@ -20,7 +19,7 @@ class PersonPage extends StatelessWidget {
         PersonOption(
           title: 'Thay đổi thông tin cá nhân',
           onTap: () {
-            context.pushNamed('profile-page');
+            context.pushNamed('profile-page', extra: SessionData.mine);
           },
         ),
         PersonOption(
@@ -144,7 +143,7 @@ class PersonPage extends StatelessWidget {
     BuildContext context,
     Map<UserRole, List<PersonOption>> roleOptions,
   ) {
-    final currentRole = SessionData.mine?.role.userRole ?? UserRole.customer;
+    final currentRole = SessionData.mine?.role ?? UserRole.customer;
     final options = roleOptions[currentRole] ?? [];
 
     return Column(
@@ -167,7 +166,7 @@ class PersonPage extends StatelessWidget {
               ),
               const SizedBox(height: 4),
               Text(
-                SessionData.mine?.role.userRole == UserRole.customer
+                SessionData.mine?.role == UserRole.customer
                     ? "Khách hàng"
                     : "Admin",
                 style: AppTextStyle.montStyle.copyWith(
