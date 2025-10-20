@@ -28,7 +28,9 @@ class PersonPage extends StatelessWidget {
         ),
         PersonOption(
           title: 'Đổi mật khẩu',
-          onTap: () {},
+          onTap: () {
+            context.pushNamed('change-password-page');
+          },
         ),
         PersonOption(
           title: "Chính sách và điều khoản",

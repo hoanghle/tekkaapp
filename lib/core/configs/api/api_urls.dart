@@ -15,6 +15,7 @@ class ApiUrls {
   Uri apiSendVerificationCode() => Uri.parse('$baseUrl/api/auth/send-verification-code');
   Uri apiRegister() => Uri.parse('$baseUrl/api/auth/register');
   Uri apiVerifyAccount() => Uri.parse('$baseUrl/api/auth/confirmed-verification-code');
+  Uri apiChangePassword() => Uri.parse('$baseUrl/api/auth/change-password');
 
   // user
   Uri apiGetProfileByToken() => Uri.parse('$baseUrl/api/user/get-profile-by-token');

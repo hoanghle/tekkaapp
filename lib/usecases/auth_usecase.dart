@@ -171,4 +171,25 @@ class AuthUsecases {
       );
     }
   }
+
+  Future<bool> changePassword({
+    required String oldPassword,
+    required String newPassword,
+    required String confirmedPassword,
+  }) async {
+    try {
+      final bodyRequest = {
+        "oldPassword": oldPassword,
+        "newPassword": newPassword,
+        "confirmedPassword": confirmedPassword
+      };
+      final Response response =
+          await ApiService().patch(ApiUrls().apiChangePassword(), bodyRequest);
+      final Map<String, dynamic> data = json.decode(response.body);
+      return data["success"];
+    } catch (e) {
+      print("Error at change password usecase: $e");
+      rethrow;
+    }
+  }
 }
