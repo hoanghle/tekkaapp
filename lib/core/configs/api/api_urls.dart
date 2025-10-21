@@ -16,6 +16,12 @@ class ApiUrls {
   Uri apiRegister() => Uri.parse('$baseUrl/api/auth/register');
   Uri apiVerifyAccount() => Uri.parse('$baseUrl/api/auth/confirmed-verification-code');
 
+  //category
+  Uri apiGetAllCategories() => Uri.parse("$baseUrl/api/category/get-all-categories");
+  Uri apiCreateCategory() => Uri.parse("$baseUrl/api/category/create-category");
+  Uri apiDeleteCategory(int id) => Uri.parse("$baseUrl/api/category/delete-category/$id");
+  Uri apiGetAllAttributes() => Uri.parse("$baseUrl/api/attribute/get-all-attributes");
+  Uri apiAddAttributeToCategory() => Uri.parse("$baseUrl/api/category-attributes/bulk");
   // user
   Uri apiGetProfileByToken() => Uri.parse('$baseUrl/api/user/get-profile-by-token');
 }

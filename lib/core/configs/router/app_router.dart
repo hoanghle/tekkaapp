@@ -7,6 +7,9 @@ import 'package:tekka_flutter_project/features/authentication/reset_password/res
 import 'package:tekka_flutter_project/features/main/home/home_page.dart';
 import 'package:tekka_flutter_project/features/splash/splash_page.dart';
 
+import '../../../features/category/add_attribute_to_category_page.dart';
+import '../../../features/category/create_category_page.dart';
+
 final GoRouter routers = GoRouter(
   routes: [
     GoRoute(
@@ -30,13 +33,12 @@ final GoRouter routers = GoRouter(
       builder: (context, state) => const RegisterPage(),
     ),
     GoRoute(
-      name: 'register-otp-page',
-      path: '/register-otp',
-      builder: (context, state){
-        final String email = state.uri.queryParameters['email'] ?? "";
-        return RegisterOTPPage(email: email);
-      }
-    ),
+        name: 'register-otp-page',
+        path: '/register-otp',
+        builder: (context, state) {
+          final String email = state.uri.queryParameters['email'] ?? "";
+          return RegisterOTPPage(email: email);
+        }),
     GoRoute(
       name: 'forget-password-page',
       path: '/forget-password',
@@ -48,7 +50,19 @@ final GoRouter routers = GoRouter(
       builder: (context, state) {
         final String email = state.uri.queryParameters['email'] ?? "";
         return ResetPasswordPage(email: email);
-      } ,
+      },
     ),
+    GoRoute(
+      name: 'create-category-page',
+      path: '/create-category',
+      builder: (context, state) => const CreateCategoryPage(),
+    ),
+    GoRoute(
+        name: 'add-attribute-to-category-page',
+        path: '/add-attribute-to-category/:id',
+        builder: (context, state) {
+          final id = int.parse(state.pathParameters['id']!);
+          return AddAttributeToCategoryPage(categoryId: id);
+        }),
   ],
 );

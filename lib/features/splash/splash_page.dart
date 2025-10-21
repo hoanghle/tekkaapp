@@ -27,7 +27,7 @@ class _SplashPageState extends State<SplashPage> {
     final token = await SessionData.token();
     if (token.isEmpty) {
       Future.delayed(const Duration(seconds: 2), () {
-        context.goNamed('login-page');
+        context.goNamed('create-category-page');
       });
     } else {
       ApiService.authorizeHeader(token);
