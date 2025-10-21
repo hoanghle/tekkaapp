@@ -23,6 +23,12 @@ class PersonPage extends StatelessWidget {
           },
         ),
         PersonOption(
+          title: 'Địa điểm giao hàng',
+          onTap: () {
+            context.pushNamed('address-page');
+          }
+        ),
+        PersonOption(
           title: 'Kho Voucher',
           onTap: () {},
         ),

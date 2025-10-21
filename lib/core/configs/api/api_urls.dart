@@ -24,4 +24,13 @@ class ApiUrls {
   Uri apiActivateUser(int userId) => Uri.parse('$baseUrl/api/user/activate-user/$userId');
   Uri apiUnactivateUser(int userId) => Uri.parse('$baseUrl/api/user/unactivate-user/$userId');
   Uri apiChangeRoleUser(int userId) => Uri.parse('$baseUrl/api/user/change-role/$userId');
+
+  // address
+  Uri apiGetProvinces() => Uri.parse("$baseUrl/api/location/get-provinces");
+  Uri apiGetDistricts(String provinceCode) => Uri.parse("$baseUrl/api/location/get-districts?provinceCode=$provinceCode");
+  Uri apiGetWards(String districtCode) => Uri.parse("$baseUrl/api/location/get-wards?districtCode=$districtCode");
+  // Uri apiGetAddressByUserId(int userId) => Uri.parse("$baseUrl/api/address/get-address-by-user-id/$userId");
+  // Uri apiCreateAddress() => Uri.parse("$baseUrl/api/address/create-address");
+  // Uri apiUpdateAddress(int addressId) => Uri.parse("$baseUrl/api/address/update-address/$addressId");
+  // Uri apiDeleteAddress(int addressId) => Uri.parse("$baseUrl/api/address/delete-address/$addressId");
 }

@@ -4,6 +4,9 @@ import 'package:http/http.dart';
 import 'package:tekka_flutter_project/core/configs/api/api_urls.dart';
 import 'package:tekka_flutter_project/core/services/api_service.dart';
 import 'package:tekka_flutter_project/core/services/session_data.dart';
+import 'package:tekka_flutter_project/models/address/district_model.dart';
+import 'package:tekka_flutter_project/models/address/province_model.dart';
+import 'package:tekka_flutter_project/models/address/ward_model.dart';
 import 'package:tekka_flutter_project/models/user/user_model.dart';
 
 class UserUsecases {
@@ -114,6 +117,51 @@ class UserUsecases {
       }
     } catch (e) {
       print("Error at change role usecase: $e");
+      rethrow;
+    }
+  }
+
+  Future<List<Province>> getAllProvinces() async {
+    try {
+      final Response response = await ApiService().get(ApiUrls().apiGetProvinces());
+      final Map<String, dynamic> data = json.decode(response.body);
+      if (data["success"] == true) {
+        return (data["data"] as List).map((e) => Province.fromJson(e)).toList();
+      } else {
+        return [];
+      }
+    } catch (e) {
+      print("Error at get all provinces usecase: $e");
+      rethrow;
+    }
+  }
+
+  Future<List<District>> getAllDistrict(String provinceCode) async {
+    try {
+      final Response response = await ApiService().get(ApiUrls().apiGetDistricts(provinceCode));
+      final Map<String, dynamic> data = json.decode(response.body);
+      if (data["success"] == true) {
+        return (data["data"] as List).map((e) => District.fromJson(e)).toList();
+      } else {
+        return [];
+      }
+    } catch (e) {
+      print("Error at get all district usecase: $e");
+      rethrow;
+    }
+  }
+
+  Future<List<Ward>> getAllWards(String districtCode) async {
+    try {
+      final Response response = await ApiService().get(ApiUrls().apiGetWards(districtCode));
+      final Map<String, dynamic> data = json.decode(response.body);
+      if (data["success"] == true) {
+        return (data["data"] as List).map((e) => Ward.fromJson(e)).toList();
+      } else {
+        return [];
+      }
+    } catch (e) {
+      print("Error at get all wards usecase: $e");
       rethrow;
     }
   }

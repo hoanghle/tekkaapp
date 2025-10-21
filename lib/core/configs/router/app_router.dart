@@ -9,7 +9,10 @@ import 'package:tekka_flutter_project/features/authentication/register/register_
 import 'package:tekka_flutter_project/features/authentication/reset_password/reset_password.dart';
 import 'package:tekka_flutter_project/features/main/home/home_page.dart';
 import 'package:tekka_flutter_project/features/main/person_page.dart';
+import 'package:tekka_flutter_project/features/person/logic/update_address/update_address_bloc.dart';
 import 'package:tekka_flutter_project/features/person/logic/user_management/user_management_bloc.dart';
+import 'package:tekka_flutter_project/features/person/presentation/address/add_address_page.dart';
+import 'package:tekka_flutter_project/features/person/presentation/address/address_page.dart';
 import 'package:tekka_flutter_project/features/person/presentation/admin/user_management_page.dart';
 import 'package:tekka_flutter_project/features/person/presentation/change_password_page.dart';
 import 'package:tekka_flutter_project/features/person/presentation/policy_page.dart';
@@ -102,7 +105,8 @@ final GoRouter routers = GoRouter(
       builder: (context, state) {
         final User currentUser = state.extra as User;
         final bool isAdminAccess = SessionData.mine?.role == UserRole.admin;
-        return ProfilePage(currentUser: currentUser, isAdminAccess: isAdminAccess);
+        return ProfilePage(
+            currentUser: currentUser, isAdminAccess: isAdminAccess);
       },
     ),
     GoRoute(
@@ -110,7 +114,8 @@ final GoRouter routers = GoRouter(
       path: '/user-management',
       builder: (context, state) {
         return BlocProvider(
-          create: (context) => UserManagementBloc()..add(const UserManagementEvent.getUsers()),
+          create: (context) =>
+              UserManagementBloc()..add(const UserManagementEvent.getUsers()),
           child: const UserManagementPage(),
         );
       },
@@ -120,7 +125,24 @@ final GoRouter routers = GoRouter(
       path: '/change-password',
       builder: (context, state) {
         return const ChangePasswordPage();
-      }
+      },
+    ),
+    GoRoute(
+      name: 'address-page',
+      path: '/address',
+      builder: (context, state) {
+        return const AddressPage();
+      },
+    ),
+    GoRoute(
+      name: 'add-address-page',
+      path: '/add-address',
+      builder: (context, state) {
+        return BlocProvider(
+          create: (context) => UpdateAddressBloc(),
+          child: const AddAddressPage(),
+        );
+      },
     ),
   ],
 );
