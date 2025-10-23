@@ -6,6 +6,7 @@ import 'package:tekka_flutter_project/core/services/api_service.dart';
 import 'package:tekka_flutter_project/core/services/session_data.dart';
 import 'package:tekka_flutter_project/models/address/district_model.dart';
 import 'package:tekka_flutter_project/models/address/province_model.dart';
+import 'package:tekka_flutter_project/models/address/user_address_model.dart';
 import 'package:tekka_flutter_project/models/address/ward_model.dart';
 import 'package:tekka_flutter_project/models/user/user_model.dart';
 
@@ -39,11 +40,14 @@ class UserUsecases {
   }) async {
     try {
       final Map<String, dynamic> bodyRequest = {};
-      if (userName != null && userName.isNotEmpty) bodyRequest["username"] = userName;
-      if (phoneNumber != null && phoneNumber.isNotEmpty) bodyRequest["phoneNumber"] = phoneNumber;
+      if (userName != null && userName.isNotEmpty)
+        bodyRequest["username"] = userName;
+      if (phoneNumber != null && phoneNumber.isNotEmpty)
+        bodyRequest["phoneNumber"] = phoneNumber;
       if (gender != null) bodyRequest["gender"] = gender;
       print("body request: $bodyRequest");
-      final Response response = await ApiService().put(ApiUrls().apiUpdateUserProfileById(userId), bodyRequest);
+      final Response response = await ApiService()
+          .put(ApiUrls().apiUpdateUserProfileById(userId), bodyRequest);
       final Map<String, dynamic> data = json.decode(response.body);
       if (data["success"] == true) {
         final String token = await SessionData.token();
@@ -62,7 +66,8 @@ class UserUsecases {
 
   Future<List<User>> getUserList() async {
     try {
-      final Response response = await ApiService().get(ApiUrls().apiGetAllUsers());
+      final Response response =
+          await ApiService().get(ApiUrls().apiGetAllUsers());
       final Map<String, dynamic> data = json.decode(response.body);
       if (data["success"] == true) {
         return (data["data"] as List).map((e) => User.fromJson(e)).toList();
@@ -77,7 +82,8 @@ class UserUsecases {
 
   Future<User?> activateUser(int id) async {
     try {
-      final Response response = await ApiService().patch(ApiUrls().apiActivateUser(id), {});
+      final Response response =
+          await ApiService().patch(ApiUrls().apiActivateUser(id), {});
       final Map<String, dynamic> data = json.decode(response.body);
       if (data["success"] == true) {
         return User.fromJson(data["data"]);
@@ -92,7 +98,8 @@ class UserUsecases {
 
   Future<User?> unactivateUser(int id) async {
     try {
-      final Response response = await ApiService().patch(ApiUrls().apiUnactivateUser(id), {});
+      final Response response =
+          await ApiService().patch(ApiUrls().apiUnactivateUser(id), {});
       final Map<String, dynamic> data = json.decode(response.body);
       if (data["success"] == true) {
         return User.fromJson(data["data"]);
@@ -108,7 +115,8 @@ class UserUsecases {
   Future<User?> changeRole(int id, int roleId) async {
     try {
       final bodyRequest = {"roleId": roleId};
-      final Response response = await ApiService().patch(ApiUrls().apiChangeRoleUser(id), bodyRequest);
+      final Response response = await ApiService()
+          .patch(ApiUrls().apiChangeRoleUser(id), bodyRequest);
       final Map<String, dynamic> data = json.decode(response.body);
       if (data["success"] == true) {
         return User.fromJson(data["data"]);
@@ -123,7 +131,8 @@ class UserUsecases {
 
   Future<List<Province>> getAllProvinces() async {
     try {
-      final Response response = await ApiService().get(ApiUrls().apiGetProvinces());
+      final Response response =
+          await ApiService().get(ApiUrls().apiGetProvinces());
       final Map<String, dynamic> data = json.decode(response.body);
       if (data["success"] == true) {
         return (data["data"] as List).map((e) => Province.fromJson(e)).toList();
@@ -138,7 +147,8 @@ class UserUsecases {
 
   Future<List<District>> getAllDistrict(String provinceCode) async {
     try {
-      final Response response = await ApiService().get(ApiUrls().apiGetDistricts(provinceCode));
+      final Response response =
+          await ApiService().get(ApiUrls().apiGetDistricts(provinceCode));
       final Map<String, dynamic> data = json.decode(response.body);
       if (data["success"] == true) {
         return (data["data"] as List).map((e) => District.fromJson(e)).toList();
@@ -153,7 +163,8 @@ class UserUsecases {
 
   Future<List<Ward>> getAllWards(String districtCode) async {
     try {
-      final Response response = await ApiService().get(ApiUrls().apiGetWards(districtCode));
+      final Response response =
+          await ApiService().get(ApiUrls().apiGetWards(districtCode));
       final Map<String, dynamic> data = json.decode(response.body);
       if (data["success"] == true) {
         return (data["data"] as List).map((e) => Ward.fromJson(e)).toList();
@@ -162,6 +173,59 @@ class UserUsecases {
       }
     } catch (e) {
       print("Error at get all wards usecase: $e");
+      rethrow;
+    }
+  }
+
+  Future<List<UserAddress>> getUserAddress(int userId) async {
+    try {
+      final Response response =
+          await ApiService().get(ApiUrls().apiGetAddressesByUserId(userId));
+      final Map<String, dynamic> data = json.decode(response.body);
+      if (data["success"] == true) {
+        return (data["data"] as List)
+            .map((e) => UserAddress.fromJson(e))
+            .toList();
+      } else {
+        return [];
+      }
+    } catch (e) {
+      print("Error at get user address usecase: $e");
+      rethrow;
+    }
+  }
+
+  Future<bool> createNewAddress({
+    required int userId,
+    required String receiverName,
+    required String receiverPhone,
+    required String receiverAddressDetailed,
+    required String provinceCode,
+    required String provinceName,
+    required String districtCode,
+    required String districtName,
+    required String wardCode, 
+    required String wardName,
+    required int isDefault,
+  }) async {
+    try {
+      final Map<String, dynamic> bodyRequest = {
+        "receiverName": receiverName,
+        "receiverPhone": receiverPhone,
+        "receiverAddressDetailed": receiverAddressDetailed,
+        "provinceCode": provinceCode,
+        "provinceName": provinceName,
+        "districtCode": districtCode,
+        "districtName": districtName,
+        "wardCode": wardCode,
+        "wardName": wardName,
+        "isDefault": isDefault
+      };
+      final Response response = await ApiService().post(ApiUrls().apiCreateAddress(userId), bodyRequest);
+      final Map<String, dynamic> data = json.decode(response.body);
+      return data["success"];
+    } catch (e) {
+      print("Error at create new address usecase: $e");
       rethrow;
     }
   }

@@ -1,5 +1,6 @@
 class AppString {
   static const String alertIcon = "assets/images/alert_icon.png";
+  static const String arrowDown = "assets/images/arrow_down.png";
   static const String arrowLeft = "assets/images/arrow_left.png";
   static const String arrowRight = "assets/images/arrow_right.png";
   static const String categoryIcon = "assets/svg/category_icon.svg";

@@ -131,15 +131,21 @@ final GoRouter routers = GoRouter(
       name: 'address-page',
       path: '/address',
       builder: (context, state) {
-        return const AddressPage();
+        return BlocProvider(
+          create: (context) => UpdateAddressBloc()
+            ..add(UpdateAddressEvent.getAllUserAddress(
+                SessionData.mine?.id ?? 0)),
+          child: const AddressPage(),
+        );
       },
     ),
     GoRoute(
       name: 'add-address-page',
       path: '/add-address',
       builder: (context, state) {
-        return BlocProvider(
-          create: (context) => UpdateAddressBloc(),
+        final bloc = state.extra as UpdateAddressBloc;
+        return BlocProvider.value(
+          value: bloc..add(const UpdateAddressEvent.started()),
           child: const AddAddressPage(),
         );
       },

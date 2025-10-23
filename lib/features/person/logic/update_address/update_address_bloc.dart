@@ -2,8 +2,11 @@ import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
+import 'package:tekka_flutter_project/core/constants/regexes.dart';
+import 'package:tekka_flutter_project/core/services/session_data.dart';
 import 'package:tekka_flutter_project/models/address/district_model.dart';
 import 'package:tekka_flutter_project/models/address/province_model.dart';
+import 'package:tekka_flutter_project/models/address/user_address_model.dart';
 import 'package:tekka_flutter_project/models/address/ward_model.dart';
 import 'package:tekka_flutter_project/usecases/user_usecase.dart';
 
@@ -14,9 +17,35 @@ part 'update_address_bloc.freezed.dart';
 class UpdateAddressBloc extends Bloc<UpdateAddressEvent, UpdateAddressState> {
   final UserUsecases _userUsecases = UserUsecases();
   UpdateAddressBloc() : super(const UpdateAddressState.initial()) {
+    on<_Started>(_handleStarted);
     on<_GetProvinces>(_handleGetProvinces);
     on<_GetDistricts>(_handleGetDistricts);
     on<_GetWards>(_handleGetWards);
+    on<_ChooseProvince>(_handleChooseProvince);
+    on<_ChooseDistrict>(_handleChooseDistrict);
+    on<_ToggleDefaultAddress>(_handleToggleDefaultAddress);
+    on<_GetAllUserAddress>(_handleGetAllUserAddress);
+    on<_CreateAddress>(_handleCreateAddress);
+  }
+
+  FutureOr<void> _handleStarted(
+    _Started event,
+    Emitter<UpdateAddressState> emit,
+  ) async {
+    try {
+      final provinces = await _userUsecases.getAllProvinces();
+      final district = await _userUsecases.getAllDistrict(provinces.first.code);
+      final ward = await _userUsecases.getAllWards(district.first.code);
+      emit(UpdateAddressState.loaded(
+        provinces: provinces,
+        districts: district,
+        wards: ward,
+      ));
+    } catch (e) {
+      print("Error at started event : $e");
+      emit(const UpdateAddressState.error(
+          "Đã có lỗi xảy ra, vui lòng thử lại!"));
+    }
   }
 
   FutureOr<void> _handleGetProvinces(
@@ -24,13 +53,16 @@ class UpdateAddressBloc extends Bloc<UpdateAddressEvent, UpdateAddressState> {
     Emitter<UpdateAddressState> emit,
   ) async {
     try {
-      final List<Province> provinces = await _userUsecases.getAllProvinces();
-      if (provinces.isEmpty) {
-        emit(const UpdateAddressState.loaded(
-            message: "Tải danh sách Tỉnh/Thành phố thất bại!"));
-        emit(const UpdateAddressState.loaded(message: null));
-      } else {
-        emit(UpdateAddressState.loaded(provinces: provinces));
+      if (state is Loaded) {
+        final loadedState = state as Loaded;
+        final List<Province> provinces = await _userUsecases.getAllProvinces();
+        if (provinces.isEmpty) {
+          emit(loadedState.copyWith(
+              message: "Tải danh sách Tỉnh/Thành phố thất bại!"));
+          emit(loadedState.copyWith(message: null));
+        } else {
+          emit(loadedState.copyWith(provinces: provinces));
+        }
       }
     } catch (e) {
       print("Error at get provinces bloc: $e");
@@ -44,14 +76,17 @@ class UpdateAddressBloc extends Bloc<UpdateAddressEvent, UpdateAddressState> {
     Emitter<UpdateAddressState> emit,
   ) async {
     try {
-      final List<District> districts =
-          await _userUsecases.getAllDistrict(event.provinceId);
-      if (districts.isEmpty) {
-        emit(const UpdateAddressState.loaded(
-            message: "Tải danh sách Quận/Huyện thất bại!"));
-        emit(const UpdateAddressState.loaded(message: null));
-      } else {
-        emit(UpdateAddressState.loaded(districts: districts));
+      if (state is Loaded) {
+        final loadedState = state as Loaded;
+        final List<District> districts =
+            await _userUsecases.getAllDistrict(event.provinceId);
+        if (districts.isEmpty) {
+          emit(loadedState.copyWith(
+              message: "Tải danh sách Quận/Huyện thất bại!"));
+          emit(loadedState.copyWith(message: null));
+        } else {
+          emit(loadedState.copyWith(districts: districts));
+        }
       }
     } catch (e) {
       print("Error at get districts bloc: $e");
@@ -65,18 +100,171 @@ class UpdateAddressBloc extends Bloc<UpdateAddressEvent, UpdateAddressState> {
     Emitter<UpdateAddressState> emit,
   ) async {
     try {
-      final List<Ward> wards = await _userUsecases.getAllWards(event.districtId);
-      if (wards.isEmpty) {
-        emit(const UpdateAddressState.loaded(
-            message: "Tải danh sách Xã/Phuong thất bại!"));
-        emit(const UpdateAddressState.loaded(message: null));
-      } else {
-        emit(UpdateAddressState.loaded(wards: wards));
+      if (state is Loaded) {
+        final loadedState = state as Loaded;
+        final List<Ward> wards =
+            await _userUsecases.getAllWards(event.districtId);
+        if (wards.isEmpty) {
+          emit(loadedState.copyWith(
+              message: "Tải danh sách Xã/Phường thất bại!"));
+          emit(loadedState.copyWith(message: null));
+        } else {
+          emit(loadedState.copyWith(wards: wards));
+        }
       }
     } catch (e) {
       print("Error at get provinces bloc: $e");
       emit(const UpdateAddressState.error(
           "Đã có lỗi xảy ra, vui lòng thử lại!"));
+    }
+  }
+
+  FutureOr<void> _handleChooseProvince(
+    _ChooseProvince event,
+    Emitter<UpdateAddressState> emit,
+  ) async {
+    try {
+      if (state is Loaded) {
+        final loadedState = state as Loaded;
+        final List<District> districts =
+            await _userUsecases.getAllDistrict(event.province.code);
+        if (districts.isEmpty) {
+          emit(loadedState.copyWith(message: "Tải danh sách thất bại!"));
+          emit(loadedState.copyWith(message: null));
+        } else {
+          emit(loadedState.copyWith(districts: districts));
+        }
+      }
+    } catch (e) {
+      print("Error at choose provinces bloc: $e");
+      emit(const UpdateAddressState.error(
+          "Đã có lỗi xảy ra, vui lòng thử lại!"));
+    }
+  }
+
+  FutureOr<void> _handleChooseDistrict(
+    _ChooseDistrict event,
+    Emitter<UpdateAddressState> emit,
+  ) async {
+    try {
+      if (state is Loaded) {
+        final loadedState = state as Loaded;
+        final List<Ward> wards =
+            await _userUsecases.getAllWards(event.district.code);
+        if (wards.isEmpty) {
+          emit(loadedState.copyWith(message: "Tải danh sách thất bại!"));
+          emit(loadedState.copyWith(message: null));
+        } else {
+          emit(loadedState.copyWith(wards: wards));
+        }
+      }
+    } catch (e) {
+      print("Error at choose district bloc: $e");
+      emit(const UpdateAddressState.error(
+          "Đã có lỗi xảy ra, vui lòng thử lại!"));
+    }
+  }
+
+  FutureOr<void> _handleToggleDefaultAddress(
+    _ToggleDefaultAddress event,
+    Emitter<UpdateAddressState> emit,
+  ) async {
+    if (state is Loaded) {
+      final loadedState = state as Loaded;
+      emit(loadedState.copyWith(isSelectedDefault: event.value));
+    }
+  }
+
+  FutureOr<void> _handleGetAllUserAddress(
+    _GetAllUserAddress event,
+    Emitter<UpdateAddressState> emit,
+  ) async {
+    try {
+      emit(const UpdateAddressState.initial());
+      final List<UserAddress> listUserAddress =
+          await _userUsecases.getUserAddress(event.userId);
+      emit(UpdateAddressState.loaded(listUserAddress: listUserAddress));
+    } catch (e) {
+      print("Error at get all user address bloc: $e");
+      emit(
+          const UpdateAddressState.error("Đã có lỗi xảy ra, vui lòng thử lại"));
+    }
+  }
+
+  FutureOr<void> _handleCreateAddress(
+    _CreateAddress event,
+    Emitter<UpdateAddressState> emit,
+  ) async {
+    try {
+      String? fullNameError;
+      String? phoneError;
+      String? addressError;
+      String? provinceError;
+      String? districtError;
+      String? wardError;
+      if (event.name.isEmpty) {
+        fullNameError = "Vui lòng không bỏ trống!";
+      }
+      if (event.phone.isEmpty) {
+        phoneError = "Vui lòng không bỏ trống!";
+      } else if (!AppRegex.phoneRegex.hasMatch(event.phone.trim())) {
+        phoneError = "Số điện thoại không đúng định dạng";
+      }
+      if (event.detailedAddress.isEmpty) {
+        addressError = "Vui lòng không bỏ trống!";
+      }
+      if (event.provinceCode.isEmpty) {
+        provinceError = "Vui lòng không bỏ trống!";
+      }
+      if (event.districtCode.isEmpty) {
+        districtError = "Vui lòng không bỏ trống!";
+      }
+      if (event.wardCode.isEmpty) {
+        wardError = "Vui lòng không bỏ trống!";
+      }
+      final bool isValid = fullNameError == null &&
+          phoneError == null &&
+          addressError == null &&
+          provinceError == null &&
+          districtError == null &&
+          wardError == null;
+      if (!isValid) {
+        emit(UpdateAddressState.loaded(
+          nameError: fullNameError,
+          phoneError: phoneError,
+          addressError: addressError,
+          provinceError: provinceError,
+          districtError: districtError,
+          wardError: wardError,
+        ));
+      } else {
+        emit(const UpdateAddressState.loading());
+        final bool isCreateSuccess = await _userUsecases.createNewAddress(
+          userId: SessionData.mine?.id ?? 0,
+          receiverName: event.name,
+          receiverPhone: event.phone,
+          receiverAddressDetailed: event.detailedAddress,
+          provinceCode: event.provinceCode,
+          provinceName: event.provinceName,
+          districtCode: event.districtCode,
+          districtName: event.districtName,
+          wardCode: event.wardCode,
+          wardName: event.wardName,
+          isDefault: event.isDefaultAddress == true ? 1 : 0,
+        );
+        if (isCreateSuccess) {
+          emit(const UpdateAddressState.loaded(message: "Thêm địa chỉ thành công!"));
+          emit(const UpdateAddressState.loaded(message: null));
+          add(UpdateAddressEvent.getAllUserAddress(SessionData.mine?.id ?? 0));
+        } else {
+          emit(const UpdateAddressState.error(
+              "Đã có lỗi xảy ra, vui lòng thử lại!"));
+        }
+      }
+    } catch (e) {
+      print("Error at create address bloc: $e");
+      emit(
+          const UpdateAddressState.error("Đã có lỗi xảy ra, vui lòng thử lại"));
     }
   }
 }

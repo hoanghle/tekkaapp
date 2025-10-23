@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:tekka_flutter_project/core/constants/ui_values.dart';
+import 'package:tekka_flutter_project/features/person/logic/update_address/update_address_bloc.dart';
 import 'package:tekka_flutter_project/widgets/my_app_bar.dart';
+import 'package:tekka_flutter_project/widgets/my_user_address_item.dart';
 
 class AddressPage extends StatefulWidget {
   const AddressPage({super.key});
@@ -35,7 +38,9 @@ class _AddressPageState extends State<AddressPage> {
           Center(
             child: GestureDetector(
               onTap: () {
-                context.pushNamed('add-address-page');
+                print("add address");
+                final bloc = context.read<UpdateAddressBloc>();
+                context.pushNamed('add-address-page', extra: bloc);
               },
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.center,
@@ -62,61 +67,37 @@ class _AddressPageState extends State<AddressPage> {
   }
 
   Widget _buildAddressItem(Size size) {
-    return Padding(
-      padding: AppPadding.pageHorizontalPadding,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Text("Phan Nia Phan",
-                  style: AppTextStyle.contentStyle
-                      .copyWith(fontWeight: FontWeight.w600)),
-              const SizedBox(width: 8),
-              Text("(0123456789)",
-                  style: AppTextStyle.contentStyle.copyWith(color: Colors.grey))
-            ],
-          ),
-          const SizedBox(height: 8),
-          Text(
-            "74A, đường số 6, Linh Trung",
-            style: AppTextStyle.contentStyle.copyWith(
-              fontSize: 13,
+    return BlocConsumer<UpdateAddressBloc, UpdateAddressState>(
+      listener: (context, state) {},
+      builder: (context, state) {
+        if (state is Initial) {
+          return const Center(
+            child: CircularProgressIndicator(
+              color: AppColor.primaryColor,
             ),
+          );
+        }
+        return Padding(
+          padding: AppPadding.pageHorizontalPadding,
+          child: ListView.separated(
+            shrinkWrap: true,
+            separatorBuilder: (context, index) => const Divider(),
+            itemCount: state.listUserAddress.length,
+            itemBuilder: (context, index) {
+              final address = state.listUserAddress[index];
+              return UserAddressItem(
+                userName: address.receiverName,
+                userPhone: address.receiverPhone,
+                detailedAddress: address.receiverAddress,
+                provinceName: address.provinceName,
+                districtName: address.districtName,
+                wardName: address.wardName,
+                isDefaultAddress: address.isDefault == 1 ? true : false,
+              );
+            },
           ),
-          const SizedBox(height: 8),
-          Text(
-            "Phường Linh Trung, Thành phố Thủ Đức, Thành phố Hồ Chí Minh",
-            style: AppTextStyle.contentStyle.copyWith(
-              fontSize: 13,
-            ),
-          ),
-          const SizedBox(height: 8),
-          Visibility(
-            child: Container(
-              width: size.width * 0.2,
-              padding: const EdgeInsets.symmetric(
-                horizontal: 8,
-                vertical: 4,
-              ),
-              decoration: BoxDecoration(
-                border: Border.all(color: AppColor.primaryColor),
-                borderRadius: BorderRadius.circular(4),
-              ),
-              child: Center(
-                child: Text(
-                  "Mặc định",
-                  style: AppTextStyle.contentStyle.copyWith(
-                    fontSize: 12,
-                    color: AppColor.primaryColor,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ],
-      ),
+        );
+      },
     );
   }
 }
