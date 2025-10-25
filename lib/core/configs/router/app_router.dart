@@ -138,17 +138,53 @@ final GoRouter routers = GoRouter(
           child: const AddressPage(),
         );
       },
-    ),
-    GoRoute(
-      name: 'add-address-page',
-      path: '/add-address',
-      builder: (context, state) {
-        final bloc = state.extra as UpdateAddressBloc;
-        return BlocProvider.value(
-          value: bloc..add(const UpdateAddressEvent.started()),
-          child: const AddAddressPage(),
-        );
-      },
+      routes: [
+        GoRoute(
+          name: 'add-address-page',
+          path: '/add-address',
+          builder: (context, state) {
+            final bloc = state.extra as UpdateAddressBloc;
+            final receiverName =
+                state.uri.queryParameters['receiverName'] ?? "";
+            final receiverPhone =
+                state.uri.queryParameters['receiverPhone'] ?? "";
+            final provinceName =
+                state.uri.queryParameters['provinceName'] ?? "";
+            final districtName =
+                state.uri.queryParameters['districtName'] ?? "";
+            final wardName = state.uri.queryParameters['wardName'] ?? "";
+            final detailedAddress =
+                state.uri.queryParameters['receiverAddress'] ?? "";
+            final addressId = state.uri.queryParameters['addressId'] ?? "";
+            final provinceCode =
+                state.uri.queryParameters['provinceCode'] ?? "";
+            final districtCode =
+                state.uri.queryParameters['districtCode'] ?? "";
+            final wardCode = state.uri.queryParameters['wardCode'] ?? "";
+            final isDefault = state.uri.queryParameters['isDefault'] ?? "0";
+            return BlocProvider.value(
+              value: bloc..add(const UpdateAddressEvent.getAddress()),
+              child: AddAddressPage(
+                receiverName: receiverName,
+                receiverPhone: receiverPhone,
+                provinceName: provinceName,
+                districtName: districtName,
+                wardName: wardName,
+                detailedAddress: detailedAddress,
+                addressId: addressId == "" ? -1 : int.parse(addressId),
+                provinceCode: provinceCode,
+                districtCode: districtCode,
+                wardCode: wardCode,
+                isDefault: isDefault == ""
+                    ? false
+                    : int.parse(isDefault) == 1
+                        ? true
+                        : false,
+              ),
+            );
+          },
+        ),
+      ],
     ),
   ],
 );

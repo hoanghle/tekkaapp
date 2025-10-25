@@ -43,6 +43,12 @@ class AppTextStyle {
     color: AppColor.blackColor,
     fontWeight: FontWeight.bold,
   );
+  static const titleStyle = TextStyle(
+    fontFamily: montFont,
+    fontSize: AppValue.titleFontSize,
+    color: AppColor.blackColor,
+    fontWeight: FontWeight.bold,
+  );
 }
 
 class AppBoxDecoration {

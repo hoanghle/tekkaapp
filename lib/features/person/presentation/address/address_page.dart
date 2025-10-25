@@ -38,7 +38,6 @@ class _AddressPageState extends State<AddressPage> {
           Center(
             child: GestureDetector(
               onTap: () {
-                print("add address");
                 final bloc = context.read<UpdateAddressBloc>();
                 context.pushNamed('add-address-page', extra: bloc);
               },
@@ -77,25 +76,38 @@ class _AddressPageState extends State<AddressPage> {
             ),
           );
         }
-        return Padding(
-          padding: AppPadding.pageHorizontalPadding,
-          child: ListView.separated(
-            shrinkWrap: true,
-            separatorBuilder: (context, index) => const Divider(),
-            itemCount: state.listUserAddress.length,
-            itemBuilder: (context, index) {
-              final address = state.listUserAddress[index];
-              return UserAddressItem(
-                userName: address.receiverName,
-                userPhone: address.receiverPhone,
-                detailedAddress: address.receiverAddress,
-                provinceName: address.provinceName,
-                districtName: address.districtName,
-                wardName: address.wardName,
-                isDefaultAddress: address.isDefault == 1 ? true : false,
-              );
-            },
-          ),
+        return ListView.separated(
+          shrinkWrap: true,
+          separatorBuilder: (context, index) => const Divider(),
+          itemCount: state.listUserAddress.length,
+          itemBuilder: (context, index) {
+            final address = state.listUserAddress[index];
+            return UserAddressItem(
+              userName: address.receiverName,
+              userPhone: address.receiverPhone,
+              detailedAddress: address.receiverAddress,
+              provinceName: address.provinceName,
+              districtName: address.districtName,
+              wardName: address.wardName,
+              isDefaultAddress: address.isDefault == 1 ? true : false,
+              onTap: () {
+                final bloc = context.read<UpdateAddressBloc>();
+                context.pushNamed('add-address-page', extra: bloc, queryParameters: {
+                  'receiverName': address.receiverName,
+                  'receiverPhone': address.receiverPhone,
+                  'receiverAddress': address.receiverAddress,
+                  'provinceName': address.provinceName,
+                  'districtName': address.districtName,
+                  'wardName': address.wardName,
+                  'isDefault': address.isDefault.toString(),
+                  'addressId': address.id.toString(),
+                  'provinceCode': address.provinceCode,
+                  'districtCode': address.districtCode,
+                  'wardCode': address.wardCode
+                });
+              },
+            );
+          },
         );
       },
     );

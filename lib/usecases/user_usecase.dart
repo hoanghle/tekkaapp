@@ -229,4 +229,52 @@ class UserUsecases {
       rethrow;
     }
   }
+
+  Future<UserAddress?> updateAddress(int addressId, {
+    String? receiverName,
+    String? receiverPhone,
+    String? receiverAddressDetailed,
+    String? provinceCode,
+    String? provinceName,
+    String? districtCode,
+    String? districtName,
+    String? wardCode, 
+    String? wardName,
+    int? isDefault,
+  }) async {
+    try {
+      final Map<String, dynamic> bodyRequest = {};
+      if (receiverName != null) bodyRequest["receiverName"] = receiverName;
+      if (receiverPhone != null) bodyRequest["receiverPhone"] = receiverPhone;
+      if (receiverAddressDetailed != null) bodyRequest["receiverAddressDetailed"] = receiverAddressDetailed;
+      if (provinceCode != null) bodyRequest["provinceCode"] = provinceCode;
+      if (provinceName != null) bodyRequest["provinceName"] = provinceName;
+      if (districtCode != null) bodyRequest["districtCode"] = districtCode;
+      if (districtName != null) bodyRequest["districtName"] = districtName;
+      if (wardCode != null) bodyRequest["wardCode"] = wardCode;
+      if (wardName != null) bodyRequest["wardName"] = wardName;
+      if (isDefault != null) bodyRequest["isDefault"] = isDefault;
+      final Response response = await ApiService().patch(ApiUrls().apiUpdateAddress(addressId), bodyRequest);
+      final Map<String, dynamic> data = json.decode(response.body);
+      if (data["success"] == true) {
+        return UserAddress.fromJson(data["data"]);
+      } else {
+        return null;
+      }
+    } catch (e) {
+      print("Error at update address usecase: $e");
+      rethrow;
+    }
+  }
+
+  Future<bool> deleteAddress(int addressId) async {
+    try {
+      final Response response = await ApiService().delete(ApiUrls().apiDeleteAddress(addressId));
+      final Map<String, dynamic> data = json.decode(response.body);
+      return data["success"];
+    } catch (e) {
+      print("Error at delete address usecase: $e");
+      rethrow;
+    }
+  }
 }

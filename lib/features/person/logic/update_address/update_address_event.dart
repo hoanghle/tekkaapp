@@ -25,16 +25,18 @@ class UpdateAddressEvent with _$UpdateAddressEvent {
   }) = _CreateAddress;
   const factory UpdateAddressEvent.updateAddress({
     required int addressId,
-    required String name,
-    required String phone,
-    required String provinceCode,
-    required String provinceName,
-    required String districtCode,
-    required String districtName,
-    required String wardCode,
-    required String wardName,
-    required String detailedAddress,
-    @Default(false) bool isDefaultAddress,
+    String? name,
+    String? phone,
+    String? provinceCode,
+    String? provinceName,
+    String? districtCode,
+    String? districtName,
+    String? wardCode,
+    String? wardName,
+    String? detailedAddress,
+    bool? isDefaultAddress,
   }) = _UpdateAddress;
   const factory UpdateAddressEvent.deleteAddress(int addressId) = _DeleteAddress;
+  const factory UpdateAddressEvent.getAddress() = _GetAddress;
+  const factory UpdateAddressEvent.reset() = _Reset;
 }

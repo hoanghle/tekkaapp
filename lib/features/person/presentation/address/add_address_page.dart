@@ -9,10 +9,35 @@ import 'package:tekka_flutter_project/models/address/province_model.dart';
 import 'package:tekka_flutter_project/models/address/ward_model.dart';
 import 'package:tekka_flutter_project/widgets/my_app_bar.dart';
 import 'package:tekka_flutter_project/widgets/my_button.dart';
+import 'package:tekka_flutter_project/widgets/my_icon_button.dart';
 import 'package:tekka_flutter_project/widgets/my_text_field.dart';
 
 class AddAddressPage extends StatefulWidget {
-  const AddAddressPage({super.key});
+  final String receiverName;
+  final String receiverPhone;
+  final String provinceCode;
+  final String provinceName;
+  final String districtCode;
+  final String districtName;
+  final String wardCode;
+  final String wardName;
+  final String detailedAddress;
+  final bool? isDefault;
+  final int addressId;
+  const AddAddressPage({
+    super.key,
+    this.receiverName = "",
+    this.receiverPhone = "",
+    this.provinceCode = "",
+    this.provinceName = "",
+    this.districtCode = "",
+    this.districtName = "",
+    this.wardCode = "",
+    this.wardName = "",
+    this.detailedAddress = "",
+    this.addressId = -1,
+    this.isDefault,
+  });
 
   @override
   State<AddAddressPage> createState() => _AddAddressPageState();
@@ -32,11 +57,39 @@ class _AddAddressPageState extends State<AddAddressPage> {
   String wardCode = "";
 
   @override
+  void initState() {
+    _nameController.text = widget.receiverName;
+    _phoneController.text = widget.receiverPhone;
+    _provinceController.text = widget.provinceName;
+    _districtController.text = widget.districtName;
+    _wardController.text = widget.wardName;
+    _detailedAddressController.text = widget.detailedAddress;
+    provinceCode = widget.provinceCode;
+    districtCode = widget.districtCode;
+    wardCode = widget.wardCode;
+
+    super.initState();
+  }
+
+  @override
   Widget build(BuildContext context) {
     final size = MediaQuery.of(context).size;
     return Scaffold(
       backgroundColor: AppColor.whiteColor,
-      appBar: const MyAppBar(),
+      appBar: MyAppBar(
+        actions: [
+          Padding(
+            padding: const EdgeInsets.only(right: 16.0),
+            child: MyIconButton(
+              iconUrl: AppString.deleteIcon,
+              size: 24,
+              onTap: () {
+                _showDeleteDialog(context);
+              },
+            ),
+          ),
+        ],
+      ),
       body: Padding(
         padding: AppPadding.pageHorizontalPadding,
         child: SingleChildScrollView(
@@ -44,8 +97,9 @@ class _AddAddressPageState extends State<AddAddressPage> {
             listener: (context, state) {
               if (state is Error) {
                 ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(content: Text(state.message!)),
+                  SnackBar(content: Text(state.errorMessage)),
                 );
+                context.read<UpdateAddressBloc>().add(const UpdateAddressEvent.reset());
               }
               if (state is Loaded && state.message != null) {
                 ScaffoldMessenger.of(context).showSnackBar(
@@ -58,7 +112,9 @@ class _AddAddressPageState extends State<AddAddressPage> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    "Địa chỉ mới".toUpperCase(),
+                    widget.addressId == -1
+                        ? "Thêm địa điểm mới".toUpperCase()
+                        : "Thay đổi địa điểm".toUpperCase(),
                     style: AppTextStyle.headerStyle,
                   ),
                   const SizedBox(height: 24),
@@ -160,7 +216,7 @@ class _AddAddressPageState extends State<AddAddressPage> {
                         style: AppTextStyle.contentStyle,
                       ),
                       Switch(
-                        value: state.isSelectedDefault,
+                        value: widget.isDefault ?? state.isSelectedDefault,
                         onChanged: (value) {
                           context.read<UpdateAddressBloc>().add(
                               UpdateAddressEvent.toggleDefaultAddress(value));
@@ -176,21 +232,44 @@ class _AddAddressPageState extends State<AddAddressPage> {
                             width: size.width * 0.5,
                             label: "Lưu",
                             onTap: () {
-                              context.read<UpdateAddressBloc>().add(
-                                    UpdateAddressEvent.createAddress(
-                                      name: _nameController.text,
-                                      phone: _phoneController.text,
-                                      provinceName: _provinceController.text,
-                                      provinceCode: provinceCode,
-                                      districtName: _districtController.text,
-                                      districtCode: districtCode,
-                                      wardName: _wardController.text,
-                                      wardCode: wardCode,
-                                      detailedAddress:
-                                          _detailedAddressController.text,
-                                      isDefaultAddress: state.isSelectedDefault,
-                                    ),
-                                  );
+                              if (widget.addressId != -1) {
+                                // update address
+                                context.read<UpdateAddressBloc>().add(
+                                      UpdateAddressEvent.updateAddress(
+                                        addressId: widget.addressId,
+                                        name: _nameController.text,
+                                        phone: _phoneController.text,
+                                        provinceName: _provinceController.text,
+                                        provinceCode: provinceCode,
+                                        districtName: _districtController.text,
+                                        districtCode: districtCode,
+                                        wardName: _wardController.text,
+                                        wardCode: wardCode,
+                                        detailedAddress:
+                                            _detailedAddressController.text,
+                                        isDefaultAddress:
+                                            state.isSelectedDefault,
+                                      ),
+                                    );
+                              } else {
+                                // create new address
+                                context.read<UpdateAddressBloc>().add(
+                                      UpdateAddressEvent.createAddress(
+                                        name: _nameController.text,
+                                        phone: _phoneController.text,
+                                        provinceName: _provinceController.text,
+                                        provinceCode: provinceCode,
+                                        districtName: _districtController.text,
+                                        districtCode: districtCode,
+                                        wardName: _wardController.text,
+                                        wardCode: wardCode,
+                                        detailedAddress:
+                                            _detailedAddressController.text,
+                                        isDefaultAddress:
+                                            state.isSelectedDefault,
+                                      ),
+                                    );
+                              }
                             },
                           ),
                         ),
@@ -249,6 +328,97 @@ class _AddAddressPageState extends State<AddAddressPage> {
       labelBuilder: (item) => item.name,
       initialValue: selectedWards,
       keyword: keyword,
+    );
+  }
+
+  void _showDeleteDialog(BuildContext context) {
+    final bloc = context.read<UpdateAddressBloc>();
+    showDialog(
+      context: context,
+      builder: (context) => BlocProvider.value(
+        value: bloc,
+        child: Dialog(
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(20.0),
+            side: const BorderSide(
+              color: AppColor.primaryColor,
+              width: 1.0,
+            ),
+          ),
+          insetPadding: AppPadding.pageHorizontalPadding,
+          child: Container(
+            padding: AppPadding.pageHorizontalPadding,
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(20.0),
+              color: Colors.white,
+            ),
+            child: BlocBuilder<UpdateAddressBloc, UpdateAddressState>(
+              builder: (context, state) {
+                return Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Align(
+                      alignment: Alignment.topRight,
+                      child: IconButton(
+                        icon: const Icon(Icons.close,
+                            color: AppColor.primaryColor),
+                        onPressed: () {
+                          Navigator.of(context).pop();
+                        },
+                      ),
+                    ),
+                    Center(
+                      child: Text(
+                        "CẢNH BÁO",
+                        style: AppTextStyle.titleStyle.copyWith(
+                          fontSize: 20,
+                          color: AppColor.primaryColor,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 16.0),
+                    Text(
+                      "Bạn có chắc chắn muốn xóa địa điểm này không?",
+                      style: AppTextStyle.contentStyle.copyWith(
+                        fontSize: 16.0,
+                      ),
+                      textAlign: TextAlign.center,
+                    ),
+                    const SizedBox(height: 20.0),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        MyButton(
+                          width: 100.0,
+                          label: "Hủy",
+                          buttonColor: AppColor.alertColor,
+                          onTap: () {
+                            Navigator.of(context).pop();
+                          },
+                        ),
+                        const SizedBox(width: 16.0),
+                        MyButton(
+                          width: 100.0,
+                          label: "Xác nhận",
+                          onTap: () {
+                            context.read<UpdateAddressBloc>().add(
+                                  UpdateAddressEvent.deleteAddress(
+                                      widget.addressId),
+                                );
+                            Navigator.of(context).pop();
+                            Navigator.of(context).pop();
+                          },
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 16.0),
+                  ],
+                );
+              },
+            ),
+          ),
+        ),
+      ),
     );
   }
 }
