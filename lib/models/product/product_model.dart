@@ -1,5 +1,6 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 import '../category/category_model.dart';
+import '../product_attribute/product_attribute_model.dart';
 import '../variants/variant_model.dart';
 
 part 'product_model.g.dart';
@@ -20,6 +21,7 @@ class Product with _$Product {
     @JsonKey(name: "total_score") @Default(0) int totalScore,
     @JsonKey(name: "total_sold") @Default(0) int totalSold,
     @JsonKey(name: "category") Category? category,
+    @JsonKey(name: "attributes") List<ProductAttribute>? attributes,
     @JsonKey(name: "variants") List<Variant>? variants,
   }) = _Product;
 

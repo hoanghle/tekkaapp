@@ -8,11 +8,12 @@ part 'product_attribute_model.freezed.dart';
 class ProductAttribute with _$ProductAttribute {
   const factory ProductAttribute({
     @JsonKey(name: "id") @Default(0) int id,
-    @JsonKey(name: "product_id") required int productId,
-    @JsonKey(name: "attribute_id") required int attributeId,
-    @JsonKey(name: "value") @Default("") String value,
+    @JsonKey(name: "product_id") int? productId, // 🔹 cho phép null, backend có thể omit
+    @JsonKey(name: "attribute_id") int? attributeId,
+    @JsonKey(name: "value") String? value,
     @JsonKey(name: "attribute") Attribute? attribute,
   }) = _ProductAttribute;
 
-  factory ProductAttribute.fromJson(Map<String, dynamic> json) => _$ProductAttributeFromJson(json);
+  factory ProductAttribute.fromJson(Map<String, dynamic> json) =>
+      _$ProductAttributeFromJson(json);
 }
