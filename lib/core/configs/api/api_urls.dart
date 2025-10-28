@@ -29,8 +29,10 @@ class ApiUrls {
   Uri apiGetProductById(int productId) => Uri.parse("$baseUrl/api/product/$productId");
   Uri apiCreateProduct() => Uri.parse("$baseUrl/api/product/create-product");
   Uri apiGetProductsByCategory(int categoryId) => Uri.parse("$baseUrl/api/product/category/$categoryId");
+  Uri apiSearchProducts(String query, int categoryId) => Uri.parse("$baseUrl/api/product/search?query=$query&category_id=$categoryId");
   Uri apiAddAttributesToProduct() => Uri.parse("$baseUrl/api/product-attributes/bulk");
   Uri apiCreateVariant() => Uri.parse("$baseUrl/api/product-variants/");
+  Uri apiCreateVariantsBulk() => Uri.parse("$baseUrl/api/product-variants/bulk");
   // user
   Uri apiGetProfileByToken() => Uri.parse('$baseUrl/api/user/get-profile-by-token');
 }

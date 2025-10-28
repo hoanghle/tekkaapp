@@ -42,6 +42,9 @@ class CategoryEvent with _$CategoryEvent {
     required int categoryId,
     required String image,
   }) = _CreateProduct;
+  const factory CategoryEvent.saveSelectedAttributes(
+      List<Map<String, dynamic>> attributes,
+      ) = _SaveSelectedAttributes;
   const factory CategoryEvent.saveTempInfo({
     required String name,
     required int price,
@@ -51,6 +54,9 @@ class CategoryEvent with _$CategoryEvent {
     required int categoryId,
     required String image,
   }) = _SaveTempInfo;
+  const factory CategoryEvent.saveTempVariants({
+    required List<Variant> variants,
+  }) = _SaveTempVariants;
   //variant
   const factory CategoryEvent.addVariantTemp(ProductVariantTemp variant) =
       _AddVariantTemp;

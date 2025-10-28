@@ -13,6 +13,7 @@ import '../../../../models/product/product_model.dart';
 import '../../../../models/product/product_temp_info.dart';
 import '../../../../models/variant_option/product_variant_temp_model.dart';
 import '../../../../models/variant_option/variant_option_temp_model.dart';
+import '../../../../models/variants/variant_model.dart';
 import '../../../../usecases/category_usecase.dart';
 
 part 'category_event.dart';
@@ -27,7 +28,6 @@ class CategoryBloc extends Bloc<CategoryEvent, CategoryState> {
     on<_GetAllAttributes>(_handleGetAllAttributes);
     on<_GetAttributesByCategory>(_handleGetAttributesByCategory);
     on<_CreateCategory>(_handleCreateCategory);
-    on<_DeleteCategory>(_handleDeleteCategory);
     on<_AddAttributeToCategory>(_handleAddAttributeToCategory);
     on<_NameChanged>(_handleNameChanged);
     on<_ParentChanged>(_handleParentChanged);
@@ -36,10 +36,12 @@ class CategoryBloc extends Bloc<CategoryEvent, CategoryState> {
     on<_GetAllProducts>(_handleGetAllProducts);
     on<_GetProductsByCategory>(_handleGetProductsByCategory);
     on<_GetProductById>(_handleGetProductById);
+    on<_SearchProducts>(_handleSearchProducts);
     on<_CreateProduct>(_handleCreateProduct);
     on<_AddAttributesToProduct>(_handleAddAttributesToProduct);
     on<_CreateFullProduct>(_handleCreateFullProduct);
     on<_SaveTempInfo>(_handleSaveTempInfo);
+    on<_SaveTempVariants>(_handleSaveTempVariants);
     on<_AddVariantTemp>(_handleAddVariantTemp);
     on<_RemoveVariantTemp>(_handleRemoveVariantTemp);
     on<_CreateVariant>(_handleCreateVariant);
@@ -50,6 +52,7 @@ class CategoryBloc extends Bloc<CategoryEvent, CategoryState> {
     on<_SubmitFullProduct>(_handleSubmitFullProduct);
     on<_GetAllCategoriesAndProducts>(_handleGetAllCategoriesAndProducts);
     on<_GenerateVariantsAuto>(_handleGenerateVariantsAuto);
+    on<_SaveSelectedAttributes>(_handleSaveSelectedAttributes);
   }
   FutureOr<void> _handleGetAllCategoriesAndProducts(
     _GetAllCategoriesAndProducts event,
@@ -330,27 +333,182 @@ class CategoryBloc extends Bloc<CategoryEvent, CategoryState> {
     _SaveTempInfo event,
     Emitter<CategoryState> emit,
   ) async {
-    final tempInfo = ProductTempInfo(
+    final currentTempInfo = state.tempProductInfo;
+    
+    // Bước 1: Upload ảnh nếu có
+    emit(const CategoryState.loading(message: "Đang upload ảnh..."));
+    String imageUrl = event.image;
+    if (File(event.image).existsSync()) {
+      final uploadedUrl = await _usecases.uploadImage(File(event.image));
+      if (uploadedUrl != null) {
+        imageUrl = uploadedUrl;
+      } else {
+        emit(const CategoryState.error(message: "Upload ảnh thất bại"));
+        return;
+      }
+    }
+
+    // Bước 2: Tạo product
+    emit(const CategoryState.loading(message: "Đang tạo sản phẩm..."));
+    final productId = await _usecases.createProduct(
       name: event.name,
       price: event.price,
-      amount: event.amount,
+      amount: 0, // Amount sẽ tính từ variants
       discount: event.discount,
       description: event.description,
       categoryId: event.categoryId,
-      imageUrl: event.image,
+      image: imageUrl,
     );
+
+    if (productId == null) {
+      emit(const CategoryState.error(message: "Không thể tạo sản phẩm"));
+      return;
+    }
+
+    print('✅ Created product with ID: $productId');
+
+    // Bước 3: Thêm attributes nếu có
+    if (currentTempInfo?.tempAttributes != null && 
+        currentTempInfo!.tempAttributes.isNotEmpty) {
+      emit(const CategoryState.loading(message: "Đang thêm thuộc tính..."));
+      
+      final attributesSuccess = await _usecases.addAttributesToProduct(
+        productId: productId,
+        attributes: currentTempInfo.tempAttributes,
+      );
+
+      if (!attributesSuccess) {
+        emit(const CategoryState.error(
+          message: "Tạo sản phẩm thành công nhưng thêm thuộc tính thất bại"
+        ));
+        return;
+      }
+      
+      print('✅ Added ${currentTempInfo.tempAttributes.length} attributes');
+    }
+
+    // Bước 4: Tạo variants nếu có
+    if (currentTempInfo?.tempVariants != null && 
+        currentTempInfo!.tempVariants.isNotEmpty) {
+      emit(const CategoryState.loading(message: "Đang upload ảnh phân loại..."));
+      
+      // Cache để tránh upload cùng 1 ảnh nhiều lần
+      final Map<String, String> uploadedImagesCache = {};
+      final variantsWithUploadedImages = <Variant>[];
+      int variantIndex = 0;
+      
+      for (var variant in currentTempInfo.tempVariants) {
+        String? uploadedImageUrl = variant.imageUrl;
+        
+        // Nếu imageUrl là đường dẫn local, upload lên Cloudinary
+        if (variant.imageUrl != null && 
+            variant.imageUrl!.isNotEmpty &&
+            !variant.imageUrl!.startsWith('http')) {
+          
+          // Check cache trước
+          if (uploadedImagesCache.containsKey(variant.imageUrl)) {
+            uploadedImageUrl = uploadedImagesCache[variant.imageUrl];
+            print('♻️ Using cached image URL for: ${variant.imageUrl}');
+          } else {
+            final imageFile = File(variant.imageUrl!);
+            if (imageFile.existsSync()) {
+              print('📤 Uploading variant image: ${variant.imageUrl}');
+              final cloudinaryUrl = await _usecases.uploadImage(imageFile);
+              
+              if (cloudinaryUrl != null) {
+                uploadedImageUrl = cloudinaryUrl;
+                uploadedImagesCache[variant.imageUrl!] = cloudinaryUrl;
+                print('✅ Uploaded to: $cloudinaryUrl');
+              } else {
+                print('⚠️ Failed to upload variant image, using local path');
+              }
+            }
+          }
+        }
+        
+        // Generate SKU mới với productId thật
+        String newSku = variant.sku ?? '';
+        if (variant.options != null && variant.options!.isNotEmpty) {
+          // Tạo SKU từ productId + attribute values
+          final optionValues = variant.options!
+              .map((opt) => '${opt.attributeId}${opt.value}')
+              .join('-');
+          newSku = '$productId-$optionValues';
+        } else {
+          newSku = '$productId-variant-$variantIndex';
+        }
+        
+        print('🔄 Updated SKU: ${variant.sku} → $newSku');
+        
+        // Thêm variant với imageUrl đã upload, productId và SKU mới
+        variantsWithUploadedImages.add(
+          variant.copyWith(
+            productId: productId,
+            imageUrl: uploadedImageUrl,
+            sku: newSku,
+          ),
+        );
+        
+        variantIndex++;
+      }
+      
+      emit(const CategoryState.loading(message: "Đang tạo phân loại..."));
+      
+      final variantsJson = variantsWithUploadedImages.map((v) => v.toJson()).toList();
+
+      final variantsSuccess = await _usecases.createVariantsBulk(
+        productId: productId,
+        variants: variantsJson,
+      );
+
+      if (!variantsSuccess) {
+        emit(const CategoryState.error(
+          message: "Tạo sản phẩm thành công nhưng tạo phân loại thất bại"
+        ));
+        return;
+      }
+      
+      print('✅ Created ${variantsWithUploadedImages.length} variants with uploaded images');
+    }
+
+    // Bước 5: Thành công - Clear tempInfo
+    emit(CategoryState.success(
+      message: "Tạo sản phẩm thành công!",
+      tempProductInfo: null, // Clear temp info
+    ));
+  }
+
+  // Lưu temp variants vào tempProductInfo
+  FutureOr<void> _handleSaveTempVariants(
+    _SaveTempVariants event,
+    Emitter<CategoryState> emit,
+  ) async {
+    final currentTempInfo = state.tempProductInfo;
+    
+    if (currentTempInfo == null) {
+      print('❌ No tempProductInfo found');
+      return;
+    }
+
+    // Update tempProductInfo với variants
+    final updatedTempInfo = currentTempInfo.copyWith(
+      tempVariants: event.variants,
+    );
+
+    print('✅ Saved ${event.variants.length} temp variants to tempProductInfo');
+
+    // Update state với tempProductInfo mới
     final newState = state.map(
-      // Xử lý tất cả các state một cách tường minh
-      initial: (s) => s.copyWith(tempProductInfo: tempInfo),
-      loading: (s) => s.copyWith(tempProductInfo: tempInfo),
-      loadedCategories: (s) => s.copyWith(tempProductInfo: tempInfo),
-      loadedProducts: (s) => s.copyWith(tempProductInfo: tempInfo),
-      productDetail: (s) => s.copyWith(tempProductInfo: tempInfo),
-      success: (s) => s.copyWith(tempProductInfo: tempInfo),
-      error: (s) => s.copyWith(tempProductInfo: tempInfo),
-      createdCategory: (s) => state, // Không cần cập nhật tempProductInfo ở đây
+      initial: (s) => s.copyWith(tempProductInfo: updatedTempInfo),
+      loading: (s) => s.copyWith(tempProductInfo: updatedTempInfo),
+      loadedCategories: (s) => s.copyWith(tempProductInfo: updatedTempInfo),
+      loadedProducts: (s) => s.copyWith(tempProductInfo: updatedTempInfo),
+      productDetail: (s) => s.copyWith(tempProductInfo: updatedTempInfo),
+      success: (s) => s.copyWith(tempProductInfo: updatedTempInfo),
+      error: (s) => s.copyWith(tempProductInfo: updatedTempInfo),
+      createdCategory: (s) => state,
       loadedAttributes: (s) => s.copyWith(
-        tempProductInfo: tempInfo,
+        tempProductInfo: updatedTempInfo,
         attributes: s.attributes,
         selectedAttributeIds: s.selectedAttributeIds,
         searchQuery: s.searchQuery,
@@ -359,47 +517,6 @@ class CategoryBloc extends Bloc<CategoryEvent, CategoryState> {
     );
 
     emit(newState);
-    // emit(
-    //   state.maybeMap(
-    //     initial: (state) => state.copyWith(tempProductInfo: tempInfo),
-    //     loadedCategories: (state) => state.copyWith(tempProductInfo: tempInfo),
-    //     loadedAttributes: (state) => state.copyWith(
-    //       tempProductInfo: tempInfo,
-    //       attributes: state.attributes,
-    //       selectedAttributeIds: state.selectedAttributeIds,
-    //       searchQuery: state.searchQuery,
-    //       tempAttributes: state.tempAttributes,
-    //     ),
-    //     orElse: () => state,
-    //   ),
-    // );
-
-
-    // state.maybeWhen(
-    //   loadedAttributes:
-    //       (attributes, selectedIds, searchQuery, currentTempInfo, tempAttrs) {
-    //     emit(CategoryState.loadedAttributes(
-    //       attributes,
-    //       selectedAttributeIds: selectedIds,
-    //       searchQuery: searchQuery,
-    //       tempProductInfo: tempInfo,
-    //       tempAttributes: tempAttrs,
-    //     ));
-    //   },
-    //   orElse: () {
-    //     emit(CategoryState.initial(
-    //       name: state.name,
-    //       selectedParentId: state.selectedParentId,
-    //       nameError: state.nameError,
-    //       categories: state.categories ?? [],
-    //       parentCategories: state.parentCategories ?? [],
-    //       subCategories: state.subCategories ?? [],
-    //       products: state.products ?? [],
-    //       tempProductInfo: tempInfo,
-    //       variantTemps: state.variantTemps,
-    //     ));
-    //   },
-    // );
   }
 
   FutureOr<void> _handleUploadImage(
@@ -422,26 +539,71 @@ class CategoryBloc extends Bloc<CategoryEvent, CategoryState> {
       tempProductInfo: updatedTemp,
     ));
   }
+  FutureOr<void> _handleSaveSelectedAttributes(
+      _SaveSelectedAttributes event,
+      Emitter<CategoryState> emit,
+      ) async {
+    final currentTemp = state.tempProductInfo ?? const ProductTempInfo();
+    final updatedTemp = currentTemp.copyWith(tempAttributes: event.attributes);
 
-  Future<void> _handleGetAttributesByCategory(
-    _GetAttributesByCategory event,
-    Emitter<CategoryState> emit,
-  ) async {
-    emit(const CategoryState.loading());
+    print('🟡 saveSelectedAttributes triggered - current state: ${state.runtimeType}');
+
+    // Lấy categories từ state hiện tại
+    final categories = state.categories ?? [];
+    final parentCategories = state.parentCategories ?? [];
+    final subCategories = state.subCategories ?? [];
+    final products = state.products ?? [];
+
+    print('🟡 saveSelectedAttributes - categories count: ${categories.length}');
+    print('🟡 saveSelectedAttributes - subCategories count: ${subCategories.length}');
+    print('🟡 saveSelectedAttributes - parentCategories count: ${parentCategories.length}');
+
+    emit(CategoryState.loadedCategories(
+      categories: categories,
+      parentCategories: parentCategories,
+      subCategories: subCategories,
+      products: products,
+      tempProductInfo: updatedTemp,
+      selectedParentId: state.selectedParentId, // Giữ lại selectedParentId
+      selectedChildId: updatedTemp.categoryId,   // Cập nhật selectedChildId từ tempProductInfo
+    ));
+
+    print('🟢 saveSelectedAttributes done - tempAttributes count: ${updatedTemp.tempAttributes.length}');
+  }
+
+
+
+  FutureOr<void> _handleGetAttributesByCategory(
+      _GetAttributesByCategory event,
+      Emitter<CategoryState> emit,
+      ) async {
     try {
-      final attributes =
-          await _usecases.getAttributesByCategory(event.categoryId);
-      emit(LoadedAttributes(
+      // ✅ LƯU CATEGORIES TRƯỚC KHI EMIT LOADING
+      final savedCategories = state.categories ?? [];
+      final savedParentCategories = state.parentCategories ?? [];
+      final savedSubCategories = state.subCategories ?? [];
+      final savedProducts = state.products ?? [];
+      final savedTempProductInfo = state.tempProductInfo;
+
+      emit(const CategoryState.loading(message: "Đang tải thuộc tính..."));
+
+      final attributes = await _usecases.getAttributesByCategory(event.categoryId);
+
+      emit(CategoryState.loadedAttributes(
         attributes,
-        selectedAttributeIds: const [],
-        searchQuery: '',
-        tempProductInfo: state.tempProductInfo,
+        selectedAttributeIds: [],
+        // ✅ SỬ DỤNG DỮ LIỆU ĐÃ LƯU
+        categories: savedCategories,
+        parentCategories: savedParentCategories,
+        subCategories: savedSubCategories,
+        products: savedProducts,
+        tempProductInfo: savedTempProductInfo,
       ));
     } catch (e) {
-      emit(CategoryState.error(
-          message: "Lỗi khi tải thuộc tính theo danh mục: $e"));
+      emit(CategoryState.error(message: "Lỗi tải thuộc tính: $e"));
     }
   }
+
 
   Future<void> _handleCreateFullProduct(
     _CreateFullProduct event,
@@ -707,27 +869,25 @@ class CategoryBloc extends Bloc<CategoryEvent, CategoryState> {
   }
 
   Future<void> _handleSubmitFullProduct(
-    _SubmitFullProduct event,
-    Emitter<CategoryState> emit,
-  ) async {
-    String? tempAttrsLog;
-    state.maybeWhen(
-      loadedAttributes: (_, __, ___, ____, tempAttrs) {
-        tempAttrsLog = tempAttrs?.toString();
-      },
-      orElse: () => tempAttrsLog = "null (not LoadedAttributes)",
-    );
+      _SubmitFullProduct event,
+      Emitter<CategoryState> emit,
+      ) async {
     final temp = state.tempProductInfo;
+    if (temp == null) {
+      emit(const CategoryState.error(message: "Thiếu thông tin sản phẩm"));
+      return;
+    }
+
+    // Lấy attributes từ state
     List<Map<String, dynamic>> attrs = [];
     state.maybeWhen(
-      loadedAttributes:
-          (attributes, selectedIds, searchQuery, tempInfo, tempAttrs) {
+      loadedAttributes: (attributes, selectedIds, searchQuery, tempInfo, tempAttrs, categories, parentCategories, subCategories, products) {
+        print('🟡 _handleSubmitFullProduct - loadedAttributes');
         print('- attributes: $attributes');
         print('- selectedIds: $selectedIds');
         print('- tempAttrs: $tempAttrs');
 
-        if (tempAttrs != null && tempAttrs.isNotEmpty) {
-          print('Using tempAttrs: $tempAttrs');
+        if (tempAttrs.isNotEmpty) {
           attrs = tempAttrs;
         } else if (selectedIds.isNotEmpty) {
           attrs = selectedIds.map((id) {
@@ -741,48 +901,34 @@ class CategoryBloc extends Bloc<CategoryEvent, CategoryState> {
         }
       },
       orElse: () {
-        print('In orElse - state type: ${state.runtimeType}');
-        state.maybeWhen(
-          loadedAttributes: (_, __, ___, ____, tempAttrs) {
-            print('Found tempAttrs in maybeWhen: $tempAttrs');
-            attrs = tempAttrs ?? [];
-          },
-          orElse: () {
-            print('No attributes found in current state');
-          },
-        );
+        print('🟡 _handleSubmitFullProduct - not loadedAttributes');
+        attrs = temp?.tempAttributes ?? [];
       },
     );
 
+    // Kiểm tra variants
     final variants = state.variantTemps;
-
-    if (temp == null) {
-      emit(const CategoryState.error(message: "Thiếu thông tin sản phẩm"));
-      return;
-    }
     if (variants.isNotEmpty) {
       if (variants.any((v) => v.options.isEmpty)) {
         emit(const CategoryState.error(
-            message:
-                "Vui lòng thêm giá trị cho tất cả các thuộc tính bắt buộc trong biến thể"));
+            message: "Vui lòng thêm giá trị cho tất cả các thuộc tính bắt buộc trong biến thể"));
         return;
       }
-      if (attrs.isEmpty) {
-        print('No attributes found, extracting from variants...');
-        final Set<Map<String, dynamic>> uniqueAttrs = {};
 
-        for (final variant in variants) {
-          for (final option in variant.options) {
+      // nếu chưa có attrs thì lấy từ variant
+      if (attrs.isEmpty) {
+        print('🟢 No attrs found, extracting from variants...');
+        final Set<Map<String, dynamic>> uniqueAttrs = {};
+        for (final v in variants) {
+          for (final o in v.options) {
             uniqueAttrs.add({
-              'attribute_id': option.attributeId,
-              'name': 'Attribute ${option.attributeId}',
-              'value': option.value,
+              'attribute_id': o.attributeId,
+              'name': 'Attribute ${o.attributeId}',
+              'value': o.value,
             });
           }
         }
-
         attrs = uniqueAttrs.toList();
-        print('Extracted attrs from variants: $attrs');
       }
 
       add(CategoryEvent.createFullProductWithVariants(
@@ -791,16 +937,15 @@ class CategoryBloc extends Bloc<CategoryEvent, CategoryState> {
         variants: variants,
       ));
     } else {
-      print('No variants, checking attributes...');
       if (attrs.isEmpty) {
-        final errorMsg = "Vui lòng thêm ít nhất một thuộc tính hoặc biến thể";
-        print(errorMsg);
-        emit(CategoryState.error(message: errorMsg));
+        emit(const CategoryState.error(
+            message: "Vui lòng thêm ít nhất một thuộc tính hoặc biến thể"));
         return;
       }
       add(CategoryEvent.createFullProduct(tempInfo: temp, attributes: attrs));
     }
   }
+
 
   FutureOr<void> _handleGetProductsByCategory(
     _GetProductsByCategory event,
@@ -872,10 +1017,42 @@ class CategoryBloc extends Bloc<CategoryEvent, CategoryState> {
       emit(CategoryState.error(message: "Lỗi khi tải sản phẩm: $e"));
     }
   }
+
+  // Search products
+  Future<void> _handleSearchProducts(
+    _SearchProducts event,
+    Emitter<CategoryState> emit,
+  ) async {
+    // Lưu state hiện tại
+    final currentTempInfo = state.tempProductInfo;
+    
+    emit(const CategoryState.loading(message: "Đang tìm kiếm..."));
+    
+    try {
+      final products = await _usecases.searchProducts(
+        query: event.query,
+        categoryId: event.categoryId,
+      );
+      
+      // Emit state với products đã search
+      emit(CategoryState.loadedProducts(
+        products: products,
+        tempProductInfo: currentTempInfo,
+      ));
+      
+      print('🔍 Found ${products.length} products for query: "${event.query}"');
+    } catch (e) {
+      emit(CategoryState.error(
+        message: "Lỗi khi tìm kiếm: $e",
+        tempProductInfo: currentTempInfo,
+      ));
+    }
+  }
+
   Future<void> _handleGenerateVariantsAuto(
-      _GenerateVariantsAuto event,
-      Emitter<CategoryState> emit,
-      ) async {
+    _GenerateVariantsAuto event,
+    Emitter<CategoryState> emit,
+  ) async {
     try {
       final variants = <ProductVariantTemp>[];
 

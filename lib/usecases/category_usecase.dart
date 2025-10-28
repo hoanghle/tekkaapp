@@ -226,13 +226,15 @@ class CategoryUsecases {
       return [];
     }
   }
+
+  // Single create variant
   Future<bool> createVariant(
-      int productId,
-      String sku,
-      int price,
-      int amount,
-      List<Map<String, dynamic>> options,
-      ) async {
+    int productId,
+    String sku,
+    int price,
+    int amount,
+    List<Map<String, dynamic>> options,
+  ) async {
     try {
       final body = {
         "product_id": productId,
@@ -254,6 +256,35 @@ class CategoryUsecases {
       return false;
     }
   }
+
+  // Bulk create variants
+  Future<bool> createVariantsBulk({
+    required int productId,
+    required List<Map<String, dynamic>> variants,
+  }) async {
+    try {
+      final body = {
+        "product_id": productId,
+        "variants": variants,
+      };
+
+      print("📤 Sending bulk variants to API:");
+      print(json.encode(body));
+
+      final response = await ApiService().post(
+        ApiUrls().apiCreateVariantsBulk(),
+        body,
+      );
+
+      final data = json.decode(response.body);
+      print("📥 Bulk variants response: $data");
+      return data["success"] == true;
+    } catch (e) {
+      print("❌ Error at createVariantsBulk usecase: $e");
+      return false;
+    }
+  }
+
   Future<Product?> getProductById(int productId) async {
     try {
       final response = await ApiService().get(
@@ -287,6 +318,34 @@ class CategoryUsecases {
       }
     } catch (e) {
       debugPrint('Error getProductsByCategory: $e');
+      return [];
+    }
+  }
+
+  Future<List<Product>> searchProducts({
+    required String query,
+    required int categoryId,
+  }) async {
+    try {
+      final response = await ApiService().get(
+        ApiUrls().apiSearchProducts(query, categoryId),
+      );
+
+      if (response.statusCode == 200) {
+        final Map<String, dynamic> json = jsonDecode(response.body);
+        
+        if (json['success'] == true && json['data'] != null) {
+          final List data = json['data'];
+          print('🔍 Search found ${data.length} products for query: "$query"');
+          return data.map((e) => Product.fromJson(e)).toList();
+        }
+        return [];
+      } else {
+        debugPrint('searchProducts failed: ${response.body}');
+        return [];
+      }
+    } catch (e) {
+      debugPrint('Error searchProducts: $e');
       return [];
     }
   }

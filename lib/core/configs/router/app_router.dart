@@ -14,6 +14,7 @@ import 'package:tekka_flutter_project/features/splash/splash_page.dart';
 import 'package:tekka_flutter_project/widgets/my_bottom_nav_bar.dart';
 import '../../../features/main/category/add_attribute_to_category_page.dart';
 import '../../../features/main/category/add_attribute_to_product_page.dart';
+import '../../../features/main/category/add_product_variant_page.dart';
 import '../../../features/main/category/bloc/add_variant_to_product_page.dart';
 import '../../../features/main/category/bloc/category_bloc.dart';
 import '../../../features/main/category/create_category_page.dart';
@@ -127,6 +128,14 @@ final GoRouter routers = GoRouter(
               tempInfo: tempInfo,
               attributes: attributes,
             );
+          },
+        ),
+        GoRoute(
+          name: 'add-product-variant-page',
+          path: '/add-product-variant',
+          builder: (context, state) {
+            final tempInfo = state.extra as ProductTempInfo;
+            return AddProductVariantPage(tempInfo: tempInfo);
           },
         ),
         GoRoute(

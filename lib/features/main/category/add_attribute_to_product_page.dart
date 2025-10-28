@@ -86,9 +86,9 @@ class _AddAttributeToProductPageState extends State<AddAttributeToProductPage> {
                     Padding(
                       padding: AppPadding.pageHorizontalPadding,
                       child: Text(
-                        "THÊM THÔNG SỐ KỸ THUẬT",
+                        "thêm thông số kỹ thuật".toUpperCase(),
                         style: AppTextStyle.montStyle.copyWith(
-                          fontSize: 20,
+                          fontSize: 22,
                           fontWeight: FontWeight.bold,
                         ),
                       ),
@@ -145,14 +145,19 @@ class _AddAttributeToProductPageState extends State<AddAttributeToProductPage> {
                             if (state is LoadedAttributes) {
                               selectedIds = state.selectedAttributeIds;
                             }
-                            final attributes = _controllers.entries
+                            final attributesData = _controllers.entries
                                 .where((e) =>
                             selectedIds.contains(e.key) && e.value.text.trim().isNotEmpty)
-                                .map((e) => {
-                              "attribute_id": e.key,
-                              "value": e.value.text.trim(),
+                                .map((e) {
+                              final attr = attributes.firstWhere((a) => a.id == e.key);
+                              return {
+                                "attribute_id": e.key,
+                                "name": attr.name, // ✅ thêm tên thuộc tính
+                                "value": e.value.text.trim(),
+                              };
                             })
                                 .toList();
+
 
                             if (attributes.isEmpty) {
                               ScaffoldMessenger.of(context).showSnackBar(
@@ -165,14 +170,8 @@ class _AddAttributeToProductPageState extends State<AddAttributeToProductPage> {
                             print("tempInfo: ${widget.tempInfo}");
                             print("attributes: $attributes");
 
-                            context.pushNamed(
-                              'add-variant-to-product-page',
-                              extra: {
-                                'bloc': context.read<CategoryBloc>(), // ✅ gửi bloc sang
-                                'tempInfo': temp,
-                                'attributes': attributes,
-                              },
-                            );
+                            bloc.add(CategoryEvent.saveSelectedAttributes(attributesData));
+                            context.pop();
 
                           },
                         ),
