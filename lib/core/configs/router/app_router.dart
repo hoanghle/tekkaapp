@@ -12,15 +12,18 @@ import 'package:tekka_flutter_project/features/main/home/home_page.dart';
 import 'package:tekka_flutter_project/features/main/person/person_page.dart';
 import 'package:tekka_flutter_project/features/splash/splash_page.dart';
 import 'package:tekka_flutter_project/widgets/my_bottom_nav_bar.dart';
-import '../../../features/main/category/add_attribute_to_category_page.dart';
-import '../../../features/main/category/add_attribute_to_product_page.dart';
-import '../../../features/main/category/add_product_variant_page.dart';
-import '../../../features/main/category/bloc/add_variant_to_product_page.dart';
+import '../../../features/main/category/category_page/add_attribute_to_category_page.dart';
+import '../../../features/main/category/product_page/add_attribute_to_product_page.dart';
+import '../../../features/main/category/product_page/add_product_variant_page.dart';
 import '../../../features/main/category/bloc/category_bloc.dart';
-import '../../../features/main/category/create_category_page.dart';
-import '../../../features/main/category/create_product_page.dart';
-import '../../../features/main/category/create_product_variant_page.dart';
+import '../../../features/main/category/category_page/create_category_page.dart';
+import '../../../features/main/category/product_page/create_product_page.dart';
 import '../../../features/main/category/product_page.dart';
+import '../../../features/main/category/product_page/edit_attribute_to_product_page.dart';
+import '../../../features/main/category/product_page/edit_product_page.dart';
+import '../../../features/main/category/product_page/edit_variant_page.dart';
+import '../../../features/main/category/product_page/product_manager_page.dart';
+import '../../../models/product/product_model.dart';
 import '../../../models/product/product_temp_info.dart';
 
 final categoryBloc = CategoryBloc()..add(const CategoryEvent.getAllCategories());
@@ -84,14 +87,61 @@ final GoRouter routers = GoRouter(
           path: 'add-attribute/:id',
           builder: (context, state) {
             final id = int.parse(state.pathParameters['id']!);
+            final parentId = int.tryParse(state.uri.queryParameters['parentId'] ?? '0') ?? 0;
+
+            final event = parentId > 0
+                ? CategoryEvent.getAttributesByCategory(parentId)
+                : const CategoryEvent.getAllAttributes();
+            
             return BlocProvider(
-              create: (_) => CategoryBloc()..add(const CategoryEvent.getAllAttributes()),
+              create: (_) => CategoryBloc()..add(event),
               child: AddAttributeToCategoryPage(categoryId: id),
             );
           },
         ),
 
       ],
+    ),
+    GoRoute(
+      path: '/product-manager',
+      name: 'product-manager-page',
+      builder: (context, state) => BlocProvider(
+        create: (_) => CategoryBloc()..add(const CategoryEvent.getAllProducts()),
+        child: const ProductManagerPage(),
+      ),
+    ),
+    GoRoute(
+      path: '/edit-product/:id',
+      name: 'edit-product-page',
+      builder: (context, state) {
+        final productId = int.parse(state.pathParameters['id']!);
+        return BlocProvider(
+          create: (_) => CategoryBloc()..add(const CategoryEvent.getAllCategories()),
+          child: EditProductPage(productId: productId),
+        );
+      },
+    ),
+    GoRoute(
+      path: '/edit-attribute-to-product',
+      name: 'edit-attribute-to-product-page',
+      builder: (context, state) {
+        final product = state.extra as Product;
+        return BlocProvider(
+          create: (_) => CategoryBloc(),
+          child: EditAttributeToProductPage(product: product),
+        );
+      },
+    ),
+    GoRoute(
+      path: '/edit-variant',
+      name: 'edit-variant-page',
+      builder: (context, state) {
+        final product = state.extra as Product;
+        return BlocProvider(
+          create: (_) => CategoryBloc(),
+          child: EditVariantPage(product: product),
+        );
+      },
     ),
     GoRoute(
       name: 'product-detail-page',
@@ -101,10 +151,11 @@ final GoRouter routers = GoRouter(
           child: ProductDetailPage(id: int.parse(state.pathParameters['id']!)),
       ),
     ),
+
     ShellRoute(
       builder: (context, state, child) {
         return BlocProvider.value(
-          value: categoryBloc, // 👈 bloc này chỉ tạo 1 lần
+          value: categoryBloc,
           child: child,
         );
       },
@@ -136,24 +187,6 @@ final GoRouter routers = GoRouter(
           builder: (context, state) {
             final tempInfo = state.extra as ProductTempInfo;
             return AddProductVariantPage(tempInfo: tempInfo);
-          },
-        ),
-        GoRoute(
-          name: 'add-variant-to-product-page',
-          path: '/add-variant',
-          builder: (context, state) {
-            final extra = state.extra as Map<String, dynamic>;
-            final bloc = extra['bloc'] as CategoryBloc; // ✅ giữ lại bloc cũ
-            final tempInfo = extra['tempInfo'] as ProductTempInfo;
-            final attributes = extra['attributes'] as List<Map<String, dynamic>>;
-
-            return BlocProvider.value(
-              value: bloc, // ✅ tái sử dụng bloc cũ, không tạo mới
-              child: AddVariantToProductPage(
-                tempInfo: tempInfo,
-                attributes: attributes,
-              ),
-            );
           },
         ),
       ],

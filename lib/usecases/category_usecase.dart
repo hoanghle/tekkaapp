@@ -11,21 +11,23 @@ import '../models/product/product_model.dart';
 
 class CategoryUsecases {
   static final CategoryUsecases _singleton = CategoryUsecases._internal();
+
   factory CategoryUsecases() => _singleton;
+
   CategoryUsecases._internal();
 
   Future<List<Category>> getAllCategories() async {
     try {
-      final Response response = await ApiService().get(ApiUrls().apiGetAllCategories());
-      final Map<String, dynamic> responseData  = json.decode(response.body);
+      final Response response = await ApiService().get(
+          ApiUrls().apiGetAllCategories());
+      final Map<String, dynamic> responseData = json.decode(response.body);
       final List<dynamic> data = responseData['data'];
 
-      if (data.isEmpty){
+      if (data.isEmpty) {
         return [];
       } else {
         return data.map((e) => Category.fromJson(e)).toList();
       }
-
     } catch (e) {
       print("Error at get all categories usecase: $e");
       return [];
@@ -51,30 +53,6 @@ class CategoryUsecases {
     }
   }
 
-  // Future<bool> updateCategory({
-  //   required int categoryId,
-  //   required String name,
-  //   List<int>? attributeIds,
-  // }) async {
-  //   final bodyRequest = {
-  //     "name": name,
-  //     "attribute_ids": attributeIds ?? [],
-  //   };
-  //
-  //   try {
-  //     final Response response = await ApiService().put(
-  //       ApiUrls().apiUpdateCategory(categoryId),
-  //       bodyRequest,
-  //     );
-  //
-  //     final Map<String, dynamic> data = json.decode(response.body);
-  //     return data["success"] == true;
-  //   } catch (e) {
-  //     print("Error updating category: $e");
-  //     return false;
-  //   }
-  // }
-
   Future<bool> deleteCategory(int categoryId) async {
     try {
       final Response response =
@@ -90,7 +68,8 @@ class CategoryUsecases {
 
   Future<List<Attribute>> getAllAttributes() async {
     try {
-      final Response response = await ApiService().get(ApiUrls().apiGetAllAttributes());
+      final Response response = await ApiService().get(
+          ApiUrls().apiGetAllAttributes());
       final Map<String, dynamic> responseData = json.decode(response.body);
       final List<dynamic> data = responseData['data'];
 
@@ -100,6 +79,7 @@ class CategoryUsecases {
       rethrow;
     }
   }
+
   Future<bool> addAttribute(int categoryId, List<int> attributeIds) async {
     try {
       final body = {
@@ -123,21 +103,11 @@ class CategoryUsecases {
       return false;
     }
   }
-  // Future<bool> checkCategoryName(String name) async {
-  //   try {
-  //     final Response response = await ApiService().get(
-  //       ApiUrls().apiCheckCategoryName(name),
-  //     );
-  //     final Map<String, dynamic> data = json.decode(response.body);
-  //     return data["exists"] == true;
-  //   } catch (e) {
-  //     print("Error at check category name usecase: $e");
-  //     return false;
-  //   }
-  // }
+
   Future<List<Product>> getAllProducts() async {
     try {
-      final Response response = await ApiService().get(ApiUrls().apiGetAllProducts());
+      final Response response = await ApiService().get(
+          ApiUrls().apiGetAllProducts());
       final Map<String, dynamic> data = json.decode(response.body);
       if (data["success"] == true && data["data"] != null) {
         final List<dynamic> list = data["data"];
@@ -169,14 +139,14 @@ class CategoryUsecases {
         "category_id": categoryId,
         "image_url": image,
       };
-      final Response response = await ApiService().post(ApiUrls().apiCreateProduct(), body);
+      final Response response = await ApiService().post(
+          ApiUrls().apiCreateProduct(), body);
       final data = json.decode(response.body);
-      if(data["success"] == true && data["data"] != null){
+      if (data["success"] == true && data["data"] != null) {
         return data["data"]["id"];
       } else {
         return null;
       }
-
     } catch (e) {
       print("Error creating product: $e");
       return null;
@@ -215,10 +185,12 @@ class CategoryUsecases {
       final Map<String, dynamic> data = json.decode(response.body);
 
       if (data["success"] == true && data["data"] != null) {
-        return (data["data"] as List)
+        final attributes = (data["data"] as List)
             .map((json) => Attribute.fromJson(json))
             .toList();
+        return attributes;
       } else {
+        print('API returned success=false or data=null');
         return [];
       }
     } catch (e) {
@@ -233,8 +205,9 @@ class CategoryUsecases {
     String sku,
     int price,
     int amount,
-    List<Map<String, dynamic>> options,
-  ) async {
+    List<Map<String, dynamic>> options, {
+    String? imageUrl,
+  }) async {
     try {
       final body = {
         "product_id": productId,
@@ -242,6 +215,7 @@ class CategoryUsecases {
         "price": price,
         "amount": amount,
         "options": options,
+        if (imageUrl != null) "image_url": imageUrl,
       };
 
       final response = await ApiService().post(
@@ -268,19 +242,15 @@ class CategoryUsecases {
         "variants": variants,
       };
 
-      print("📤 Sending bulk variants to API:");
-      print(json.encode(body));
-
       final response = await ApiService().post(
         ApiUrls().apiCreateVariantsBulk(),
         body,
       );
 
       final data = json.decode(response.body);
-      print("📥 Bulk variants response: $data");
       return data["success"] == true;
     } catch (e) {
-      print("❌ Error at createVariantsBulk usecase: $e");
+      print("Error at createVariantsBulk usecase: $e");
       return false;
     }
   }
@@ -333,10 +303,9 @@ class CategoryUsecases {
 
       if (response.statusCode == 200) {
         final Map<String, dynamic> json = jsonDecode(response.body);
-        
+
         if (json['success'] == true && json['data'] != null) {
           final List data = json['data'];
-          print('🔍 Search found ${data.length} products for query: "$query"');
           return data.map((e) => Product.fromJson(e)).toList();
         }
         return [];
@@ -351,25 +320,15 @@ class CategoryUsecases {
   }
 
   Future<String?> uploadImage(File imageFile) async {
-    print('Bắt đầu uploadImage trong usecase');
-
     try {
       //final uri = Uri.parse('${ApiUrls.baseUrl}/api/upload/upload-image') ;
       final request = http.MultipartRequest('POST', ApiUrls().apiUploadImage());
-      print('Đã tạo request: ${request.method} ${request.url}');
 
       final file = await http.MultipartFile.fromPath('image', imageFile.path);
       request.files.add(file);
-      print('Đã thêm file vào request');
-
-      print('Uploading image: ${imageFile.path}');
 
       final response = await request.send();
-      print('Status code: ${response.statusCode}');
-
       final responseBody = await response.stream.bytesToString();
-      print('Body: $responseBody');
-
       final data = json.decode(responseBody);
       if (data["success"] == true) {
         return data["url"];
@@ -383,4 +342,121 @@ class CategoryUsecases {
     }
   }
 
+  Future<bool> updateProduct({
+    required int id,
+    required String name,
+    required int price,
+    required int amount,
+    required int discount,
+    required String description,
+    required int categoryId,
+    required String image,
+  }) async {
+    try {
+      final body = {
+        "name": name,
+        "price": price,
+        "amount": amount,
+        "discount": discount,
+        "description": description,
+        "category_id": categoryId,
+        "image_url": image,
+      };
+
+      final Response response = await ApiService().put(
+        ApiUrls().apiUpdateProduct(id),
+        body,
+      );
+
+      final Map<String, dynamic> data = json.decode(response.body);
+      if (data["success"] == true) {
+        print("Update product success: ${data["message"]}");
+        return true;
+      } else {
+        print("Update product failed: ${data["message"]}");
+        return false;
+      }
+    } catch (e) {
+      print("Error at updateProduct usecase: $e");
+      return false;
+    }
+  }
+
+  Future<bool> updateProductAttributes({
+    required int productId,
+    required List<Map<String, dynamic>> attributes,
+  }) async {
+    try {
+      final body = {
+        "product_id": productId,
+        "attributes": attributes,
+      };
+
+      final Response response = await ApiService().put(
+        ApiUrls().apiUpdateProductAttributes(),
+        body,
+      );
+
+      final Map<String, dynamic> data = json.decode(response.body);
+      if (data["success"] == true) {
+        print("Update product attributes success");
+        return true;
+      } else {
+        print("Update product attributes failed: ${data["message"]}");
+        return false;
+      }
+    } catch (e) {
+      print("Error at updateProductAttributes usecase: $e");
+      return false;
+    }
+  }
+
+  Future<bool> deleteProduct(int productId) async {
+    try {
+      final Response response = await ApiService().delete(
+        ApiUrls().apiDeleteProduct(productId),
+      );
+
+      final Map<String, dynamic> data = json.decode(response.body);
+      if (data["success"] == true) {
+        print("Delete product success: ${data["message"]}");
+        return true;
+      } else {
+        print("Delete product failed: ${data["message"]}");
+        return false;
+      }
+    } catch (e) {
+      print("Error at deleteProduct usecase: $e");
+      return false;
+    }
+  }
+
+  Future<bool> updateVariantsBulk({
+    required int productId,
+    required List<Map<String, dynamic>> variants,
+  }) async {
+    try {
+      final body = {
+        "product_id": productId,
+        "variants": variants,
+      };
+
+      final Response response = await ApiService().put(
+        ApiUrls().apiUpdateVariantsBulk(),
+        body,
+      );
+
+      final Map<String, dynamic> data = json.decode(response.body);
+      if (data["success"] == true) {
+        print("Update variants bulk success: ${data["message"]}");
+        return true;
+      } else {
+        print("Update variants bulk failed: ${data["message"]}");
+        return false;
+      }
+    } catch (e) {
+      print("Error at updateVariantsBulk usecase: $e");
+      return false;
+    }
+  }
 }

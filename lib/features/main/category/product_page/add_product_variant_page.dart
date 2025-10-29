@@ -2,15 +2,15 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:image_picker/image_picker.dart';
-import '../../../core/constants/ui_values.dart';
-import '../../../models/product/product_temp_info.dart';
-import '../../../widgets/my_back_header.dart';
-import '../../../widgets/my_button.dart';
-import '../../../widgets/my_dropdown_button.dart';
-import 'bloc/category_bloc.dart';
-import 'bloc/variant_bloc.dart';
-import 'bloc/variant_event.dart';
-import 'bloc/variant_state.dart';
+import '../../../../core/constants/ui_values.dart';
+import '../../../../models/product/product_temp_info.dart';
+import '../../../../widgets/my_back_header.dart';
+import '../../../../widgets/my_button.dart';
+import '../../../../widgets/my_dropdown_button.dart';
+import '../bloc/category_bloc.dart';
+import '../bloc/variant_bloc.dart';
+import '../bloc/variant_event.dart';
+import '../bloc/variant_state.dart';
 
 class AddProductVariantPage extends StatelessWidget {
   final ProductTempInfo tempInfo;
@@ -35,9 +35,6 @@ class _AddProductVariantPageContent extends StatelessWidget {
   Widget build(BuildContext context) {
     final Size screen = MediaQuery.of(context).size;
     final availableAttributes = tempInfo.tempAttributes ?? [];
-    
-    print('🔍 AddProductVariantPage - ProductId: ${tempInfo.productId}');
-    print('🔍 AddProductVariantPage - TempInfo: $tempInfo');
 
     return Scaffold(
       backgroundColor: AppColor.whiteColor,
@@ -54,7 +51,6 @@ class _AddProductVariantPageContent extends StatelessWidget {
               }
             },
             success: (_, __, ___, generatedVariants, message) {
-              // Lưu variants tạm vào CategoryBloc
               context.read<CategoryBloc>().add(
                 CategoryEvent.saveTempVariants(variants: generatedVariants),
               );
@@ -66,7 +62,6 @@ class _AddProductVariantPageContent extends StatelessWidget {
                 ),
               );
               
-              // Quay về CreateProductPage
               Navigator.of(context).pop();
             },
             error: (_, __, ___, ____, errorMessage) {
@@ -80,7 +75,6 @@ class _AddProductVariantPageContent extends StatelessWidget {
           return SafeArea(
             child: Column(
               children: [
-                // Header
                 Padding(
                   padding: AppPadding.pageHorizontalPadding,
                   child: Column(
@@ -105,7 +99,6 @@ class _AddProductVariantPageContent extends StatelessWidget {
 
                 const SizedBox(height: 15),
 
-                // Content
                 Expanded(
                   child: SingleChildScrollView(
                     physics: const BouncingScrollPhysics(),
@@ -134,7 +127,6 @@ class _AddProductVariantPageContent extends StatelessWidget {
                   ),
                 ),
 
-                // Bottom Button
                 Padding(
                   padding: const EdgeInsets.all(16),
                   child: state.maybeWhen(
@@ -148,8 +140,6 @@ class _AddProductVariantPageContent extends StatelessWidget {
                         label: "Hoàn tất",
                         onTap: () {
                           final productId = tempInfo.productId ?? 0;
-                          print('🚀 Submitting variants with productId: $productId');
-                          print('🚀 TempInfo: ${tempInfo.toString()}');
                           context.read<VariantBloc>().add(
                                 SubmitVariants(productId),
                               );
@@ -180,7 +170,6 @@ class _AddProductVariantPageContent extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        // Section 1: Chọn Attributes
         Text(
           "CHỌN THUỘC TÍNH",
           style: AppTextStyle.montStyle.copyWith(
@@ -190,7 +179,6 @@ class _AddProductVariantPageContent extends StatelessWidget {
         ),
         const SizedBox(height: 12),
 
-        // Attribute 1
         _buildAttributeDropdown(
           context: context,
           slot: 1,
@@ -202,7 +190,6 @@ class _AddProductVariantPageContent extends StatelessWidget {
 
         const SizedBox(height: 16),
 
-        // Attribute 2 (Optional)
         _buildAttributeDropdown(
           context: context,
           slot: 2,
@@ -214,14 +201,12 @@ class _AddProductVariantPageContent extends StatelessWidget {
 
         const SizedBox(height: 24),
 
-        // Button Generate
         if (attributeSlots.isNotEmpty)
           Center(
             child: MyButton(
               label: "Tạo phân loại",
               onTap: () {
                 final productId = tempInfo.productId ?? 0;
-                print('🎯 Generating variants with productId: $productId');
                 context.read<VariantBloc>().add(
                       GenerateVariants(productId),
                     );
@@ -231,7 +216,6 @@ class _AddProductVariantPageContent extends StatelessWidget {
 
         const SizedBox(height: 24),
 
-        // Section 2: Generated Variants
         if (generatedVariants.isNotEmpty) ...[
           const Divider(),
           const SizedBox(height: 16),
@@ -281,7 +265,6 @@ class _AddProductVariantPageContent extends StatelessWidget {
           }).toList(),
           onChanged: (value) {
             if (value != null) {
-              // Kiểm tra xem attribute này đã được chọn ở slot khác chưa
               final otherSlot = slot == 1 ? 2 : 1;
               if (attributeSlots[otherSlot] == value) {
                 ScaffoldMessenger.of(context).showSnackBar(
@@ -306,7 +289,6 @@ class _AddProductVariantPageContent extends StatelessWidget {
           },
         ),
 
-        // Show value inputs if attribute is selected
         if (selectedAttrId != null) ...[
           const SizedBox(height: 12),
           ...selectedAttrInputs.asMap().entries.map((entry) {
@@ -336,7 +318,6 @@ class _AddProductVariantPageContent extends StatelessWidget {
                           },
                         ),
                       ),
-                      // Chỉ hiện nút chọn ảnh cho attribute slot 1
                       if (slot == 1) ...[
                         const SizedBox(width: 8),
                         IconButton(
@@ -371,7 +352,6 @@ class _AddProductVariantPageContent extends StatelessWidget {
                       ),
                     ],
                   ),
-                  // Hiển thị ảnh preview nếu có (chỉ cho slot 1)
                   if (slot == 1 && value.image != null) ...[
                     const SizedBox(height: 8),
                     Stack(
@@ -435,7 +415,6 @@ class _AddProductVariantPageContent extends StatelessWidget {
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Image preview (nếu có)
             if (variant.imageUrl != null && variant.imageUrl!.isNotEmpty) ...[
               ClipRRect(
                 borderRadius: BorderRadius.circular(8),
@@ -449,12 +428,10 @@ class _AddProductVariantPageContent extends StatelessWidget {
               const SizedBox(width: 12),
             ],
             
-            // Content
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  // Header
                   Row(
                     children: [
                       Expanded(
@@ -476,7 +453,6 @@ class _AddProductVariantPageContent extends StatelessWidget {
                   ),
                   const SizedBox(height: 12),
 
-                  // Price and Amount
                   Row(
                     children: [
                       Expanded(

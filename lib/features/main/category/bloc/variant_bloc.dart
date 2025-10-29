@@ -22,19 +22,19 @@ class VariantBloc extends Bloc<VariantEvent, VariantState> {
     on<ResetVariantState>(_onResetVariantState);
   }
 
-  // Chọn attribute cho slot
   void _onSelectAttribute(SelectAttribute event, Emitter<VariantState> emit) {
     state.maybeWhen(
       orElse: () {},
-      loaded: (attributeInputs, attributeSlots, attributeNames, generatedVariants, errorMessage) {
+      loaded: (attributeInputs, attributeSlots, attributeNames,
+          generatedVariants, errorMessage) {
         final newSlots = Map<int, int>.from(attributeSlots);
         final newNames = Map<int, String>.from(attributeNames);
-        final newInputs = Map<int, List<AttributeValueInput>>.from(attributeInputs);
+        final newInputs =
+            Map<int, List<AttributeValueInput>>.from(attributeInputs);
 
         newSlots[event.slot] = event.attributeId;
         newNames[event.slot] = event.attributeName;
 
-        // Khởi tạo list rỗng cho attribute này nếu chưa có
         if (!newInputs.containsKey(event.attributeId)) {
           newInputs[event.attributeId] = [];
         }
@@ -48,7 +48,6 @@ class VariantBloc extends Bloc<VariantEvent, VariantState> {
       },
     );
 
-    // Nếu là initial state, chuyển sang loaded
     if (state is VariantInitial) {
       final newSlots = {event.slot: event.attributeId};
       final newNames = {event.slot: event.attributeName};
@@ -62,13 +61,15 @@ class VariantBloc extends Bloc<VariantEvent, VariantState> {
     }
   }
 
-  // Thêm value mới cho attribute
-  void _onAddAttributeValue(AddAttributeValue event, Emitter<VariantState> emit) {
+  void _onAddAttributeValue(
+      AddAttributeValue event, Emitter<VariantState> emit) {
     state.maybeWhen(
       orElse: () {},
-      loaded: (attributeInputs, attributeSlots, attributeNames, generatedVariants, errorMessage) {
-        final newInputs = Map<int, List<AttributeValueInput>>.from(attributeInputs);
-        
+      loaded: (attributeInputs, attributeSlots, attributeNames,
+          generatedVariants, errorMessage) {
+        final newInputs =
+            Map<int, List<AttributeValueInput>>.from(attributeInputs);
+
         if (newInputs.containsKey(event.attributeId)) {
           newInputs[event.attributeId] = [
             ...newInputs[event.attributeId]!,
@@ -86,17 +87,21 @@ class VariantBloc extends Bloc<VariantEvent, VariantState> {
     );
   }
 
-  // Cập nhật text của value
-  void _onUpdateAttributeValueText(UpdateAttributeValueText event, Emitter<VariantState> emit) {
+  void _onUpdateAttributeValueText(
+      UpdateAttributeValueText event, Emitter<VariantState> emit) {
     state.maybeWhen(
       orElse: () {},
-      loaded: (attributeInputs, attributeSlots, attributeNames, generatedVariants, errorMessage) {
-        final newInputs = Map<int, List<AttributeValueInput>>.from(attributeInputs);
-        
+      loaded: (attributeInputs, attributeSlots, attributeNames,
+          generatedVariants, errorMessage) {
+        final newInputs =
+            Map<int, List<AttributeValueInput>>.from(attributeInputs);
+
         if (newInputs.containsKey(event.attributeId) &&
             event.valueIndex < newInputs[event.attributeId]!.length) {
-          final values = List<AttributeValueInput>.from(newInputs[event.attributeId]!);
-          values[event.valueIndex] = values[event.valueIndex].copyWith(text: event.text);
+          final values =
+              List<AttributeValueInput>.from(newInputs[event.attributeId]!);
+          values[event.valueIndex] =
+              values[event.valueIndex].copyWith(text: event.text);
           newInputs[event.attributeId] = values;
         }
 
@@ -110,17 +115,21 @@ class VariantBloc extends Bloc<VariantEvent, VariantState> {
     );
   }
 
-  // Cập nhật ảnh của value
-  void _onUpdateAttributeValueImage(UpdateAttributeValueImage event, Emitter<VariantState> emit) {
+  void _onUpdateAttributeValueImage(
+      UpdateAttributeValueImage event, Emitter<VariantState> emit) {
     state.maybeWhen(
       orElse: () {},
-      loaded: (attributeInputs, attributeSlots, attributeNames, generatedVariants, errorMessage) {
-        final newInputs = Map<int, List<AttributeValueInput>>.from(attributeInputs);
-        
+      loaded: (attributeInputs, attributeSlots, attributeNames,
+          generatedVariants, errorMessage) {
+        final newInputs =
+            Map<int, List<AttributeValueInput>>.from(attributeInputs);
+
         if (newInputs.containsKey(event.attributeId) &&
             event.valueIndex < newInputs[event.attributeId]!.length) {
-          final values = List<AttributeValueInput>.from(newInputs[event.attributeId]!);
-          values[event.valueIndex] = values[event.valueIndex].copyWith(image: event.image);
+          final values =
+              List<AttributeValueInput>.from(newInputs[event.attributeId]!);
+          values[event.valueIndex] =
+              values[event.valueIndex].copyWith(image: event.image);
           newInputs[event.attributeId] = values;
         }
 
@@ -133,17 +142,19 @@ class VariantBloc extends Bloc<VariantEvent, VariantState> {
       },
     );
   }
-
-  // Xóa value
-  void _onRemoveAttributeValue(RemoveAttributeValue event, Emitter<VariantState> emit) {
+  void _onRemoveAttributeValue(
+      RemoveAttributeValue event, Emitter<VariantState> emit) {
     state.maybeWhen(
       orElse: () {},
-      loaded: (attributeInputs, attributeSlots, attributeNames, generatedVariants, errorMessage) {
-        final newInputs = Map<int, List<AttributeValueInput>>.from(attributeInputs);
-        
+      loaded: (attributeInputs, attributeSlots, attributeNames,
+          generatedVariants, errorMessage) {
+        final newInputs =
+            Map<int, List<AttributeValueInput>>.from(attributeInputs);
+
         if (newInputs.containsKey(event.attributeId) &&
             event.valueIndex < newInputs[event.attributeId]!.length) {
-          final values = List<AttributeValueInput>.from(newInputs[event.attributeId]!);
+          final values =
+              List<AttributeValueInput>.from(newInputs[event.attributeId]!);
           values.removeAt(event.valueIndex);
           newInputs[event.attributeId] = values;
         }
@@ -157,13 +168,11 @@ class VariantBloc extends Bloc<VariantEvent, VariantState> {
       },
     );
   }
-
-  // Generate tất cả variants
   void _onGenerateVariants(GenerateVariants event, Emitter<VariantState> emit) {
     state.maybeWhen(
       orElse: () {},
-      loaded: (attributeInputs, attributeSlots, attributeNames, generatedVariants, errorMessage) {
-        // Validate: Phải có ít nhất 1 attribute
+      loaded: (attributeInputs, attributeSlots, attributeNames,
+          generatedVariants, errorMessage) {
         if (attributeSlots.isEmpty) {
           emit(VariantState.loaded(
             attributeInputs: attributeInputs,
@@ -174,8 +183,6 @@ class VariantBloc extends Bloc<VariantEvent, VariantState> {
           ));
           return;
         }
-
-        // Validate: Mỗi attribute phải có ít nhất 1 value
         for (var attrId in attributeSlots.values) {
           if (!attributeInputs.containsKey(attrId) ||
               attributeInputs[attrId]!.isEmpty ||
@@ -190,31 +197,18 @@ class VariantBloc extends Bloc<VariantEvent, VariantState> {
             return;
           }
         }
-
-        // Generate variants
         final variants = _generateVariantCombinations(
           attributeInputs: attributeInputs,
           attributeSlots: attributeSlots,
           productId: event.productId,
         );
-
-        // Print variants để debug
-        print('========== GENERATED VARIANTS ==========');
-        print('Total variants: ${variants.length}');
         for (var i = 0; i < variants.length; i++) {
           final v = variants[i];
-          print('\n--- Variant ${i + 1} ---');
-          print('SKU: ${v.sku}');
-          print('Price: ${v.price}');
-          print('Amount: ${v.amount}');
-          print('Image URL: ${v.imageUrl}');
-          print('Options:');
+
           for (var opt in v.options ?? []) {
-            print('  - Attribute ID: ${opt.attributeId}, Value: ${opt.value}');
+            print('Attribute ID: ${opt.attributeId}, Value: ${opt.value}');
           }
         }
-        print('========================================\n');
-
         emit(VariantState.loaded(
           attributeInputs: attributeInputs,
           attributeSlots: attributeSlots,
@@ -225,7 +219,6 @@ class VariantBloc extends Bloc<VariantEvent, VariantState> {
     );
   }
 
-  // Logic generate combinations
   List<Variant> _generateVariantCombinations({
     required Map<int, List<AttributeValueInput>> attributeInputs,
     required Map<int, int> attributeSlots,
@@ -233,22 +226,19 @@ class VariantBloc extends Bloc<VariantEvent, VariantState> {
   }) {
     final List<Variant> variants = [];
     final sortedSlots = attributeSlots.keys.toList()..sort();
-    
+
     if (sortedSlots.length == 1) {
-      // Chỉ có 1 attribute
       final attrId = attributeSlots[sortedSlots[0]]!;
       final values = attributeInputs[attrId]!;
-      
+
       for (int i = 0; i < values.length; i++) {
         final sku = _generateSKU(
           productId: productId,
           options: [VariantOption(attributeId: attrId, value: values[i].text)],
           index: i,
         );
-        
-        // Lấy ảnh từ attribute value (nếu có)
         final imageUrl = values[i].image?.path;
-        
+
         variants.add(Variant(
           sku: sku,
           productId: productId,
@@ -261,13 +251,11 @@ class VariantBloc extends Bloc<VariantEvent, VariantState> {
         ));
       }
     } else if (sortedSlots.length == 2) {
-      // 2 attributes - tạo combinations
-      // Attribute slot 1 sẽ có ảnh, slot 2 không
-      final attr1Id = attributeSlots[1]!; // Slot 1 (có ảnh)
-      final attr2Id = attributeSlots[2]!; // Slot 2 (không có ảnh)
+      final attr1Id = attributeSlots[1]!;
+      final attr2Id = attributeSlots[2]!;
       final values1 = attributeInputs[attr1Id]!;
       final values2 = attributeInputs[attr2Id]!;
-      
+
       int index = 0;
       for (var val1 in values1) {
         for (var val2 in values2) {
@@ -275,17 +263,14 @@ class VariantBloc extends Bloc<VariantEvent, VariantState> {
             VariantOption(attributeId: attr1Id, value: val1.text),
             VariantOption(attributeId: attr2Id, value: val2.text),
           ];
-          
+
           final sku = _generateSKU(
             productId: productId,
             options: options,
             index: index,
           );
-          
-          // Lấy ảnh từ attribute 1 (val1)
-          // Tất cả variants có cùng giá trị attr1 sẽ dùng chung 1 ảnh
           final imageUrl = val1.image?.path;
-          
+
           variants.add(Variant(
             sku: sku,
             productId: productId,
@@ -298,26 +283,23 @@ class VariantBloc extends Bloc<VariantEvent, VariantState> {
         }
       }
     }
-    
+
     return variants;
   }
 
-  // Auto-generate SKU
   String _generateSKU({
     required int productId,
     required List<VariantOption> options,
     required int index,
   }) {
-    // Format: {productId}-{attr1Id}{value1}-{attr2Id}{value2}
     final parts = options.map((opt) {
       final valueSlug = _slugify(opt.value ?? '');
       return '${opt.attributeId}$valueSlug';
     }).join('-');
-    
+
     return '$productId-$parts';
   }
 
-  // Convert text to slug
   String _slugify(String text) {
     return text
         .toLowerCase()
@@ -337,14 +319,16 @@ class VariantBloc extends Bloc<VariantEvent, VariantState> {
         .replaceAll(RegExp(r'[ỳýỵỷỹ]'), 'y');
   }
 
-  // Cập nhật price của variant
-  void _onUpdateVariantPrice(UpdateVariantPrice event, Emitter<VariantState> emit) {
+  void _onUpdateVariantPrice(
+      UpdateVariantPrice event, Emitter<VariantState> emit) {
     state.maybeWhen(
       orElse: () {},
-      loaded: (attributeInputs, attributeSlots, attributeNames, generatedVariants, errorMessage) {
+      loaded: (attributeInputs, attributeSlots, attributeNames,
+          generatedVariants, errorMessage) {
         if (event.variantIndex < generatedVariants.length) {
           final newVariants = List<Variant>.from(generatedVariants);
-          newVariants[event.variantIndex] = newVariants[event.variantIndex].copyWith(
+          newVariants[event.variantIndex] =
+              newVariants[event.variantIndex].copyWith(
             price: event.price,
           );
 
@@ -359,14 +343,16 @@ class VariantBloc extends Bloc<VariantEvent, VariantState> {
     );
   }
 
-  // Cập nhật amount của variant
-  void _onUpdateVariantAmount(UpdateVariantAmount event, Emitter<VariantState> emit) {
+  void _onUpdateVariantAmount(
+      UpdateVariantAmount event, Emitter<VariantState> emit) {
     state.maybeWhen(
       orElse: () {},
-      loaded: (attributeInputs, attributeSlots, attributeNames, generatedVariants, errorMessage) {
+      loaded: (attributeInputs, attributeSlots, attributeNames,
+          generatedVariants, errorMessage) {
         if (event.variantIndex < generatedVariants.length) {
           final newVariants = List<Variant>.from(generatedVariants);
-          newVariants[event.variantIndex] = newVariants[event.variantIndex].copyWith(
+          newVariants[event.variantIndex] =
+              newVariants[event.variantIndex].copyWith(
             amount: event.amount,
           );
 
@@ -381,10 +367,10 @@ class VariantBloc extends Bloc<VariantEvent, VariantState> {
     );
   }
 
-  // Submit variants
-  Future<void> _onSubmitVariants(SubmitVariants event, Emitter<VariantState> emit) async {
+  Future<void> _onSubmitVariants(
+      SubmitVariants event, Emitter<VariantState> emit) async {
     final currentState = state;
-    
+
     if (currentState is! VariantLoaded) {
       return;
     }
@@ -394,7 +380,6 @@ class VariantBloc extends Bloc<VariantEvent, VariantState> {
     final attributeNames = currentState.attributeNames;
     final generatedVariants = currentState.generatedVariants;
 
-    // Validate: Tất cả variants phải có price và amount > 0
     final hasInvalidVariant = generatedVariants.any(
       (v) => (v.price ?? 0) <= 0 || (v.amount ?? 0) <= 0,
     );
@@ -416,18 +401,11 @@ class VariantBloc extends Bloc<VariantEvent, VariantState> {
       attributeNames: attributeNames,
       generatedVariants: generatedVariants,
     ));
-
-    // Lưu variants tạm thời (KHÔNG gọi API ở đây)
-    // API sẽ được gọi ở CreateProductPage khi nhấn "Tạo sản phẩm"
-    print('========== SAVING TEMP VARIANTS ==========');
-    print('Total variants: ${generatedVariants.length}');
     for (var i = 0; i < generatedVariants.length; i++) {
       final v = generatedVariants[i];
-      print('Variant ${i + 1}: ${v.options?.map((o) => o.value).join(" - ")} - ${v.price}đ - ${v.amount} items');
+      print(
+          'Variant ${i + 1}: ${v.options?.map((o) => o.value).join(" - ")} - ${v.price}đ - ${v.amount} items');
     }
-    print('=========================================\n');
-
-    // Emit success để quay về CreateProductPage
     emit(VariantState.success(
       attributeInputs: attributeInputs,
       attributeSlots: attributeSlots,
@@ -437,8 +415,8 @@ class VariantBloc extends Bloc<VariantEvent, VariantState> {
     ));
   }
 
-  // Reset state
-  void _onResetVariantState(ResetVariantState event, Emitter<VariantState> emit) {
+  void _onResetVariantState(
+      ResetVariantState event, Emitter<VariantState> emit) {
     emit(const VariantState.initial());
   }
 }

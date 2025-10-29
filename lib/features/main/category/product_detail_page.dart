@@ -3,7 +3,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:tekka_flutter_project/widgets/product-detail/description.dart';
 import 'package:tekka_flutter_project/widgets/product-detail/overview.dart';
 import 'package:tekka_flutter_project/widgets/product-detail/specifications.dart';
-import 'dart:async';
 import '../../../core/constants/ui_values.dart';
 import '../../../widgets/header_action_buttons.dart';
 import '../../../widgets/product-detail/bottom_action.dart';
@@ -41,6 +40,36 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
 
               if (state is ProductDetail) {
                 final p = state.product;
+
+                final List<String> allImages = [];
+                final List<String> allLabels = [];
+                final List<int> allPrices = [];
+
+                final hasVariants = p.variants != null && p.variants!.isNotEmpty;
+
+                if (p.imageUrl != null && p.imageUrl!.isNotEmpty) {
+                  allImages.add(p.imageUrl!);
+                  allLabels.add('Sản phẩm');
+                  allPrices.add(p.price);
+                }
+
+                if (hasVariants) {
+                  for (var variant in p.variants!) {
+                    if (variant.imageUrl != null && variant.imageUrl!.isNotEmpty) {
+                      allImages.add(variant.imageUrl!);
+
+                      final options = variant.options ?? [];
+                      final label = options.map((opt) => opt.value ?? '').join('\n');
+                      allLabels.add(label.isNotEmpty ? label : 'Variant');
+
+                      allPrices.add(variant.price ?? p.price);
+                    }
+                  }
+                }
+                final int displayPrice = hasVariants && allPrices.length > 1
+                    ? allPrices.skip(1).reduce((a, b) => a < b ? a : b)
+                    : p.price;
+                
                 return NotificationListener<OverscrollIndicatorNotification>(
                   onNotification: (OverscrollIndicatorNotification overscroll) {
                     overscroll.disallowIndicator();
@@ -51,13 +80,15 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
                     slivers: [
                       SliverToBoxAdapter(
                         child: Overview(
-                          mainImage: p.imageUrl ?? '',
-                          thumbnails: [p.imageUrl ?? ''],
+                          mainImage: allImages.isNotEmpty ? allImages.first : '',
+                          thumbnails: allImages,
+                          thumbnailLabels: allLabels,
+                          thumbnailPrices: allPrices,
                           name: p.name,
-                          price: p.price,
+                          price: displayPrice,
                           discount: p.discount ?? 0,
-                          rating: 4.8, // tạm thời
-                          reviewsCount: 50, // tạm
+                          rating: 4.8,
+                          reviewsCount: 50,
                           soldText: (p.totalSold ?? 0).toString(),
                         ),
                       ),
@@ -82,7 +113,17 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
                       const SliverToBoxAdapter(child: SizedBox(height: 8)),
                       SliverToBoxAdapter(
                         child: Recommend(
-                          products: const [], // sau này m có thể load từ API “related”
+                          products: state.relatedProducts.take(6).map((p) => {
+                            "name": p.name,
+                            "imageUrl": p.imageUrl ?? "",
+                            "price": p.price,
+                            "rating": 4.5,
+                            "sold": p.totalSold ?? 0,
+                            "discount": p.discount ?? 0,
+                            "onTap": () {
+                              context.read<CategoryBloc>().add(CategoryEvent.getProductById(p.id));
+                            },
+                          }).toList(),
                         ),
                       ),
                     ],
@@ -103,14 +144,13 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
             },
           ),
 
-          // nút back + cart
           Positioned(
             top: MediaQuery.of(context).padding.top + 6,
             left: 12,
             right: 12,
             child: HeaderActionButtons(
               onBack: () => Navigator.pop(context),
-              onCart: () => print('Go to cart'),
+              onCart: () => print('cart'),
             ),
           ),
         ],

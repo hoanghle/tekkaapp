@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -13,11 +14,11 @@ class ProductPage extends StatefulWidget {
   @override
   State<ProductPage> createState() => _ProductPageState();
 }
+
 class _ProductPageState extends State<ProductPage> {
   final TextEditingController _searchController = TextEditingController();
-  String searchQuery = '';
-  int? selectedParentId;
-  int? selectedChildId;
+  final ScrollController _categoryScrollController = ScrollController();
+  Timer? _debounce;
 
   @override
   void initState() {
@@ -26,9 +27,12 @@ class _ProductPageState extends State<ProductPage> {
         .read<CategoryBloc>()
         .add(const CategoryEvent.getAllCategoriesAndProducts());
   }
+
   @override
   void dispose() {
+    _debounce?.cancel();
     _searchController.dispose();
+    _categoryScrollController.dispose();
     super.dispose();
   }
 
@@ -38,11 +42,16 @@ class _ProductPageState extends State<ProductPage> {
     return Scaffold(
       backgroundColor: AppColor.whiteColor,
       body: BlocBuilder<CategoryBloc, CategoryState>(
-
+        buildWhen: (previous, current) {
+          return current is! Loading;
+        },
         builder: (context, state) {
           final parentCategories = state.parentCategories ?? [];
           final subCategories = state.subCategories ?? [];
           final products = state.products ?? [];
+          final selectedParentId = state.selectedParentId;
+          final selectedChildId = state.selectedChildId;
+
           final allCategories = [
             Category(id: -1, name: "Tất cả"),
             ...parentCategories,
@@ -90,13 +99,15 @@ class _ProductPageState extends State<ProductPage> {
                       ),
                     ),
                     IconButton(
-                      onPressed: () => context.push('/edit-product'),
                       icon: const Icon(
                         Icons.edit_outlined,
                         color: AppColor.primaryColor,
-                        size: 30,
+                        size: 34,
                       ),
-                    ),
+                      onPressed: () {
+                        context.goNamed('product-manager-page'); // hoặc 'category-manager-page'
+                      },
+                    )
                   ],
                 ),
                 const SizedBox(height: 8),
@@ -115,6 +126,8 @@ class _ProductPageState extends State<ProductPage> {
                 SizedBox(
                   height: 40,
                   child: ListView.separated(
+                    key: const PageStorageKey('category_list'),
+                    controller: _categoryScrollController,
                     scrollDirection: Axis.horizontal,
                     itemCount: allCategories.length,
                     separatorBuilder: (_, __) => const SizedBox(width: 8),
@@ -123,25 +136,17 @@ class _ProductPageState extends State<ProductPage> {
                       final isSelected = category.id == -1
                           ? selectedParentId == null
                           : (category.id == selectedParentId ||
-                          category.id == selectedChildId);
+                              category.id == selectedChildId);
 
                       return Builder(
                         builder: (buttonContext) {
                           return GestureDetector(
                             onTap: () {
                               if (category.id == -1) {
-                                setState(() {
-                                  selectedParentId = null;
-                                  selectedChildId = null;
-                                });
                                 context
                                     .read<CategoryBloc>()
                                     .add(const CategoryEvent.getAllProducts());
                               } else {
-                                setState(() {
-                                  selectedParentId = category.id;
-                                  selectedChildId = null;
-                                });
                                 context.read<CategoryBloc>().add(
                                     CategoryEvent.getProductsByCategory(
                                         category.id));
@@ -157,14 +162,14 @@ class _ProductPageState extends State<ProductPage> {
                               if (subList.isEmpty) return;
 
                               final RenderBox button =
-                              buttonContext.findRenderObject() as RenderBox;
+                                  buttonContext.findRenderObject() as RenderBox;
                               final RenderBox overlay =
-                              Overlay.of(buttonContext)
-                                  .context
-                                  .findRenderObject() as RenderBox;
+                                  Overlay.of(buttonContext)
+                                      .context
+                                      .findRenderObject() as RenderBox;
 
                               final RelativeRect position =
-                              RelativeRect.fromRect(
+                                  RelativeRect.fromRect(
                                 Rect.fromPoints(
                                   button.localToGlobal(
                                       Offset(30, button.size.height + 6),
@@ -191,18 +196,14 @@ class _ProductPageState extends State<ProductPage> {
                                     value: sub,
                                     child: Text(
                                       sub.name,
-                                      style: AppTextStyle.montStyle.copyWith(
-                                          color: AppColor.blackColor),
+                                      style: AppTextStyle.montStyle
+                                          .copyWith(color: AppColor.blackColor),
                                     ),
                                   );
                                 }).toList(),
                               );
 
                               if (selectedChild != null && context.mounted) {
-                                setState(() {
-                                  selectedParentId = category.id;
-                                  selectedChildId = selectedChild.id;
-                                });
                                 context.read<CategoryBloc>().add(
                                     CategoryEvent.getProductsByCategory(
                                         selectedChild.id));
@@ -252,61 +253,124 @@ class _ProductPageState extends State<ProductPage> {
                     hintText: 'Tìm kiếm sản phẩm...',
                     controller: _searchController,
                     onChanged: (query) {
-                      setState(() => searchQuery = query);
+                      if (_debounce?.isActive ?? false) _debounce!.cancel();
+
+                      _debounce = Timer(const Duration(milliseconds: 500), () {
+                        final bloc = context.read<CategoryBloc>();
+                        final currentState = bloc.state;
+                        final currentSelectedChildId =
+                            currentState.selectedChildId;
+                        final currentSelectedParentId =
+                            currentState.selectedParentId;
+
+                        if (query.trim().isEmpty) {
+                          final currentCategoryId =
+                              currentSelectedChildId ?? currentSelectedParentId;
+                          if (currentCategoryId != null) {
+                            bloc.add(
+                              CategoryEvent.getProductsByCategory(
+                                  currentCategoryId),
+                            );
+                          } else {
+                            bloc.add(
+                              const CategoryEvent.getAllProducts(),
+                            );
+                          }
+                        } else {
+                          bloc.add(
+                            CategoryEvent.searchProducts(
+                              query: query.trim(),
+                              categoryId: currentSelectedChildId ??
+                                  currentSelectedParentId ??
+                                  0,
+                            ),
+                          );
+                        }
+                      });
                     },
                   ),
                 ),
                 const SizedBox(height: 10),
                 Expanded(
-                  child: Builder(builder: (context) {
-                    if (state is Loading) {
-                      return const Center(child: CircularProgressIndicator());
-                    }
+                  child: Stack(
+                    children: [
+                      Builder(builder: (context) {
+                        if (products.isEmpty) {
+                          return const Center(
+                            child: Text(
+                              "Không có sản phẩm",
+                              style: TextStyle(color: Colors.grey),
+                            ),
+                          );
+                        }
 
-                    if (products.isEmpty) {
-                      return const Center(
-                        child: Text(
-                          "Không có sản phẩm",
-                          style: TextStyle(color: Colors.grey),
-                        ),
-                      );
-                    }
+                        return GridView.builder(
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 16, vertical: 8),
+                          gridDelegate:
+                              const SliverGridDelegateWithFixedCrossAxisCount(
+                            crossAxisCount: 2,
+                            mainAxisSpacing: 12,
+                            crossAxisSpacing: 12,
+                            childAspectRatio: 0.56,
+                          ),
+                          itemCount: products.length,
+                          itemBuilder: (context, index) {
+                            final product = products[index];
 
-                    return GridView.builder(
-                      padding:
-                      const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                      gridDelegate:
-                      const SliverGridDelegateWithFixedCrossAxisCount(
-                        crossAxisCount: 2,
-                        mainAxisSpacing: 12,
-                        crossAxisSpacing: 12,
-                        childAspectRatio: 0.56,
-                      ),
-                      itemCount: products.length,
-                      itemBuilder: (context, index) {
-                        final product = products[index];
-                        return ProductCard(
-                          name: product.name,
-                          imageUrl: product.imageUrl ?? '',
-                          price: product.price,
-                          rating: 5,
-                          sold: product.totalSold ?? 0,
-                          discount: product.discount ?? 0,
-                          onTap: () {
-                            context.pushNamed("product-detail-page", pathParameters: {"id": product.id.toString()});
+                            int displayPrice = product.price;
+                            if (product.variants != null &&
+                                product.variants!.isNotEmpty) {
+                              final variantPrices = product.variants!
+                                  .where((v) => v.price != null)
+                                  .map((v) => v.price!)
+                                  .toList();
+                              if (variantPrices.isNotEmpty) {
+                                displayPrice = variantPrices
+                                    .reduce((a, b) => a < b ? a : b);
+                              }
+                            }
+
+                            return ProductCard(
+                              name: product.name,
+                              imageUrl: product.imageUrl ?? '',
+                              price: displayPrice,
+                              rating: 5,
+                              sold: product.totalSold ?? 0,
+                              discount: product.discount ?? 0,
+                              onTap: () {
+                                context.pushNamed("product-detail-page",
+                                    pathParameters: {
+                                      "id": product.id.toString()
+                                    });
+                              },
+                            );
                           },
                         );
-                      },
-                    );
-                  }),
+                      }),
+                      BlocBuilder<CategoryBloc, CategoryState>(
+                        buildWhen: (previous, current) =>
+                            current is Loading || previous is Loading,
+                        builder: (context, state) {
+                          if (state is Loading) {
+                            return Container(
+                              color: Colors.black12,
+                              child: const Center(
+                                child: CircularProgressIndicator(),
+                              ),
+                            );
+                          }
+                          return const SizedBox.shrink();
+                        },
+                      ),
+                    ],
+                  ),
                 ),
               ],
             ),
           );
         },
       ),
-
-
     );
   }
 }

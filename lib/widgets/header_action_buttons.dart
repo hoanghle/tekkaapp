@@ -18,7 +18,6 @@ class HeaderActionButtons extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // ❌ bỏ SafeArea đi, để cha (Positioned) quyết định vị trí
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 8),
       child: Row(

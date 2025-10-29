@@ -33,28 +33,48 @@ class CategoryState with _$CategoryState {
   const factory CategoryState.loadedProducts({
     required List<Product> products,
     ProductTempInfo? tempProductInfo,
+    @Default([]) List<Category> categories,
+    @Default([]) List<Category> parentCategories,
+    @Default([]) List<Category> subCategories,
+    int? selectedParentId,
+    int? selectedChildId,
   }) = LoadedProducts;
 
   const factory CategoryState.productDetail({
     required Product product,
     @Default({}) Map<String, String> specs,
     ProductTempInfo? tempProductInfo,
+    @Default([]) List<Product> relatedProducts,
   }) = ProductDetail;
 
   const factory CategoryState.success({
     required String message,
     ProductTempInfo? tempProductInfo,
+    @Default([]) List<Product> products,
   }) = Success;
 
   const factory CategoryState.createdCategory({
     required String message,
     required int categoryId,
+    int? parentId,
   }) = CreatedCategory;
 
   const factory CategoryState.error({
     required String message,
     ProductTempInfo? tempProductInfo,
   }) = Error;
+
+  const factory CategoryState.validationError({
+    String? nameError,
+    String? priceError,
+    String? amountError,
+    String? categoryError,
+    String? imageError,
+    ProductTempInfo? tempProductInfo,
+    @Default([]) List<Category> categories,
+    @Default([]) List<Category> parentCategories,
+    @Default([]) List<Category> subCategories,
+  }) = ValidationError;
 
   const factory CategoryState.loadedAttributes(
       List<Attribute> attributes, {
@@ -63,42 +83,71 @@ class CategoryState with _$CategoryState {
         ProductTempInfo? tempProductInfo,
         @Default([]) List<Map<String, dynamic>> tempAttributes,
 
-        // ✅ Thêm các field này để giữ dữ liệu category khi qua page 2
+        //giữ dữ liệu category khi qua page 2
         @Default([]) List<Category> categories,
         @Default([]) List<Category> parentCategories,
         @Default([]) List<Category> subCategories,
         @Default([]) List<Product> products,
+        
+        //attr để tạo variant
+        int? selectedAttr1,
+        int? selectedAttr2,
       }) = LoadedAttributes;
-
 
   const CategoryState._();
 
-  String? get nameError => mapOrNull(initial: (v) => v.nameError);
+  String? get nameError => mapOrNull(
+    initial: (v) => v.nameError,
+    validationError: (v) => v.nameError,
+  );
+  String? get priceError => mapOrNull(validationError: (v) => v.priceError);
+  String? get amountError => mapOrNull(validationError: (v) => v.amountError);
+  String? get categoryError => mapOrNull(validationError: (v) => v.categoryError);
+  String? get imageError => mapOrNull(validationError: (v) => v.imageError);
+  
   String? get name => mapOrNull(initial: (v) => v.name);
-  int? get selectedParentId => mapOrNull(initial: (v) => v.selectedParentId);
+  
+  int? get selectedParentId => whenOrNull(
+    initial: (name, selectedParentId, nameError, categories, parentCategories, subCategories, products, variantTemps, tempProductInfo, selectedAttributesCount) => selectedParentId,
+    loadedCategories: (categories, parentCategories, subCategories, selectedParentId, selectedChildId, products, tempProductInfo) => selectedParentId,
+    loadedProducts: (products, tempProductInfo, categories, parentCategories, subCategories, selectedParentId, selectedChildId) => selectedParentId,
+  );
+  
+  int? get selectedChildId => whenOrNull(
+    loadedCategories: (categories, parentCategories, subCategories, selectedParentId, selectedChildId, products, tempProductInfo) => selectedChildId,
+    loadedProducts: (products, tempProductInfo, categories, parentCategories, subCategories, selectedParentId, selectedChildId) => selectedChildId,
+  );
 
   List<Category>? get categories => whenOrNull(
     initial: (name, selectedParentId, nameError, categories, parentCategories, subCategories, products, variantTemps, tempProductInfo, selectedAttributesCount) => categories,
     loadedCategories: (categories, parentCategories, subCategories, selectedParentId, selectedChildId, products, tempProductInfo ) => categories,
-    loadedAttributes: (attributes, selectedAttributeIds, searchQuery, tempProductInfo, tempAttributes, categories, parentCategories, subCategories, products) => categories,
+    loadedProducts: (products, tempProductInfo, categories, parentCategories, subCategories, selectedParentId, selectedChildId) => categories,
+    loadedAttributes: (attributes, selectedAttributeIds, searchQuery, tempProductInfo, tempAttributes, categories, parentCategories, subCategories, products, selectedAttr1, selectedAttr2) => categories,
+    validationError: (nameError, priceError, amountError, categoryError, imageError, tempProductInfo, categories, parentCategories, subCategories) => categories,
   );
 
   List<Category>? get parentCategories => whenOrNull(
     initial: (name, selectedParentId, nameError, categories, parentCategories, subCategories, products, variantTemps, tempProductInfo, selectedAttributesCount) => parentCategories,
     loadedCategories: (categories, parentCategories, subCategories, selectedParentId, selectedChildId, products, tempProductInfo) => parentCategories,
-    loadedAttributes: (attributes, selectedAttributeIds, searchQuery, tempProductInfo, tempAttributes, categories, parentCategories, subCategories, products) => parentCategories,
+    loadedProducts: (products, tempProductInfo, categories, parentCategories, subCategories, selectedParentId, selectedChildId) => parentCategories,
+    loadedAttributes: (attributes, selectedAttributeIds, searchQuery, tempProductInfo, tempAttributes, categories, parentCategories, subCategories, products, selectedAttr1, selectedAttr2) => parentCategories,
+    validationError: (nameError, priceError, amountError, categoryError, imageError, tempProductInfo, categories, parentCategories, subCategories) => parentCategories,
   );
 
   List<Category>? get subCategories => whenOrNull(
     initial: (name, selectedParentId, nameError, categories, parentCategories, subCategories, products, variantTemps, tempProductInfo, selectedAttributesCount) => subCategories,
     loadedCategories: (categories, parentCategories, subCategories, selectedParentId, selectedChildId, products, tempProductInfo) => subCategories,
-    loadedAttributes: (attributes, selectedAttributeIds, searchQuery, tempProductInfo, tempAttributes, categories, parentCategories, subCategories, products) => subCategories,
+    loadedProducts: (products, tempProductInfo, categories, parentCategories, subCategories, selectedParentId, selectedChildId) => subCategories,
+    loadedAttributes: (attributes, selectedAttributeIds, searchQuery, tempProductInfo, tempAttributes, categories, parentCategories, subCategories, products, selectedAttr1, selectedAttr2) => subCategories,
+    validationError: (nameError, priceError, amountError, categoryError, imageError, tempProductInfo, categories, parentCategories, subCategories) => subCategories,
   );
 
   List<Product>? get products => whenOrNull(
     initial: (name, selectedParentId, nameError, categories, parentCategories, subCategories, products, variantTemps, tempProductInfo, selectedAttributesCount) => products,
-    loadedProducts: (products, _) => products,
-    loadedAttributes: (attributes, selectedAttributeIds, searchQuery, tempProductInfo, tempAttributes, categories, parentCategories, subCategories, products) => products,
+    loadedProducts: (products, tempProductInfo, categories, parentCategories, subCategories, selectedParentId, selectedChildId) => products,
+    loadedAttributes: (attributes, selectedAttributeIds, searchQuery, tempProductInfo, tempAttributes, categories, parentCategories, subCategories, products, selectedAttr1, selectedAttr2) => products,
+    success: (message, tempProductInfo, products) => products,
+    loadedCategories: (categories, parentCategories, subCategories, selectedParentId, selectedChildId, products, tempProductInfo) => products,
   );
 
   List<ProductVariantTemp> get variantTemps => whenOrNull(
@@ -109,12 +158,10 @@ class CategoryState with _$CategoryState {
   ProductTempInfo? get tempProductInfo => whenOrNull(
     initial: (name, selectedParentId, nameError, categories, parentCategories, subCategories, products, variantTemps, tempProductInfo, selectedAttributesCount) => tempProductInfo,
     loadedCategories: (categories, parentCategories, subCategories, selectedParentId, selectedChildId, products, tempProductInfo) => tempProductInfo,
-    loadedAttributes: (attributes, selectedAttributeIds, searchQuery, tempProductInfo, tempAttributes, categories, parentCategories, subCategories, products) => tempProductInfo,
-    loadedProducts: (products, tempProductInfo) => tempProductInfo,
-    productDetail: (product, specs, tempProductInfo) => tempProductInfo,
-    success: (message, tempProductInfo) => tempProductInfo,
+    loadedAttributes: (attributes, selectedAttributeIds, searchQuery, tempProductInfo, tempAttributes, categories, parentCategories, subCategories, products, selectedAttr1, selectedAttr2) => tempProductInfo,
+    loadedProducts: (products, tempProductInfo, categories, parentCategories, subCategories, selectedParentId, selectedChildId) => tempProductInfo,
+    productDetail: (product, specs, tempProductInfo, relatedProducts) => tempProductInfo,
+    success: (message, tempProductInfo, products) => tempProductInfo,
     error: (message, tempProductInfo) => tempProductInfo,
   );
-
-
 }

@@ -17,8 +17,8 @@ class ApiUrls {
   Uri apiVerifyAccount() => Uri.parse('$baseUrl/api/auth/confirmed-verification-code');
 
   //category
-  Uri apiGetAllCategories() => Uri.parse("$baseUrl/api/category/get-all-categories");
   Uri apiCreateCategory() => Uri.parse("$baseUrl/api/category/create-category");
+  Uri apiGetAllCategories() => Uri.parse("$baseUrl/api/category/get-all-categories");
   Uri apiDeleteCategory(int id) => Uri.parse("$baseUrl/api/category/delete-category/$id");
   Uri apiGetAllAttributes() => Uri.parse("$baseUrl/api/attribute/get-all-attributes");
   Uri apiAddAttributeToCategory() => Uri.parse("$baseUrl/api/category-attributes/bulk");
@@ -28,11 +28,15 @@ class ApiUrls {
   Uri apiGetAllProducts() => Uri.parse("$baseUrl/api/product/get-all-products");
   Uri apiGetProductById(int productId) => Uri.parse("$baseUrl/api/product/$productId");
   Uri apiCreateProduct() => Uri.parse("$baseUrl/api/product/create-product");
+  Uri apiUpdateProduct(int productId) => Uri.parse("$baseUrl/api/product/$productId");
+  Uri apiDeleteProduct(int productId) => Uri.parse("$baseUrl/api/product/$productId");
   Uri apiGetProductsByCategory(int categoryId) => Uri.parse("$baseUrl/api/product/category/$categoryId");
-  Uri apiSearchProducts(String query, int categoryId) => Uri.parse("$baseUrl/api/product/search?query=$query&category_id=$categoryId");
+  Uri apiSearchProducts(String query, int categoryId) => Uri.parse("$baseUrl/api/product/search?query=$query&categoryId=$categoryId");
   Uri apiAddAttributesToProduct() => Uri.parse("$baseUrl/api/product-attributes/bulk");
+  Uri apiUpdateProductAttributes() => Uri.parse("$baseUrl/api/product-attributes/bulk-update");
   Uri apiCreateVariant() => Uri.parse("$baseUrl/api/product-variants/");
   Uri apiCreateVariantsBulk() => Uri.parse("$baseUrl/api/product-variants/bulk");
+  Uri apiUpdateVariantsBulk() => Uri.parse("$baseUrl/api/product-variants/bulk-update");
   // user
   Uri apiGetProfileByToken() => Uri.parse('$baseUrl/api/user/get-profile-by-token');
 }

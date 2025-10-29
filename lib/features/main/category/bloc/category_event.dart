@@ -13,6 +13,8 @@ class CategoryEvent with _$CategoryEvent {
       _SearchAttributes;
   const factory CategoryEvent.attributeToggled(int attributeId) =
       _AttributeToggled;
+  const factory CategoryEvent.variantAttr1Changed(int? attrId) = _VariantAttr1Changed;
+  const factory CategoryEvent.variantAttr2Changed(int? attrId) = _VariantAttr2Changed;
   const factory CategoryEvent.nameChanged(String name) = _NameChanged;
   const factory CategoryEvent.parentChanged(int? parentId) = _ParentChanged;
   const factory CategoryEvent.createCategory({
@@ -95,6 +97,7 @@ class CategoryEvent with _$CategoryEvent {
     required List<Map<String, dynamic>> attributes,
   }) = _CreateFullProduct;
   const factory CategoryEvent.updateProduct({
+    required int id,
     required String name,
     required int price,
     required int amount,
@@ -103,6 +106,14 @@ class CategoryEvent with _$CategoryEvent {
     required int categoryId,
     required String image,
   }) = _UpdateProduct;
+  const factory CategoryEvent.updateProductAttributes({
+    required int productId,
+    required List<Map<String, dynamic>> attributes,
+  }) = _UpdateProductAttributes;
+  const factory CategoryEvent.updateVariantsBulk({
+    required int productId,
+    required List<Map<String, dynamic>> variants,
+  }) = _UpdateVariantsBulk;
   const factory CategoryEvent.deleteProduct(int id) = _DeleteProduct;
   const factory CategoryEvent.getAllProducts() = _GetAllProducts;
   const factory CategoryEvent.getProductById(int id) = _GetProductById;
