@@ -30,7 +30,9 @@ class PersonPage extends StatelessWidget {
         ),
         PersonOption(
           title: 'Kho Voucher',
-          onTap: () {},
+          onTap: () {
+            context.pushNamed('voucher-page');
+          },
         ),
         PersonOption(
           title: 'Đổi mật khẩu',
@@ -76,7 +78,9 @@ class PersonPage extends StatelessWidget {
         ),
         PersonOption(
           title: 'Quản lý voucher',
-          onTap: () {},
+          onTap: () {
+            context.pushNamed('voucher-management-page');
+          },
         ),
         PersonOption(
           title: 'Quản lý thông số kỹ thuật',

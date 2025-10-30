@@ -11,6 +11,7 @@ class AppColor {
   static const greyContentColor = Color(0xffD9D9D9);
   static const disableColor = Color(0xffC8C8CB);
   static const alertColor = Color(0xffDC0E0E);
+  static const orangeColor = Color(0xffFD7B06);
   static const blackColor = Colors.black;
   static const whiteColor = Colors.white;
 }
@@ -49,11 +50,18 @@ class AppTextStyle {
     color: AppColor.blackColor,
     fontWeight: FontWeight.bold,
   );
+  static const subTitleStyle = TextStyle(
+    fontFamily: montFont,
+    fontSize: AppValue.defaultFontSize,
+    color: AppColor.blackColor,
+    fontWeight: FontWeight.w600,
+  );
 }
 
 class AppBoxDecoration {
   static const textFieldBorderRadius = BorderRadius.all(Radius.circular(100.0));
   static const buttonBorderRadius = BorderRadius.all(Radius.circular(8.0));
+  static const cardBorderRadius = BorderRadius.all(Radius.circular(8.0));
 }
 
 class AppValue {

@@ -42,14 +42,15 @@ class _MyTextFieldState extends State<MyTextField> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Padding(
-          padding: const EdgeInsets.only(left: 12.0),
-          child: Text(
-            widget.label,
-            style:
-                AppTextStyle.lableStyle.copyWith(fontWeight: FontWeight.w500),
+        if (widget.label.isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.only(left: 12.0),
+            child: Text(
+              widget.label,
+              style:
+                  AppTextStyle.lableStyle.copyWith(fontWeight: FontWeight.w500),
+            ),
           ),
-        ),
         const SizedBox(height: 8.0),
         TextField(
           readOnly: widget.isReadOnly,

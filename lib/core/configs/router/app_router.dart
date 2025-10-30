@@ -13,11 +13,16 @@ import 'package:tekka_flutter_project/features/person/logic/update_address/updat
 import 'package:tekka_flutter_project/features/person/logic/user_management/user_management_bloc.dart';
 import 'package:tekka_flutter_project/features/person/presentation/address/add_address_page.dart';
 import 'package:tekka_flutter_project/features/person/presentation/address/address_page.dart';
+import 'package:tekka_flutter_project/features/person/presentation/admin/voucher/choose_voucher_product_page.dart';
+import 'package:tekka_flutter_project/features/person/presentation/admin/voucher/create_voucher_page.dart';
 import 'package:tekka_flutter_project/features/person/presentation/admin/user_management_page.dart';
+import 'package:tekka_flutter_project/features/person/presentation/admin/voucher/voucher_management_page.dart';
 import 'package:tekka_flutter_project/features/person/presentation/change_password_page.dart';
 import 'package:tekka_flutter_project/features/person/presentation/policy_page.dart';
 import 'package:tekka_flutter_project/features/person/presentation/profile_page.dart';
 import 'package:tekka_flutter_project/features/person/presentation/support_page.dart';
+import 'package:tekka_flutter_project/features/person/presentation/voucher/detail_voucher_page.dart';
+import 'package:tekka_flutter_project/features/person/presentation/voucher/voucher_page.dart';
 import 'package:tekka_flutter_project/features/splash/splash_page.dart';
 import 'package:tekka_flutter_project/models/role/user_role.dart';
 import 'package:tekka_flutter_project/models/user/user_model.dart';
@@ -183,6 +188,47 @@ final GoRouter routers = GoRouter(
               ),
             );
           },
+        ),
+      ],
+    ),
+    GoRoute(
+      name: 'voucher-page',
+      path: '/voucher',
+      builder: (context, state) {
+        return const VoucherPage();
+      },
+      routes: [
+        GoRoute(
+          name: 'detail-voucher-page',
+          path: '/detail-voucher',
+          builder: (context, state) {
+            return const DetailedVoucherPage();
+          },
+        ),
+      ],
+    ),
+    GoRoute(
+      name: 'voucher-management-page',
+      path: '/voucher-management',
+      builder: (context, state) {
+        return const VoucherManagementPage();
+      },
+      routes: [
+        GoRoute(
+          name: 'create-voucher-page',
+          path: '/create-voucher',
+          builder: (context, state) {
+            return const CreateVoucherPage();
+          },
+          routes: [
+            GoRoute(
+              name: 'choose-voucher-product-page',
+              path: '/choose-voucher-product',
+              builder: (context, state) {
+                return const ChooseVoucherProductPage();
+              },
+            ),
+          ],
         ),
       ],
     ),

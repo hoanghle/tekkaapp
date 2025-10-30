@@ -5,6 +5,9 @@ class AppString {
   static const String arrowRight = "assets/images/arrow_right.png";
   static const String categoryIcon = "assets/svg/category_icon.svg";
   static const String deleteIcon = "assets/images/delete_icon.png";
+  static const String discountMoneyImage = "assets/images/discount_money.png";
+  static const String discountPercentImage = "assets/images/discount_percent.png";
+  static const String fireIcon = "assets/images/fire_icon.png";
   static const String homeIcon = "assets/svg/home_icon.svg";
   static const String logoApp = "assets/images/tekka_logo.png";
   static const String notiIcon = "assets/svg/noti_icon.svg";
