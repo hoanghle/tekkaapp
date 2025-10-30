@@ -1,11 +1,26 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:intl/intl.dart';
 import 'package:tekka_flutter_project/core/constants/strings.dart';
 import 'package:tekka_flutter_project/core/constants/ui_values.dart';
 
 class MyVoucher extends StatelessWidget {
+  final String name;
+  final String type;
+  final DateTime timeStart;
+  final DateTime timeEnd;
+  final int minOrderValue;
+  final int usedQuantity;
+  final int remainingQuantity;
   const MyVoucher({
     super.key,
+    this.name = "",
+    required this.timeStart,
+    required this.timeEnd,
+    this.usedQuantity = 0,
+    this.minOrderValue = 0,
+    this.remainingQuantity = 0,
+    this.type = '',
   });
 
   @override
@@ -23,7 +38,9 @@ class MyVoucher extends StatelessWidget {
           Row(
             children: [
               Image.asset(
-                AppString.discountMoneyImage,
+                type != "fixed"
+                    ? AppString.discountPercentImage
+                    : AppString.discountMoneyImage,
                 width: 70,
                 height: 70,
               ),
@@ -33,8 +50,8 @@ class MyVoucher extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      "Giảm 100.000đ",
-                      style: TextStyle(
+                      name,
+                      style: const TextStyle(
                         fontFamily: AppTextStyle.montFont,
                         fontSize: 16,
                         fontWeight: FontWeight.w600,
@@ -43,8 +60,8 @@ class MyVoucher extends StatelessWidget {
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      "Đơn tối thiểu 3.000.000đ",
-                      style: TextStyle(
+                      "Đơn tối thiểu ${minOrderValue.toString()}đ",
+                      style: const TextStyle(
                         fontFamily: AppTextStyle.montFont,
                         fontSize: 12,
                         color: AppColor.blackColor,
@@ -56,8 +73,8 @@ class MyVoucher extends StatelessWidget {
                       children: [
                         Flexible(
                           child: Text(
-                            "Thời gian: 26.10.2023 - 31.10.2023",
-                            style: TextStyle(
+                            "Thời gian: ${DateFormat('dd/MM/yyyy').format(timeStart)} - ${DateFormat('dd/MM/yyyy').format(timeEnd)}",
+                            style: const TextStyle(
                               fontFamily: AppTextStyle.montFont,
                               fontSize: 12,
                               color: AppColor.blackColor,
@@ -84,35 +101,13 @@ class MyVoucher extends StatelessWidget {
                       ],
                     ),
                     const SizedBox(height: 4),
-                    Row(
-                      children: [
-                        Text(
-                          "Còn lại: 23",
-                          style: AppTextStyle.contentStyle.copyWith(
-                            color: AppColor.primaryColor,
-                            fontSize: 13,
-                            fontWeight: FontWeight.w500,
-                          ),
-                        ),
-                        const SizedBox(width: 4),
-                        Container(
-                          width: 4,
-                          height: 4,
-                          decoration: const BoxDecoration(
-                            shape: BoxShape.circle,
-                            color: AppColor.greyBorderColor,
-                          ),
-                        ),
-                        const SizedBox(width: 4),
-                        Text(
-                          "Lượt sử dụng: 2",
-                          style: AppTextStyle.contentStyle.copyWith(
-                            color: AppColor.orangeColor,
-                            fontSize: 13,
-                            fontWeight: FontWeight.w500,
-                          ),
-                        ),
-                      ],
+                    Text(
+                      "Lượt sử dụng: $usedQuantity",
+                      style: AppTextStyle.contentStyle.copyWith(
+                        color: AppColor.primaryColor,
+                        fontSize: 13,
+                        fontWeight: FontWeight.w500,
+                      ),
                     ),
                   ],
                 ),

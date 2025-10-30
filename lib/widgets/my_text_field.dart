@@ -14,6 +14,7 @@ class MyTextField extends StatefulWidget {
   final String? prefixIcon;
   final String? suffixIcon;
   final VoidCallback? onTap;
+  final Function(String)? onSubmit;
 
   const MyTextField({
     super.key,
@@ -29,6 +30,7 @@ class MyTextField extends StatefulWidget {
     this.prefixIcon,
     this.suffixIcon,
     this.onTap,
+    this.onSubmit,
   });
 
   @override
@@ -102,6 +104,11 @@ class _MyTextFieldState extends State<MyTextField> {
           maxLength: widget.maxLength,
           maxLines: widget.maxLines ?? 1,
           onTap: widget.onTap,
+          onSubmitted: (value) {
+            if (widget.onSubmit != null) {
+              widget.onSubmit!(value);
+            }
+          },
         ),
       ],
     );
