@@ -38,6 +38,7 @@ class _ProductPageState extends State<ProductPage> {
 
   @override
   Widget build(BuildContext context) {
+    final Size myScreen = MediaQuery.of(context).size;
     final double topPadding = MediaQuery.of(context).padding.top;
     return Scaffold(
       backgroundColor: AppColor.whiteColor,
@@ -105,7 +106,7 @@ class _ProductPageState extends State<ProductPage> {
                         size: 34,
                       ),
                       onPressed: () {
-                        context.goNamed('product-manager-page'); // hoặc 'category-manager-page'
+                        context.goNamed('product-manager-page');
                       },
                     )
                   ],
@@ -138,115 +139,121 @@ class _ProductPageState extends State<ProductPage> {
                           : (category.id == selectedParentId ||
                               category.id == selectedChildId);
 
-                      return Builder(
-                        builder: (buttonContext) {
-                          return GestureDetector(
-                            onTap: () {
-                              if (category.id == -1) {
-                                context
-                                    .read<CategoryBloc>()
-                                    .add(const CategoryEvent.getAllProducts());
-                              } else {
-                                context.read<CategoryBloc>().add(
-                                    CategoryEvent.getProductsByCategory(
-                                        category.id));
-                              }
-                            },
-                            onLongPress: () async {
-                              if (category.id == -1) return;
-
-                              final subList = subCategories
-                                  .where((c) => c.parentId == category.id)
-                                  .toList();
-
-                              if (subList.isEmpty) return;
-
-                              final RenderBox button =
-                                  buttonContext.findRenderObject() as RenderBox;
-                              final RenderBox overlay =
-                                  Overlay.of(buttonContext)
-                                      .context
-                                      .findRenderObject() as RenderBox;
-
-                              final RelativeRect position =
-                                  RelativeRect.fromRect(
-                                Rect.fromPoints(
-                                  button.localToGlobal(
-                                      Offset(30, button.size.height + 6),
-                                      ancestor: overlay),
-                                  button.localToGlobal(
-                                      button.size.bottomRight(
-                                          Offset(30, button.size.height + 6)),
-                                      ancestor: overlay),
-                                ),
-                                Offset.zero & overlay.size,
-                              );
-
-                              final selectedChild = await showMenu<Category>(
-                                context: buttonContext,
-                                position: position,
-                                color: AppColor.whiteColor,
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(12),
-                                  side: const BorderSide(
-                                      color: AppColor.primaryColor, width: 0.8),
-                                ),
-                                items: subList.map((sub) {
-                                  return PopupMenuItem<Category>(
-                                    value: sub,
-                                    child: Text(
-                                      sub.name,
-                                      style: AppTextStyle.montStyle
-                                          .copyWith(color: AppColor.blackColor),
-                                    ),
-                                  );
-                                }).toList(),
-                              );
-
-                              if (selectedChild != null && context.mounted) {
-                                context.read<CategoryBloc>().add(
-                                    CategoryEvent.getProductsByCategory(
-                                        selectedChild.id));
-
-                                ScaffoldMessenger.of(context).showSnackBar(
-                                  SnackBar(
-                                    content: Text(
-                                        "Đang xem danh mục con: ${selectedChild.name}"),
-                                    duration: const Duration(seconds: 2),
-                                  ),
-                                );
-                              }
-                            },
-                            child: Container(
-                              padding: const EdgeInsets.symmetric(
-                                  horizontal: 16, vertical: 8),
-                              decoration: BoxDecoration(
+                      return GestureDetector(
+                        onTap: () {
+                          if (category.id == -1) {
+                            context
+                                .read<CategoryBloc>()
+                                .add(const CategoryEvent.getAllProducts());
+                          } else {
+                            context.read<CategoryBloc>().add(
+                                CategoryEvent.getProductsByCategory(
+                                    category.id));
+                          }
+                        },
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 16, vertical: 8),
+                          decoration: BoxDecoration(
+                            color: isSelected
+                                ? AppColor.primaryColor
+                                : AppColor.secondaryColor,
+                            borderRadius: BorderRadius.circular(20),
+                          ),
+                          child: Center(
+                            child: Text(
+                              category.name,
+                              style: AppTextStyle.montStyle.copyWith(
                                 color: isSelected
-                                    ? AppColor.primaryColor
-                                    : AppColor.secondaryColor,
-                                borderRadius: BorderRadius.circular(20),
-                              ),
-                              child: Center(
-                                child: Text(
-                                  category.name,
-                                  style: AppTextStyle.montStyle.copyWith(
-                                    color: isSelected
-                                        ? AppColor.whiteColor
-                                        : AppColor.blackColor,
-                                    fontWeight: isSelected
-                                        ? FontWeight.w600
-                                        : FontWeight.w400,
-                                  ),
-                                ),
+                                    ? AppColor.whiteColor
+                                    : AppColor.blackColor,
+                                fontWeight: isSelected
+                                    ? FontWeight.w600
+                                    : FontWeight.w400,
                               ),
                             ),
-                          );
-                        },
+                          ),
+                        ),
                       );
                     },
                   ),
                 ),
-                const SizedBox(height: 16),
+                const SizedBox(height: 12),
+                if (selectedParentId != null && selectedParentId != -1)
+                  Builder(
+                    builder: (context) {
+                      final subList = subCategories
+                          .where((c) => c.parentId == selectedParentId)
+                          .toList();
+
+                      if (subList.isEmpty) return const SizedBox.shrink();
+
+                      return Padding(
+                        padding: AppPadding.pageHorizontalPadding,
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 12),
+                          width: myScreen.width * 0.52,
+                          decoration: BoxDecoration(
+                            color: AppColor.whiteColor,
+                            borderRadius: BorderRadius.circular(30),
+                            border: Border.all(
+                              color: AppColor.primaryColor.withOpacity(0.3),
+                              width: 1,
+                            ),
+                          ),
+                          child: DropdownButtonHideUnderline(
+                            child: DropdownButton<int>(
+                              isExpanded: true,
+                              value: selectedChildId,
+                              hint: Text(
+                                'Chọn danh mục con',
+                                style: AppTextStyle.montStyle.copyWith(
+                                  color: AppColor.blackColor.withOpacity(0.6),
+                                  fontSize: 14,
+                                ),
+                              ),
+                              icon: const Icon(
+                                Icons.keyboard_arrow_down,
+                                color: AppColor.primaryColor,
+                              ),
+                              dropdownColor: AppColor.whiteColor,
+                              borderRadius: BorderRadius.circular(12),
+                              items: subList.map((sub) {
+                                return DropdownMenuItem<int>(
+                                  value: sub.id,
+                                  child: Text(
+                                    sub.name,
+                                    style: AppTextStyle.montStyle.copyWith(
+                                      color: AppColor.blackColor,
+                                      fontSize: 14,
+                                    ),
+                                  ),
+                                );
+                              }).toList(),
+                              onChanged: (value) {
+                                if (value != null) {
+                                  context.read<CategoryBloc>().add(
+                                      CategoryEvent.getProductsByCategory(
+                                          value));
+                                }
+                              },
+                            ),
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+                if (selectedParentId != null && selectedParentId != -1)
+                  Builder(
+                    builder: (context) {
+                      final subList = subCategories
+                          .where((c) => c.parentId == selectedParentId)
+                          .toList();
+                      return subList.isEmpty
+                          ? const SizedBox.shrink()
+                          : const SizedBox(height: 12);
+                    },
+                  ),
                 Padding(
                   padding: AppPadding.pageHorizontalPadding,
                   child: MySearchField(

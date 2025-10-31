@@ -50,3 +50,7 @@ app.*.map.json
 lib/core/configs/api/my_enviroment.dart
 android/.gradle/
 pubspec.lock
+android/app/src/main/AndroidManifest.xml
+/linux/
+/macos/
+/windows/
