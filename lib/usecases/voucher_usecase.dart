@@ -47,4 +47,140 @@ class VoucherUsecase {
       rethrow;
     }
   }
+
+  Future<List<Voucher>> getAllVouchers() async {
+    try {
+      final Response response =
+          await ApiService().get(ApiUrls().apiGetAllVouchers());
+      final Map<String, dynamic> data = json.decode(response.body);
+      if (data["success"] == true) {
+        final List<Voucher> vouchers = (data["data"] as List)
+            .map((voucherJson) => Voucher.fromJson(voucherJson))
+            .toList();
+        return vouchers;
+      } else {
+        return [];
+      }
+    } catch (e) {
+      print("Error at get all vouchers usecase: $e");
+      return [];
+    }
+  }
+
+  Future<Voucher?> createVoucher({
+    required String code,
+    required String name,
+    required int value,
+    required String description,
+    required DateTime timeStart,
+    required DateTime timeEnd,
+    required String type,
+    required int minOrderValue,
+    required int maxDiscountValue,
+    required int totalQuantity,
+    required int userLimtValue,
+    required String applyScope,
+    required bool isActive,
+    List<int>? categoryIds,
+    List<int>? productIds,
+  }) async {
+    try {
+      final Map<String, dynamic> bodyRequest = {
+        "code": code,
+        "name": name,
+        "value": value,
+        "description": description,
+        "time_start": timeStart.toString().split('.').first,
+        "time_end": timeEnd.toString().split('.').first,
+        "types": type,
+        "min_order_value": minOrderValue,
+        "max_discount": maxDiscountValue,
+        "usage_limit": totalQuantity,
+        "user_limit": userLimtValue,
+        "apply_scope": applyScope,
+        "is_active": isActive,
+        "product_ids": productIds ?? [],
+        "category_ids": categoryIds ?? [],
+      };
+      final Response response = await ApiService()
+          .post(ApiUrls().apiCreateVoucher(), bodyRequest);
+      final Map<String, dynamic> data = json.decode(response.body);
+      if (data["success"] == true) {
+        final Voucher voucher = Voucher.fromJson(data["data"]);
+        return voucher;
+      } else {
+        return null;
+      }
+    } catch (e) {
+      print("Error at create voucher usecase: $e");
+      rethrow;
+    }
+  }
+
+  Future<Voucher?> updateVoucher({
+    required int id,
+    required String code,
+    required String name,
+    required int value,
+    required String description,
+    required DateTime timeStart,
+    required DateTime timeEnd,
+    required String type,
+    required int minOrderValue,
+    required int maxDiscountValue,
+    required int totalQuantity,
+    required int userLimtValue,
+    required String applyScope,
+    required bool isActive,
+    List<int>? categoryIds,
+    List<int>? productIds,
+  }) async {
+    try {
+      final Map<String, dynamic> bodyRequest = {
+        "code": code,
+        "name": name,
+        "value": value,
+        "description": description,
+        "time_start": timeStart.toString().split('.').first,
+        "time_end": timeEnd.toString().split('.').first,
+        "types": type,
+        "min_order_value": minOrderValue,
+        "max_discount": maxDiscountValue,
+        "usage_limit": totalQuantity,
+        "user_limit": userLimtValue,
+        "apply_scope": applyScope,
+        "is_active": isActive,
+        "product_ids": productIds ?? [],
+        "category_ids": categoryIds ?? [],
+      };
+      final Response response = await ApiService()
+          .put(ApiUrls().apiUpdateVoucher(id), bodyRequest);
+      final Map<String, dynamic> data = json.decode(response.body);
+      if (data["success"] == true) {
+        final Voucher voucher = Voucher.fromJson(data["data"]);
+        return voucher;
+      } else {
+        return null;
+      }
+    } catch (e) {
+      print("Error at update voucher usecase: $e");
+      rethrow;
+    }
+  }
+
+  Future<int> deleteVoucher(int id) async {
+    try {
+      final Response response =
+          await ApiService().delete(ApiUrls().apiDeleteVoucher(id));
+      final Map<String, dynamic> data = json.decode(response.body);
+      if (data["success"] == true) {
+        return id;
+      } else {
+        return 0;
+      }
+    } catch (e) {
+      print("Error at delete voucher usecase: $e");
+      rethrow;
+    }
+  }
 }

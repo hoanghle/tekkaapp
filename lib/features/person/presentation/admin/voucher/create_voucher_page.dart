@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:tekka_flutter_project/core/constants/strings.dart';
 import 'package:tekka_flutter_project/core/constants/ui_values.dart';
+import 'package:tekka_flutter_project/features/person/logic/voucher/admin_voucher/admin_voucher_bloc.dart';
 import 'package:tekka_flutter_project/widgets/my_app_bar.dart';
 import 'package:tekka_flutter_project/widgets/my_area_text_field.dart';
 import 'package:tekka_flutter_project/widgets/my_button.dart';
-import 'package:tekka_flutter_project/widgets/my_outline_button.dart';
+import 'package:tekka_flutter_project/widgets/my_option_button.dart';
 import 'package:tekka_flutter_project/widgets/my_text_field.dart';
 
 class CreateVoucherPage extends StatefulWidget {
@@ -17,6 +19,8 @@ class CreateVoucherPage extends StatefulWidget {
 
 class _CreateVoucherPageState extends State<CreateVoucherPage> {
   final TextEditingController _valueController = TextEditingController();
+  final TextEditingController _maxValueDiscountController =
+      TextEditingController();
   final TextEditingController _codeController = TextEditingController();
   final TextEditingController _nameController = TextEditingController();
   final TextEditingController _quantityPerPersonController =
@@ -35,130 +39,170 @@ class _CreateVoucherPageState extends State<CreateVoucherPage> {
       body: Padding(
         padding: AppPadding.pageHorizontalPadding,
         child: SingleChildScrollView(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text("Tạo voucher".toUpperCase(),
-                  style: AppTextStyle.headerStyle),
-              const SizedBox(height: 24),
-              MyTextField(
-                controller: _nameController,
-                label: "Tên chương trình",
-              ),
-              const SizedBox(height: 16),
-              const Text(
-                "Loại voucher",
-                style: AppTextStyle.contentStyle,
-              ),
-              const SizedBox(height: 8),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
+          child: BlocBuilder<AdminVoucherBloc, AdminVoucherState>(
+            builder: (context, state) {
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  MyOutlineButton(
-                    label: "Toàn cửa hàng",
-                    onTap: () {},
+                  Text("Tạo voucher".toUpperCase(),
+                      style: AppTextStyle.headerStyle),
+                  const SizedBox(height: 24),
+                  MyTextField(
+                    controller: _nameController,
+                    label: "Tên chương trình",
                   ),
-                  const SizedBox(width: 16),
-                  MyOutlineButton(
-                    label: "Sản phẩm",
-                    onTap: () {},
+                  const SizedBox(height: 16),
+                  const Text(
+                    "Loại voucher",
+                    style: AppTextStyle.contentStyle,
                   ),
-                ],
-              ),
-              const SizedBox(height: 16),
-              const Text(
-                "Áp dụng cho nhóm sản phẩm",
-                style: AppTextStyle.contentStyle,
-              ),
-              const SizedBox(height: 8),
-              GestureDetector(
-                onTap: () {
-                  context.pushNamed('choose-voucher-product-page');
-                },
-                child: Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.all(16.0),
-                  decoration: BoxDecoration(
-                    border: Border.all(color: AppColor.greyBorderColor),
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  const SizedBox(height: 8),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      const Text(
-                        "Tất cả sản phẩm trong cửa hàng",
-                        style: AppTextStyle.subTitleStyle,
+                      MyOptionButton(
+                        label: "Toàn cửa hàng",
+                        isSelected: state.selectedScopeValue == 1,
+                        onTap: () {
+                          context.read<AdminVoucherBloc>().add(
+                              const AdminVoucherEvent.chooseScopeVoucher(
+                                  value: 1));
+                        },
                       ),
-                      Image.asset(
-                        AppString.arrowRight,
-                        width: 24,
-                        height: 24,
+                      const SizedBox(width: 16),
+                      MyOptionButton(
+                        label: "Sản phẩm",
+                        isSelected: state.selectedScopeValue == 2,
+                        onTap: () {
+                          context.read<AdminVoucherBloc>().add(
+                              const AdminVoucherEvent.chooseScopeVoucher(
+                                  value: 2));
+                        },
                       ),
                     ],
                   ),
-                ),
-              ),
-              const SizedBox(height: 16),
-              const Text(
-                "Thiết lập mã giảm giá",
-                style: AppTextStyle.contentStyle,
-              ),
-              const SizedBox(height: 8),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  MyOutlineButton(
-                    label: "Mức giảm",
+                  const SizedBox(height: 16),
+                  if (state.selectedScopeValue == 2)
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisAlignment: MainAxisAlignment.start,
+                      children: [
+                        GestureDetector(
+                          onTap: () {
+                            // final bloc = context.read<AdminVoucherBloc>();
+                            context.pushNamed(
+                              'apply-voucher-scope-page',
+                              // extra: bloc,
+                            );
+                          },
+                          child: Container(
+                            width: double.infinity,
+                            padding: const EdgeInsets.all(16.0),
+                            decoration: BoxDecoration(
+                              border:
+                                  Border.all(color: AppColor.greyBorderColor),
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                const Text(
+                                  "Chọn sản phẩm",
+                                  style: AppTextStyle.contentStyle,
+                                ),
+                                Image.asset(
+                                  AppString.arrowRight,
+                                  width: 24,
+                                  height: 24,
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: 16),
+                      ],
+                    ),
+                  const Text(
+                    "Thiết lập mã giảm giá",
+                    style: AppTextStyle.contentStyle,
+                  ),
+                  const SizedBox(height: 8),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      MyOptionButton(
+                        label: "Mức giảm",
+                        isSelected: state.selectedTypeValue == 1,
+                        onTap: () {
+                          context.read<AdminVoucherBloc>().add(
+                              const AdminVoucherEvent.chooseTypeVoucher(
+                                  value: 1));
+                        },
+                      ),
+                      const SizedBox(width: 16),
+                      MyOptionButton(
+                        label: "Theo %",
+                        isSelected: state.selectedTypeValue == 2,
+                        onTap: () {
+                          context.read<AdminVoucherBloc>().add(
+                              const AdminVoucherEvent.chooseTypeVoucher(
+                                  value: 2));
+                        },
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 20),
+                  _buildInforBoxSection(
+                    title: "Mã code",
+                    controller: _codeController,
+                  ),
+                  _buildInforBoxSection(
+                    title: "Mức giảm",
+                    controller: _valueController,
+                    prefix: Text(
+                      state.selectedTypeValue != null ? state.selectedTypeValue == 2 ? "%" : "đ" : "",
+                      style: AppTextStyle.contentStyle.copyWith(color: Colors.grey),
+                    ),
+                  ),
+                  _buildInforBoxSection(
+                    title: "Mức giảm tối đa",
+                    prefix: Text("đ", style: AppTextStyle.contentStyle.copyWith(color: Colors.grey)),
+                    controller: _maxValueDiscountController,
+                  ),
+                  _buildInforBoxSection(
+                    title: "Số lượng",
+                    controller: _totalQuantityController,
+                  ),
+                  _buildInforBoxSection(
+                    title: "Lượt sử dụng/Người",
+                    controller: _quantityPerPersonController,
+                  ),
+                  _buildInforBoxSection(
+                    title: "Thời gian bắt đầu",
+                    controller: _timeStartController,
+                  ),
+                  _buildInforBoxSection(
+                    title: "Thời gian kết thúc",
+                    controller: _timeEndController,
+                  ),
+                  const Text(
+                    "Mô tả: ",
+                    style: AppTextStyle.contentStyle,
+                  ),
+                  const SizedBox(height: 8),
+                  MyAreaTextField(
+                    controller: _descriptionController,
+                    maxLines: 5,
+                  ),
+                  const SizedBox(height: 20),
+                  MyButton(
+                    label: "Xác nhận",
                     onTap: () {},
                   ),
-                  const SizedBox(width: 16),
-                  MyOutlineButton(
-                    label: "Theo %",
-                    onTap: () {},
-                  ),
+                  const SizedBox(height: 30),
                 ],
-              ),
-              const SizedBox(height: 20),
-              _buildInforBoxSection(
-                title: "Mã code",
-                controller: _codeController,
-              ),
-              _buildInforBoxSection(
-                title: "Mức giảm",
-                controller: _valueController,
-              ),
-              _buildInforBoxSection(
-                title: "Số lượng",
-                controller: _totalQuantityController,
-              ),
-              _buildInforBoxSection(
-                title: "Lượt sử dụng/Người",
-                controller: _quantityPerPersonController,
-              ),
-              _buildInforBoxSection(
-                title: "Thời gian bắt đầu",
-                controller: _timeStartController,
-              ),
-              _buildInforBoxSection(
-                title: "Thời gian kết thúc",
-                controller: _timeEndController,
-              ),
-              const Text(
-                "Mô tả: ",
-                style: AppTextStyle.contentStyle,
-              ),
-              const SizedBox(height: 8),
-              MyAreaTextField(
-                controller: _descriptionController,
-                maxLines: 5,
-              ),
-              const SizedBox(height: 20),
-              MyButton(
-                label: "Xác nhận",
-                onTap: () {},
-              ),
-              const SizedBox(height: 30),
-            ],
+              );
+            },
           ),
         ),
       ),
@@ -170,6 +214,7 @@ class _CreateVoucherPageState extends State<CreateVoucherPage> {
     TextEditingController? controller,
     int maxLines = 1,
     int? maxLength,
+    Widget? prefix,
   }) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 20.0),
@@ -188,30 +233,36 @@ class _CreateVoucherPageState extends State<CreateVoucherPage> {
               controller: controller,
               maxLines: maxLines,
               maxLength: maxLength,
-              decoration: const InputDecoration(
-                enabledBorder: OutlineInputBorder(
+              decoration: InputDecoration(
+                prefixIcon: prefix != null
+                    ? Padding(
+                        padding: const EdgeInsets.fromLTRB(8.0, 13.0, 0.0, 13.0),
+                        child: prefix,
+                      )
+                    : null,
+                enabledBorder: const OutlineInputBorder(
                   borderRadius: BorderRadius.all(Radius.circular(8.0)),
                   borderSide: BorderSide(
                     color: AppColor.greyBorderColor,
                     width: 1.0,
                   ),
                 ),
-                focusedBorder: OutlineInputBorder(
+                focusedBorder: const OutlineInputBorder(
                   borderRadius: BorderRadius.all(Radius.circular(8.0)),
                   borderSide: BorderSide(
                     color: AppColor.primaryColor,
                     width: 1.0,
                   ),
                 ),
-                errorBorder: OutlineInputBorder(
+                errorBorder: const OutlineInputBorder(
                   borderRadius: BorderRadius.all(Radius.circular(8.0)),
                   borderSide: BorderSide(
                     color: AppColor.alertColor,
                     width: 1.0,
                   ),
                 ),
-                isDense: true,
-                contentPadding: EdgeInsets.symmetric(
+                isDense: false,
+                contentPadding: const EdgeInsets.symmetric(
                   vertical: 10.0,
                   horizontal: 8.0,
                 ),

@@ -3,6 +3,9 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:tekka_flutter_project/core/constants/strings.dart';
 import 'package:tekka_flutter_project/core/constants/ui_values.dart';
+import 'package:tekka_flutter_project/widgets/my_button.dart';
+import 'package:tekka_flutter_project/widgets/my_option_button.dart';
+import 'package:tekka_flutter_project/widgets/my_outline_button.dart';
 
 class MyVoucher extends StatelessWidget {
   final String name;
@@ -12,6 +15,7 @@ class MyVoucher extends StatelessWidget {
   final int minOrderValue;
   final int usedQuantity;
   final int remainingQuantity;
+  final bool isMentor;
   const MyVoucher({
     super.key,
     this.name = "",
@@ -21,6 +25,7 @@ class MyVoucher extends StatelessWidget {
     this.minOrderValue = 0,
     this.remainingQuantity = 0,
     this.type = '',
+    this.isMentor = false,
   });
 
   @override
@@ -30,7 +35,7 @@ class MyVoucher extends StatelessWidget {
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         borderRadius: AppBoxDecoration.cardBorderRadius,
-        color: AppColor.primaryColor.withOpacity(0.1),
+        color: !isMentor ? AppColor.primaryColor.withOpacity(0.1) : AppColor.whiteColor,
         border: Border.all(color: AppColor.primaryColor),
       ),
       child: Column(
@@ -113,7 +118,31 @@ class MyVoucher extends StatelessWidget {
                 ),
               ),
             ],
-          )
+          ),
+          if (isMentor)
+            Column(
+              children: [
+                const SizedBox(height: 16),
+                Row(
+                  children: [
+                    Expanded(
+                      child: MyOutlineButton(
+                        label: "Chỉnh sửa",
+                        onTap: () {},
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: MyOutlineButton(
+                        label: "Xoá",
+                        activeColor: AppColor.alertColor,
+                        onTap: () {},
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
         ],
       ),
     );

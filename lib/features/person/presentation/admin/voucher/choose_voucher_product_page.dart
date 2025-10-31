@@ -5,15 +5,15 @@ import 'package:tekka_flutter_project/widgets/my_button.dart';
 import 'package:tekka_flutter_project/widgets/my_product_option_item.dart';
 import 'package:tekka_flutter_project/widgets/my_text_field.dart';
 
-class ChooseVoucherProductPage extends StatefulWidget {
-  const ChooseVoucherProductPage({super.key});
+class ApplyVoucherScopePage extends StatefulWidget {
+  const ApplyVoucherScopePage({super.key});
 
   @override
-  State<ChooseVoucherProductPage> createState() =>
-      _ChooseVoucherProductPageState();
+  State<ApplyVoucherScopePage> createState() =>
+      _ApplyVoucherScopePageState();
 }
 
-class _ChooseVoucherProductPageState extends State<ChooseVoucherProductPage> {
+class _ApplyVoucherScopePageState extends State<ApplyVoucherScopePage> {
   final TextEditingController _searchController = TextEditingController();
   @override
   Widget build(BuildContext context) {

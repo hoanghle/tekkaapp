@@ -11,6 +11,7 @@ import 'package:tekka_flutter_project/features/main/home/home_page.dart';
 import 'package:tekka_flutter_project/features/main/person_page.dart';
 import 'package:tekka_flutter_project/features/person/logic/update_address/update_address_bloc.dart';
 import 'package:tekka_flutter_project/features/person/logic/user_management/user_management_bloc.dart';
+import 'package:tekka_flutter_project/features/person/logic/voucher/admin_voucher/admin_voucher_bloc.dart';
 import 'package:tekka_flutter_project/features/person/presentation/address/add_address_page.dart';
 import 'package:tekka_flutter_project/features/person/presentation/address/address_page.dart';
 import 'package:tekka_flutter_project/features/person/presentation/admin/voucher/choose_voucher_product_page.dart';
@@ -218,14 +219,19 @@ final GoRouter routers = GoRouter(
           name: 'create-voucher-page',
           path: '/create-voucher',
           builder: (context, state) {
-            return const CreateVoucherPage();
+            final adminVoucherBloc = state.extra as AdminVoucherBloc;
+            return BlocProvider.value(
+              value: adminVoucherBloc,
+              child: const CreateVoucherPage(),
+            );
           },
           routes: [
             GoRoute(
-              name: 'choose-voucher-product-page',
-              path: '/choose-voucher-product',
+              name: 'apply-voucher-scope-page',
+              path: '/apply-voucher-scope',
               builder: (context, state) {
-                return const ChooseVoucherProductPage();
+                // final adminVoucherBloc = state.extra as AdminVoucherBloc;
+                return const ApplyVoucherScopePage();
               },
             ),
           ],

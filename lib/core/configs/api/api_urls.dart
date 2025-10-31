@@ -39,4 +39,7 @@ class ApiUrls {
   Uri apiGetAllVouchers() => Uri.parse("$baseUrl/api/voucher/get-all-vouchers");
   Uri apiApplyVoucherByCode() => Uri.parse("$baseUrl/api/voucher/apply-voucher");
   Uri apiAddVoucherByCode() => Uri.parse("$baseUrl/api/voucher/add-voucher");
+  Uri apiCreateVoucher() => Uri.parse("$baseUrl/api/voucher/create-voucher");
+  Uri apiUpdateVoucher(int voucherId) => Uri.parse("$baseUrl/api/voucher/update-voucher/$voucherId");
+  Uri apiDeleteVoucher(int voucherId) => Uri.parse("$baseUrl/api/voucher/delete-voucher/$voucherId");
 }
