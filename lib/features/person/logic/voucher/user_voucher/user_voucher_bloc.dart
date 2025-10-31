@@ -34,6 +34,7 @@ class UserVoucherBloc extends Bloc<UserVoucherEvent, UserVoucherState> {
     Emitter<UserVoucherState> emit,
   ) async {
     try {
+      emit(const UserVoucherState.loading());
       final List<Voucher> vouchers =
           await _voucherUsecase.getUserAvailableVouchers();
       emit(UserVoucherState.loaded(listVoucher: vouchers));

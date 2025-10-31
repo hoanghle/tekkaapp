@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:tekka_flutter_project/core/constants/ui_values.dart';
 import 'package:tekka_flutter_project/features/person/logic/voucher/user_voucher/user_voucher_bloc.dart';
 import 'package:tekka_flutter_project/widgets/my_app_bar.dart';
+import 'package:tekka_flutter_project/widgets/my_text_field.dart';
 import 'package:tekka_flutter_project/widgets/my_voucher.dart';
 
 class VoucherPage extends StatefulWidget {
@@ -13,7 +14,7 @@ class VoucherPage extends StatefulWidget {
 }
 
 class _VoucherPageState extends State<VoucherPage> {
-  // final TextEditingController _searchController = TextEditingController();
+  final TextEditingController _searchController = TextEditingController();
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
@@ -58,15 +59,15 @@ class _VoucherPageState extends State<VoucherPage> {
                     }
                     return Column(
                       children: [
-                        // MyTextField(
-                        //   controller: _searchController,
-                        //   hintText: "Thêm mã voucher",
-                        //   onSubmit: (value) => {
-                        //     context
-                        //         .read<UserVoucherBloc>()
-                        //         .add(UserVoucherEvent.applyVoucher(value)),
-                        //   },
-                        // ),
+                        MyTextField(
+                          controller: _searchController,
+                          hintText: "Thêm mã voucher",
+                          onSubmit: (value) => {
+                            context
+                                .read<UserVoucherBloc>()
+                                .add(UserVoucherEvent.applyVoucher(value)),
+                          },
+                        ),
                         const SizedBox(height: 16),
                         ListView.separated(
                           separatorBuilder: (context, index) =>
