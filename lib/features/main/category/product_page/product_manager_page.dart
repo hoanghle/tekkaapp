@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../core/constants/ui_values.dart';
 import '../../../../models/product/product_model.dart';
+import '../../../../widgets/my_app_bar.dart';
 import '../../../../widgets/my_back_header.dart';
 import '../../../../widgets/my_search_button.dart';
 import '../bloc/category_bloc.dart';
@@ -40,28 +41,11 @@ class _ProductManagerPageState extends State<ProductManagerPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColor.whiteColor,
+      appBar: const MyAppBar(
+        title: "Quản lý sản phẩm",
+      ),
       body: Column(
         children: [
-          const SizedBox(height: 20.0),
-          const Align(
-            alignment: Alignment.centerLeft,
-            child: MyBackHeader(),
-          ),
-          const SizedBox(height: 10),
-          Padding(
-            padding: AppPadding.pageHorizontalPadding,
-            child: Align(
-              alignment: Alignment.centerLeft,
-              child: Text(
-                "Quản lý sản phẩm".toUpperCase(),
-                style: AppTextStyle.montStyle.copyWith(
-                  fontSize: 25,
-                  fontWeight: FontWeight.bold,
-                  color: AppColor.blackColor,
-                ),
-              ),
-            ),
-          ),
           const SizedBox(height: 16),
           Padding(
             padding: AppPadding.pageHorizontalPadding,

@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import '../../../../core/constants/ui_values.dart';
 import '../../../../models/attribute/attribute_model.dart';
 import '../../../../models/product/product_model.dart';
+import '../../../../widgets/my_app_bar.dart';
 import '../../../../widgets/my_back_header.dart';
 import '../../../../widgets/my_button.dart';
 import '../../../../widgets/my_select_button.dart';
@@ -85,6 +86,9 @@ class _EditAttributeToProductPageState
     final Size screen = MediaQuery.of(context).size;
     return Scaffold(
       backgroundColor: AppColor.whiteColor,
+      appBar: const MyAppBar(
+        title: "Chỉnh sửa sản phẩm",
+      ),
       resizeToAvoidBottomInset: false,
       body: SafeArea(
         child: BlocBuilder<CategoryBloc, CategoryState>(
@@ -102,22 +106,6 @@ class _EditAttributeToProductPageState
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const SizedBox(height: 20),
-                  const Align(
-                    alignment: Alignment.centerLeft,
-                    child: MyBackHeader(),
-                  ),
-                  const SizedBox(height: 10),
-                  Padding(
-                    padding: AppPadding.pageHorizontalPadding,
-                    child: Text(
-                      "chỉnh sửa thông số kỹ thuật".toUpperCase(),
-                      style: AppTextStyle.montStyle.copyWith(
-                        fontSize: 22,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                  ),
                   const SizedBox(height: 24),
                   if (state is! LoadedAttributes)
                     const Expanded(

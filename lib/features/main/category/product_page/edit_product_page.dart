@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../core/constants/ui_values.dart';
 import '../../../../models/product/product_model.dart';
+import '../../../../widgets/my_app_bar.dart';
 import '../../../../widgets/my_back_header.dart';
 import '../../../../widgets/my_button.dart';
 import '../../../../widgets/my_dropdown_button.dart';
@@ -31,6 +32,7 @@ class _EditProductPageState extends State<EditProductPage> {
   
   List<dynamic> _cachedSubCategories = [];
   Product? _cachedProduct;
+  bool _isInitialLoad = true;
 
   @override
   void initState() {
@@ -72,6 +74,9 @@ class _EditProductPageState extends State<EditProductPage> {
 
     return Scaffold(
       backgroundColor: AppColor.whiteColor,
+      appBar: const MyAppBar(
+        title: "Chỉnh sửa sản phẩm",
+      ),
       body: BlocConsumer<CategoryBloc, CategoryState>(
         listener: (context, state) {
           state.maybeWhen(
@@ -81,12 +86,15 @@ class _EditProductPageState extends State<EditProductPage> {
             },
             productDetail: (product, specs, tempProductInfo, relatedProducts) {
               _cachedProduct = product;
-              _nameController.text = product.name;
-              _priceController.text = product.price.toString();
-              _amountController.text = product.amount.toString();
-              _discountController.text = product.discount.toString();
-              _descController.text = product.description ?? '';
-              _selectedCategoryId.value = product.categoryId;
+              if (_isInitialLoad) {
+                _nameController.text = product.name;
+                _priceController.text = product.price.toString();
+                _amountController.text = product.amount.toString();
+                _discountController.text = product.discount.toString();
+                _descController.text = product.description ?? '';
+                _selectedCategoryId.value = product.categoryId;
+                _isInitialLoad = false;
+              }
             },
             error: (message, tempProductInfo) {
               ScaffoldMessenger.of(context).showSnackBar(
@@ -142,11 +150,6 @@ class _EditProductPageState extends State<EditProductPage> {
 
           return Column(
             children: [
-              const SizedBox(height: 20.0),
-              const Align(
-                alignment: Alignment.centerLeft,
-                child: MyBackHeader(),
-              ),
               Expanded(
                 child: Padding(
                   padding: AppPadding.pageHorizontalPadding,
@@ -155,21 +158,6 @@ class _EditProductPageState extends State<EditProductPage> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.center,
                       children: [
-                        const SizedBox(height: 10.0),
-                        Padding(
-                          padding: AppPadding.pageHorizontalPadding,
-                          child: Align(
-                            alignment: Alignment.centerLeft,
-                            child: Text(
-                              "Chỉnh sửa sản phẩm".toUpperCase(),
-                              style: AppTextStyle.montStyle.copyWith(
-                                fontSize: 25,
-                                fontWeight: FontWeight.bold,
-                                color: AppColor.blackColor,
-                              ),
-                            ),
-                          ),
-                        ),
                         const SizedBox(height: 20.0),
                         MyTextField(
                           controller: _nameController,

@@ -9,6 +9,7 @@ import '../../../../core/constants/ui_values.dart';
 import '../../../../models/product/product_temp_info.dart';
 import '../../../../models/variant_option/product_variant_temp_model.dart';
 import '../../../../models/variant_option/variant_option_temp_model.dart';
+import '../../../../widgets/my_app_bar.dart';
 import '../../../../widgets/my_back_header.dart';
 import '../../../../widgets/my_button.dart';
 import '../../../../widgets/my_dropdown_button.dart';
@@ -67,6 +68,9 @@ class _CreateProductPageState extends State<CreateProductPage> {
 
     return Scaffold(
       backgroundColor: AppColor.whiteColor,
+      appBar: const MyAppBar(
+        title: "Thêm sản phẩm",
+      ),
       body: BlocConsumer<CategoryBloc, CategoryState>(
         listener: (context, state) {
           state.maybeWhen(
@@ -117,13 +121,10 @@ class _CreateProductPageState extends State<CreateProductPage> {
               : null;
           final attrCount = state.tempProductInfo?.tempAttributes.length ?? 0;
 
-          return Column(
+          return Stack(
             children: [
-              const SizedBox(height: 20.0),
-              const Align(
-                alignment: Alignment.centerLeft,
-                child: MyBackHeader(),
-              ),
+              Column(
+            children: [
               Expanded(
                 child: Padding(
                   padding: AppPadding.pageHorizontalPadding,
@@ -132,21 +133,6 @@ class _CreateProductPageState extends State<CreateProductPage> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.center,
                       children: [
-                        const SizedBox(height: 10.0),
-                        Padding(
-                          padding: AppPadding.pageHorizontalPadding,
-                          child: Align(
-                            alignment: Alignment.centerLeft,
-                            child: Text(
-                              "Thêm sản phẩm".toUpperCase(),
-                              style: AppTextStyle.montStyle.copyWith(
-                                fontSize: 25,
-                                fontWeight: FontWeight.bold,
-                                color: AppColor.blackColor,
-                              ),
-                            ),
-                          ),
-                        ),
                         const SizedBox(height: 20.0),
                         MyTextField(
                           controller: _nameController,
@@ -292,8 +278,9 @@ class _CreateProductPageState extends State<CreateProductPage> {
                         const SizedBox(height: 20.0),
                         MyTextField(
                           controller: _discountController,
-                          label: "Nhập giảm giá sản phẩm",
+                          label: "Nhập % giảm giá sản phẩm",
                           keyBoardType: TextInputType.number,
+                          errorText: state.discountError,
                         ),
                         const SizedBox(height: 15.0),
                         MyTextField(
@@ -377,12 +364,12 @@ class _CreateProductPageState extends State<CreateProductPage> {
                               tempAttributes: state.tempProductInfo?.tempAttributes ?? [],
                               tempVariants: state.tempProductInfo?.tempVariants ?? [],
                             );
-                            
+
                             final hasVariants = tempInfo.tempVariants.isNotEmpty;
-                            
+
                             if (hasVariants) {
                               print('Creating product with variants (${tempInfo.tempVariants.length} variants)');
-                              
+
                               final variantTemps = tempInfo.tempVariants.map((v) {
                                 return ProductVariantTemp(
                                   productId: 0,
@@ -414,6 +401,7 @@ class _CreateProductPageState extends State<CreateProductPage> {
                                 description: tempInfo.description,
                                 categoryId: tempInfo.categoryId,
                                 image: tempInfo.imageUrl,
+                                attributes: tempInfo.tempAttributes,
                               ));
                             }
                           },
@@ -424,6 +412,31 @@ class _CreateProductPageState extends State<CreateProductPage> {
                   ),
                 ),
               ),
+            ],
+          ),
+              if (state is Loading)
+                Container(
+                  color: Colors.black.withOpacity(0.5),
+                  child: Center(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const CircularProgressIndicator(
+                          valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+                        ),
+                        const SizedBox(height: 16),
+                        Text(
+                          state.message ?? 'Đang xử lý...',
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 16,
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
             ],
           );
         },

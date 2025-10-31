@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import '../../../../core/constants/ui_values.dart';
 import '../../../../models/attribute/attribute_model.dart';
 import '../../../../models/product/product_temp_info.dart';
+import '../../../../widgets/my_app_bar.dart';
 import '../../../../widgets/my_back_header.dart';
 import '../../../../widgets/my_button.dart';
 import '../../../../widgets/my_select_button.dart';
@@ -48,6 +49,9 @@ class _AddAttributeToProductPageState extends State<AddAttributeToProductPage> {
     return Scaffold(
       backgroundColor: AppColor.whiteColor,
       resizeToAvoidBottomInset: false,
+      appBar: const MyAppBar(
+        title: "Thêm thông số kỹ thuật",
+      ),
       body: SafeArea(
         child: BlocListener<CategoryBloc, CategoryState>(
           listener: (context, state) {
@@ -69,23 +73,6 @@ class _AddAttributeToProductPageState extends State<AddAttributeToProductPage> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const SizedBox(height: 20),
-                    const Align(
-                      alignment: Alignment.centerLeft,
-                      child: MyBackHeader(backToRoute: 'create-product-page'),
-                    ),
-                    const SizedBox(height: 10),
-                    Padding(
-                      padding: AppPadding.pageHorizontalPadding,
-                      child: Text(
-                        "thêm thông số kỹ thuật".toUpperCase(),
-                        style: AppTextStyle.montStyle.copyWith(
-                          fontSize: 22,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 24),
                     Expanded(
                       child: SingleChildScrollView(
                         physics: const BouncingScrollPhysics(),
@@ -146,7 +133,7 @@ class _AddAttributeToProductPageState extends State<AddAttributeToProductPage> {
                                   attributes.firstWhere((a) => a.id == e.key);
                               return {
                                 "attribute_id": e.key,
-                                "name": attr.name, // tên thuộc tính
+                                "name": attr.name,
                                 "value": e.value.text.trim(),
                               };
                             }).toList();

@@ -35,6 +35,12 @@ class AppTextStyle {
     fontFamily: montFont,
     fontSize: AppValue.defaultFontSize,
   );
+  static const headerStyle = TextStyle(
+    fontSize: AppValue.defaultFontSize,
+    color: Colors.black,
+    fontWeight: FontWeight.w600,
+    fontFamily: montFont,
+  );
 }
 
 class AppBoxDecoration {

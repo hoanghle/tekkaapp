@@ -1,8 +1,4 @@
-import 'package:freezed_annotation/freezed_annotation.dart';
-import '../../../../models/product/attribute_value_input.dart';
-import '../../../../models/variants/variant_model.dart';
-
-part 'variant_state.freezed.dart';
+part of 'variant_bloc.dart';
 
 @freezed
 class VariantState with _$VariantState {
@@ -38,4 +34,14 @@ class VariantState with _$VariantState {
     @Default([]) List<Variant> generatedVariants,
     required String message,
   }) = VariantSuccess;
+
+  // Edit mode states
+  const factory VariantState.editLoaded({
+    required List<Variant> variants,
+    String? errorMessage,
+  }) = VariantEditLoaded;
+
+  const factory VariantState.editSaving({
+    required List<Variant> variants,
+  }) = VariantEditSaving;
 }

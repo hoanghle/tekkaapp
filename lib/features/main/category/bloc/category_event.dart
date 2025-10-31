@@ -43,6 +43,7 @@ class CategoryEvent with _$CategoryEvent {
     required String description,
     required int categoryId,
     required String image,
+    @Default([]) List<Map<String, dynamic>> attributes,
   }) = _CreateProduct;
   const factory CategoryEvent.saveSelectedAttributes(
       List<Map<String, dynamic>> attributes,

@@ -317,6 +317,8 @@ class CategoryBloc extends Bloc<CategoryEvent, CategoryState> {
     String? amountError;
     String? categoryError;
     String? imageError;
+    String? discountError;
+
 
     if (event.name.trim().isEmpty) {
       nameError = "Tên sản phẩm không được để trống";
@@ -336,6 +338,15 @@ class CategoryBloc extends Bloc<CategoryEvent, CategoryState> {
       amountError = "Số lượng tối thiểu là 1";
     }
 
+
+    if (event.discount == null ) {
+      discountError = "Giảm giá không được để trống";
+    } else if (event.discount < 0) {
+      discountError = "Giảm giá tối thiểu là 0%";
+    } else if (event.discount > 99){
+      discountError = "Giảm giá không được lớn hơn 99%";
+    }
+
     if (event.categoryId == 0) {
       categoryError = "Vui lòng chọn danh mục";
     }
@@ -348,8 +359,8 @@ class CategoryBloc extends Bloc<CategoryEvent, CategoryState> {
         priceError == null &&
         amountError == null &&
         categoryError == null &&
-        imageError == null;
-
+        imageError == null &&
+        discountError == null;
     if (!isValid) {
       emit(CategoryState.validationError(
         nameError: nameError,
@@ -357,6 +368,8 @@ class CategoryBloc extends Bloc<CategoryEvent, CategoryState> {
         amountError: amountError,
         categoryError: categoryError,
         imageError: imageError,
+        discountError: discountError,
+
         tempProductInfo: state.tempProductInfo,
         categories: state.categories ?? [],
         parentCategories: state.parentCategories ?? [],
@@ -387,8 +400,23 @@ class CategoryBloc extends Bloc<CategoryEvent, CategoryState> {
       categoryId: event.categoryId,
       image: imageUrl,
     );
-
     if (id != null) {
+      // Thêm attributes nếu có
+      if (event.attributes.isNotEmpty) {
+        emit(const CategoryState.loading(message: "Đang thêm thuộc tính..."));
+        
+        final attributesSuccess = await _usecases.addAttributesToProduct(
+          productId: id,
+          attributes: event.attributes,
+        );
+        
+        if (!attributesSuccess) {
+          emit(const CategoryState.error(
+              message: "Tạo sản phẩm thành công nhưng thêm thuộc tính thất bại"));
+          return;
+        }
+      }
+      
       emit(const CategoryState.success(message: "Tạo sản phẩm thành công"));
     } else {
       emit(const CategoryState.error(message: "Không thể tạo sản phẩm"));
