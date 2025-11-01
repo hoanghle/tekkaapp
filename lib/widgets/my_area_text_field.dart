@@ -5,11 +5,13 @@ class MyAreaTextField extends StatefulWidget {
   final TextEditingController? controller;
   final int? maxLines;
   final int? maxLength;
+  final String? errorText;
   const MyAreaTextField({
     super.key,
     this.controller,
     this.maxLines,
     this.maxLength,
+    this.errorText,
   });
 
   @override
@@ -23,22 +25,23 @@ class _MyAreaTextFieldState extends State<MyAreaTextField> {
       controller: widget.controller,
       maxLines: widget.maxLines,
       maxLength: widget.maxLength,
-      decoration: const InputDecoration(
-        enabledBorder: OutlineInputBorder(
+      decoration: InputDecoration(
+        errorText: widget.errorText,
+        enabledBorder: const OutlineInputBorder(
           borderRadius: BorderRadius.all(Radius.circular(8.0)),
           borderSide: BorderSide(
             color: AppColor.greyBorderColor,
             width: 1.0,
           ),
         ),
-        focusedBorder: OutlineInputBorder(
+        focusedBorder: const OutlineInputBorder(
           borderRadius: BorderRadius.all(Radius.circular(8.0)),
           borderSide: BorderSide(
             color: AppColor.primaryColor,
             width: 1.0,
           ),
         ),
-        errorBorder: OutlineInputBorder(
+        errorBorder: const OutlineInputBorder(
           borderRadius: BorderRadius.all(Radius.circular(8.0)),
           borderSide: BorderSide(
             color: AppColor.alertColor,
@@ -46,7 +49,7 @@ class _MyAreaTextFieldState extends State<MyAreaTextField> {
           ),
         ),
         isDense: true,
-        contentPadding: EdgeInsets.symmetric(
+        contentPadding: const EdgeInsets.symmetric(
           vertical: 10.0,
           horizontal: 8.0,
         ),

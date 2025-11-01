@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import 'package:intl/intl.dart';
 import 'package:tekka_flutter_project/core/constants/strings.dart';
 import 'package:tekka_flutter_project/core/constants/ui_values.dart';
 import 'package:tekka_flutter_project/features/person/logic/voucher/admin_voucher/admin_voucher_bloc.dart';
@@ -21,6 +22,7 @@ class _CreateVoucherPageState extends State<CreateVoucherPage> {
   final TextEditingController _valueController = TextEditingController();
   final TextEditingController _maxValueDiscountController =
       TextEditingController();
+  final TextEditingController _minValueDiscountController = TextEditingController();
   final TextEditingController _codeController = TextEditingController();
   final TextEditingController _nameController = TextEditingController();
   final TextEditingController _quantityPerPersonController =
@@ -35,7 +37,9 @@ class _CreateVoucherPageState extends State<CreateVoucherPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColor.whiteColor,
-      appBar: const MyAppBar(),
+      appBar: const MyAppBar(
+        
+      ),
       body: Padding(
         padding: AppPadding.pageHorizontalPadding,
         child: SingleChildScrollView(
@@ -50,6 +54,7 @@ class _CreateVoucherPageState extends State<CreateVoucherPage> {
                   MyTextField(
                     controller: _nameController,
                     label: "Tên chương trình",
+                    errorText: state.nameError,
                   ),
                   const SizedBox(height: 16),
                   const Text(
@@ -62,6 +67,16 @@ class _CreateVoucherPageState extends State<CreateVoucherPage> {
                     children: [
                       MyOptionButton(
                         label: "Toàn cửa hàng",
+                        isSelected: state.selectedScopeValue == 0,
+                        onTap: () {
+                          context.read<AdminVoucherBloc>().add(
+                              const AdminVoucherEvent.chooseScopeVoucher(
+                                  value: 0));
+                        },
+                      ),
+                      const SizedBox(width: 16),
+                      MyOptionButton(
+                        label: "Sản phẩm",
                         isSelected: state.selectedScopeValue == 1,
                         onTap: () {
                           context.read<AdminVoucherBloc>().add(
@@ -69,20 +84,10 @@ class _CreateVoucherPageState extends State<CreateVoucherPage> {
                                   value: 1));
                         },
                       ),
-                      const SizedBox(width: 16),
-                      MyOptionButton(
-                        label: "Sản phẩm",
-                        isSelected: state.selectedScopeValue == 2,
-                        onTap: () {
-                          context.read<AdminVoucherBloc>().add(
-                              const AdminVoucherEvent.chooseScopeVoucher(
-                                  value: 2));
-                        },
-                      ),
                     ],
                   ),
                   const SizedBox(height: 16),
-                  if (state.selectedScopeValue == 2)
+                  if (state.selectedScopeValue == 1)
                     Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       mainAxisAlignment: MainAxisAlignment.start,
@@ -132,6 +137,16 @@ class _CreateVoucherPageState extends State<CreateVoucherPage> {
                     children: [
                       MyOptionButton(
                         label: "Mức giảm",
+                        isSelected: state.selectedTypeValue == 0,
+                        onTap: () {
+                          context.read<AdminVoucherBloc>().add(
+                              const AdminVoucherEvent.chooseTypeVoucher(
+                                  value: 0));
+                        },
+                      ),
+                      const SizedBox(width: 16),
+                      MyOptionButton(
+                        label: "Theo %",
                         isSelected: state.selectedTypeValue == 1,
                         onTap: () {
                           context.read<AdminVoucherBloc>().add(
@@ -139,14 +154,34 @@ class _CreateVoucherPageState extends State<CreateVoucherPage> {
                                   value: 1));
                         },
                       ),
-                      const SizedBox(width: 16),
+                    ],
+                  ),
+                  const SizedBox(height: 16),
+                  const Text(
+                    "Thiết lập cách nhận voucher",
+                    style: AppTextStyle.contentStyle,
+                  ),
+                  const SizedBox(height: 8),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
                       MyOptionButton(
-                        label: "Theo %",
-                        isSelected: state.selectedTypeValue == 2,
+                        label: "Tự động",
+                        isSelected: state.selectedTypeReceive == 0,
                         onTap: () {
                           context.read<AdminVoucherBloc>().add(
-                              const AdminVoucherEvent.chooseTypeVoucher(
-                                  value: 2));
+                              const AdminVoucherEvent.chooseTypeReceive(
+                                  value: 0));
+                        },
+                      ),
+                      const SizedBox(width: 16),
+                      MyOptionButton(
+                        label: "Thủ công",
+                        isSelected: state.selectedTypeReceive == 1,
+                        onTap: () {
+                          context.read<AdminVoucherBloc>().add(
+                              const AdminVoucherEvent.chooseTypeReceive(
+                                  value: 1));
                         },
                       ),
                     ],
@@ -155,35 +190,50 @@ class _CreateVoucherPageState extends State<CreateVoucherPage> {
                   _buildInforBoxSection(
                     title: "Mã code",
                     controller: _codeController,
+                    errorText: state.codeError,
                   ),
                   _buildInforBoxSection(
                     title: "Mức giảm",
                     controller: _valueController,
+                    errorText: state.valueError,
                     prefix: Text(
-                      state.selectedTypeValue != null ? state.selectedTypeValue == 2 ? "%" : "đ" : "",
+                      state.selectedTypeValue == 1 ? "%" : "đ",
                       style: AppTextStyle.contentStyle.copyWith(color: Colors.grey),
                     ),
                   ),
                   _buildInforBoxSection(
+                    title: "Giá trị đơn hàng tối thiểu",
+                    errorText: state.maxOrderValueError,
+                    prefix: Text("đ", style: AppTextStyle.contentStyle.copyWith(color: Colors.grey)),
+                    controller: _minValueDiscountController,
+                  ),
+                  _buildInforBoxSection(
                     title: "Mức giảm tối đa",
+                    errorText: state.maxOrderValueError,
                     prefix: Text("đ", style: AppTextStyle.contentStyle.copyWith(color: Colors.grey)),
                     controller: _maxValueDiscountController,
                   ),
                   _buildInforBoxSection(
                     title: "Số lượng",
+                    errorText: state.amountError,
                     controller: _totalQuantityController,
                   ),
                   _buildInforBoxSection(
                     title: "Lượt sử dụng/Người",
+                    errorText: state.amountPerPersionError,
                     controller: _quantityPerPersonController,
                   ),
                   _buildInforBoxSection(
                     title: "Thời gian bắt đầu",
+                    errorText: state.timeStartError,
                     controller: _timeStartController,
+                    isDateTimeBox: true,
                   ),
                   _buildInforBoxSection(
                     title: "Thời gian kết thúc",
+                    errorText: state.timeEndError,
                     controller: _timeEndController,
+                    isDateTimeBox: true,
                   ),
                   const Text(
                     "Mô tả: ",
@@ -193,11 +243,29 @@ class _CreateVoucherPageState extends State<CreateVoucherPage> {
                   MyAreaTextField(
                     controller: _descriptionController,
                     maxLines: 5,
+                    errorText: state.descriptionError,
                   ),
                   const SizedBox(height: 20),
                   MyButton(
                     label: "Xác nhận",
-                    onTap: () {},
+                    onTap: () {
+                      context.read<AdminVoucherBloc>().add(
+                          AdminVoucherEvent.createVoucher(
+                            name: _nameController.text,
+                            code: _codeController.text,
+                            value: _valueController.text,
+                            type: state.selectedTypeValue,
+                            applyScope: state.selectedScopeValue,
+                            minOrderValue: _minValueDiscountController.text,
+                            maxDiscountValue: _maxValueDiscountController.text,
+                            totalQuantity: _totalQuantityController.text,
+                            userLimtValue: _quantityPerPersonController.text,
+                            timeStart: _timeStartController.text,
+                            timeEnd: _timeEndController.text,
+                            description: _descriptionController.text,
+                            
+                          ));
+                    },
                   ),
                   const SizedBox(height: 30),
                 ],
@@ -215,6 +283,9 @@ class _CreateVoucherPageState extends State<CreateVoucherPage> {
     int maxLines = 1,
     int? maxLength,
     Widget? prefix,
+    String? errorText,
+    String? hintText,
+    bool isDateTimeBox = false,
   }) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 20.0),
@@ -230,10 +301,13 @@ class _CreateVoucherPageState extends State<CreateVoucherPage> {
           ),
           Expanded(
             child: TextField(
+              readOnly: isDateTimeBox,
               controller: controller,
               maxLines: maxLines,
               maxLength: maxLength,
               decoration: InputDecoration(
+                errorText: errorText,
+                hintText: hintText,
                 prefixIcon: prefix != null
                     ? Padding(
                         padding: const EdgeInsets.fromLTRB(8.0, 13.0, 0.0, 13.0),
@@ -267,10 +341,38 @@ class _CreateVoucherPageState extends State<CreateVoucherPage> {
                   horizontal: 8.0,
                 ),
               ),
+              onTap: () {
+                if (isDateTimeBox) {
+                  _pickDateTime(context).then((value) {
+                    if (value != null) {
+                      controller!.text = DateFormat('dd/MM/yyyy HH:mm').format(value);
+                    }
+                  });
+                }
+              },
             ),
           )
         ],
       ),
     );
+  }
+
+  Future<DateTime?> _pickDateTime(BuildContext context,
+      {DateTime? initialDate}) async {
+    final date = await showDatePicker(
+      context: context,
+      initialDate: initialDate ?? DateTime.now(),
+      firstDate: DateTime(2020),
+      lastDate: DateTime(2030),
+    );
+    if (date == null) return null;
+
+    final time = await showTimePicker(
+      context: context,
+      initialTime: TimeOfDay.now(),
+    );
+    if (time == null) return null;
+
+    return DateTime(date.year, date.month, date.day, time.hour, time.minute);
   }
 }

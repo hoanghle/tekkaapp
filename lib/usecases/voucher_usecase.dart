@@ -81,6 +81,7 @@ class VoucherUsecase {
     required int userLimtValue,
     required String applyScope,
     required bool isActive,
+    required bool isRequired,
     List<int>? categoryIds,
     List<int>? productIds,
   }) async {
@@ -90,21 +91,24 @@ class VoucherUsecase {
         "name": name,
         "value": value,
         "description": description,
-        "time_start": timeStart.toString().split('.').first,
-        "time_end": timeEnd.toString().split('.').first,
+        "time_start": timeStart.toIso8601String(),
+        "time_end": timeEnd.toIso8601String(),
         "types": type,
         "min_order_value": minOrderValue,
         "max_discount": maxDiscountValue,
         "usage_limit": totalQuantity,
         "user_limit": userLimtValue,
         "apply_scope": applyScope,
-        "is_active": isActive,
+        "is_active": isActive == true ? 1 : 0,
+        "is_required_code": isRequired == true ? 1 : 0,
         "product_ids": productIds ?? [],
         "category_ids": categoryIds ?? [],
       };
+      print("body request: $bodyRequest");
       final Response response = await ApiService()
           .post(ApiUrls().apiCreateVoucher(), bodyRequest);
       final Map<String, dynamic> data = json.decode(response.body);
+      print("data: $data");
       if (data["success"] == true) {
         final Voucher voucher = Voucher.fromJson(data["data"]);
         return voucher;
@@ -132,6 +136,7 @@ class VoucherUsecase {
     required int userLimtValue,
     required String applyScope,
     required bool isActive,
+    required bool isRequired,
     List<int>? categoryIds,
     List<int>? productIds,
   }) async {
@@ -150,6 +155,7 @@ class VoucherUsecase {
         "user_limit": userLimtValue,
         "apply_scope": applyScope,
         "is_active": isActive,
+        "is_required_code": isRequired,
         "product_ids": productIds ?? [],
         "category_ids": categoryIds ?? [],
       };
