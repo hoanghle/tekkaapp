@@ -3,7 +3,10 @@ import 'dart:async';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:intl/intl.dart';
+import 'package:tekka_flutter_project/core/constants/numbers.dart';
+import 'package:tekka_flutter_project/models/product/product_model.dart';
 import 'package:tekka_flutter_project/models/voucher/voucher.dart';
+import 'package:tekka_flutter_project/usecases/category_usecase.dart';
 import 'package:tekka_flutter_project/usecases/voucher_usecase.dart';
 
 part 'admin_voucher_event.dart';
@@ -12,6 +15,9 @@ part 'admin_voucher_bloc.freezed.dart';
 
 class AdminVoucherBloc extends Bloc<AdminVoucherEvent, AdminVoucherState> {
   final VoucherUsecase _voucherUsecase = VoucherUsecase();
+  final CategoryUsecases _categoryUsecase = CategoryUsecases();
+  int _currentPage = 1;
+
   AdminVoucherBloc() : super(const AdminVoucherState.initial()) {
     on<_Started>(_handleStarted);
     on<_GetVouchers>(_handleGetVouchers);
@@ -19,6 +25,12 @@ class AdminVoucherBloc extends Bloc<AdminVoucherEvent, AdminVoucherState> {
     on<_ChooseTypeVoucher>(_handleChooseTypeVoucher);
     on<_ChooseScopeVoucher>(_handleChooseScopeVoucher);
     on<_ChooseTypeReceive>(_handleChooseTypeReceive);
+    on<_GetAllProducts>(_handleGetAllProducts);
+    on<_ChooseProduct>(_handleChooseProduct);
+    on<_ClearAllInformations>(_handleClearAllInformations);
+    on<_LoadMoreProduct>(_handleLoadMoreProduct);
+    on<_SearchProducts>(_handleSearchProducts);
+    on<_UpdateVoucher>(_handleUpdateVoucher);
   }
 
   FutureOr<void> _handleStarted(
@@ -135,6 +147,7 @@ class AdminVoucherBloc extends Bloc<AdminVoucherEvent, AdminVoucherState> {
             applyScope: event.applyScope == 0 ? "all" : "specific",
             isActive: event.isActive,
             isRequired: event.isRequired,
+            productIds: event.productIds,
           );
           if (newVoucher != null) {
             final updatedVouchers = List<Voucher>.from(loadedState.vouchers)
@@ -198,6 +211,132 @@ class AdminVoucherBloc extends Bloc<AdminVoucherEvent, AdminVoucherState> {
     if (state is Loaded) {
       final loadedState = state as Loaded;
       emit(loadedState.copyWith(selectedTypeReceive: event.value));
+    }
+  }
+
+  FutureOr<void> _handleGetAllProducts(
+    _GetAllProducts event,
+    Emitter<AdminVoucherState> emit,
+  ) async {
+    try {
+      if (state is Loaded) {
+        final loadedState = state as Loaded;
+        emit(const AdminVoucherState.loading());
+        final List<Product> products =
+            await _categoryUsecase.getAllProductsPagination();
+        emit(loadedState.copyWith(products: products));
+      }
+    } catch (e) {
+      print("Error at _handleGetAllProducts: $e");
+      emit(const AdminVoucherState.error(
+          "Đã có lỗi xảy ra khi tải danh sách sản phẩm"));
+    }
+  }
+
+  FutureOr<void> _handleChooseProduct(
+    _ChooseProduct event,
+    Emitter<AdminVoucherState> emit,
+  ) async {
+    if (state is Loaded) {
+      final loadedState = state as Loaded;
+      if (event.isSelected == true) {
+        emit(loadedState.copyWith(
+            productIds: [...loadedState.productIds, event.productId]));
+      } else {
+        if (loadedState.productIds.contains(event.productId)) {
+          emit(loadedState.copyWith(
+              productIds: [...loadedState.productIds]
+                ..remove(event.productId)));
+        }
+      }
+    }
+  }
+
+  FutureOr<void> _handleClearAllInformations(
+    _ClearAllInformations event,
+    Emitter<AdminVoucherState> emit,
+  ) async {
+    if (state is Loaded) {
+      final loadedState = state as Loaded;
+      emit(loadedState.copyWith(
+        productIds: [],
+        nameError: null,
+        codeError: null,
+        descriptionError: null,
+        minOrderValueError: null,
+        valueError: null,
+        timeStartError: null,
+        timeEndError: null,
+        amountError: null,
+        amountPerPersionError: null,
+      ));
+    }
+  }
+
+  FutureOr<void> _handleLoadMoreProduct(
+    _LoadMoreProduct event,
+    Emitter<AdminVoucherState> emit,
+  ) async {
+    try {
+      if (state is! Loaded) return;
+      final loadedState = state as Loaded;
+      if (loadedState.hasReachedEnd || loadedState.isLoadingMore) return;
+      emit(loadedState.copyWith(isLoadingMore: true));
+
+      try {
+        _currentPage += 1;
+        final List<Product> newProducts =
+            await _categoryUsecase.getAllProductsPagination(
+          page: _currentPage,
+        );
+        final hasReachEnd = newProducts.length < AppNumber.limitLoad;
+        emit(
+          loadedState.copyWith(
+            products: [...loadedState.products, ...newProducts],
+            isLoadingMore: false,
+            hasReachedEnd: hasReachEnd,
+          ),
+        );
+      } catch (e) {
+        print("Error at _handleLoadMoreProduct: $e");
+        emit(loadedState.copyWith(isLoadingMore: false));
+      }
+    } catch (e) {
+      print("Error at _handleLoadMoreProduct: $e");
+    }
+  }
+
+  FutureOr<void> _handleSearchProducts(
+    _SearchProducts event,
+    Emitter<AdminVoucherState> emit,
+  ) async {
+    try {
+      if (state is Loaded) {
+        final loadedState = state as Loaded;
+        emit(const AdminVoucherState.loading());
+        _currentPage = 1;
+        final List<Product> products =
+            await _categoryUsecase.getAllProductsPagination(
+          search: event.search,
+          page: _currentPage,
+        );
+        emit(loadedState.copyWith(products: products));
+      }
+    } catch (e) {
+      print("Error at _handleSearchProducts: $e");
+      emit(const AdminVoucherState.error(
+          "Đã có lỗi xảy ra khi tải danh sách sản phẩm"));
+    }
+  }
+
+  FutureOr<void> _handleUpdateVoucher(
+    _UpdateVoucher event,
+    Emitter<AdminVoucherState> emit,
+  ) async {
+    try {
+      
+    } catch (e) {
+      
     }
   }
 }

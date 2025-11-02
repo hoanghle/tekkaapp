@@ -20,6 +20,10 @@ class AdminVoucherState with _$AdminVoucherState {
     String? timeStartError,
     String? timeEndError,
     String? descriptionError,
+    @Default([]) List<int> productIds,
+    @Default([]) List<Product> products,
+    @Default(false) bool isLoadingMore,
+    @Default(false) bool hasReachedEnd,
   }) = Loaded;
   const factory AdminVoucherState.error(String errorMessage) = Error;
 
@@ -51,4 +55,8 @@ class AdminVoucherState with _$AdminVoucherState {
   String? get timeEndError => mapOrNull(loaded: (state) => state.timeEndError);
   String? get descriptionError =>
       mapOrNull(loaded: (state) => state.descriptionError);
+  List<int> get productIds => mapOrNull(loaded: (state) => state.productIds) ?? [];
+  List<Product> get products => mapOrNull(loaded: (state) => state.products) ?? [];
+  bool get isLoadingMore => mapOrNull(loaded: (state) => state.isLoadingMore) ?? false;
+  bool get hasReachedEnd => mapOrNull(loaded: (state) => state.hasReachedEnd) ?? false;
 }

@@ -1,4 +1,5 @@
 import 'package:tekka_flutter_project/core/configs/api/my_enviroment.dart';
+import 'package:tekka_flutter_project/core/constants/numbers.dart';
 
 class ApiUrls {
   static final ApiUrls _singleton = ApiUrls._internal();
@@ -25,6 +26,7 @@ class ApiUrls {
   Uri apiAddAttributeToCategory() => Uri.parse("$baseUrl/api/category-attributes/bulk");
   Uri apiGetAttributesByCategory(int categoryId) => Uri.parse("$baseUrl/api/category-attributes/$categoryId");
   Uri apiUploadImage() => Uri.parse("$baseUrl/api/upload/upload-image/");
+
   //product
   Uri apiGetAllProducts() => Uri.parse("$baseUrl/api/product/get-all-products");
   Uri apiGetProductById(int productId) => Uri.parse("$baseUrl/api/product/$productId");
@@ -38,6 +40,9 @@ class ApiUrls {
   Uri apiCreateVariant() => Uri.parse("$baseUrl/api/product-variants/");
   Uri apiCreateVariantsBulk() => Uri.parse("$baseUrl/api/product-variants/bulk");
   Uri apiUpdateVariantsBulk() => Uri.parse("$baseUrl/api/product-variants/bulk-update");
+  Uri apiGetProductsPagination({int limit = AppNumber.limitLoad, int page = 1, String search = "",}) 
+    => Uri.parse("$baseUrl/api/product/get-all-products-with-pagination?limit=$limit&page=$page&search=$search");
+
   // user
   Uri apiGetProfileByToken() => Uri.parse('$baseUrl/api/user/get-profile-by-token');
   Uri apiUpdateUserProfileById(int userId) => Uri.parse('$baseUrl/api/user/update-profile-by-id/$userId');

@@ -44,9 +44,8 @@ class AdminVoucherEvent with _$AdminVoucherEvent {
   const factory AdminVoucherEvent.deleteVoucher({
     required int id,
   }) = _DeleteVoucher;
-  const factory AdminVoucherEvent.chooseScopeVoucher({
-    required int value
-  }) = _ChooseScopeVoucher;
+  const factory AdminVoucherEvent.chooseScopeVoucher({required int value}) =
+      _ChooseScopeVoucher;
   const factory AdminVoucherEvent.chooseProductScope({
     required List<int> productIds,
   }) = _ChooseProductScope;
@@ -56,4 +55,15 @@ class AdminVoucherEvent with _$AdminVoucherEvent {
   const factory AdminVoucherEvent.chooseTypeReceive({
     required int value,
   }) = _ChooseTypeReceive;
+  const factory AdminVoucherEvent.getAllProducts() = _GetAllProducts;
+  const factory AdminVoucherEvent.chooseProduct({
+    required int productId,
+    required bool isSelected,
+  }) = _ChooseProduct;
+  const factory AdminVoucherEvent.chooseAllProducts() = _ChooseAllProducts;
+  const factory AdminVoucherEvent.searchProducts({required String search}) =
+      _SearchProducts;
+  const factory AdminVoucherEvent.selectProducts() = _SelectProducts;
+  const factory AdminVoucherEvent.loadMoreProduct() = _LoadMoreProduct;
+  const factory AdminVoucherEvent.clearAllInformations() = _ClearAllInformations;
 }

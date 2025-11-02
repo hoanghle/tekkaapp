@@ -102,7 +102,6 @@ class VoucherUsecase {
         "is_active": isActive == true ? 1 : 0,
         "is_required_code": isRequired == true ? 1 : 0,
         "product_ids": productIds ?? [],
-        "category_ids": categoryIds ?? [],
       };
       print("body request: $bodyRequest");
       final Response response = await ApiService()
@@ -157,7 +156,6 @@ class VoucherUsecase {
         "is_active": isActive,
         "is_required_code": isRequired,
         "product_ids": productIds ?? [],
-        "category_ids": categoryIds ?? [],
       };
       final Response response = await ApiService()
           .put(ApiUrls().apiUpdateVoucher(id), bodyRequest);

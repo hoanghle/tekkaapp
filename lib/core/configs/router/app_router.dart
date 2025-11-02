@@ -44,7 +44,8 @@ import '../../../features/main/category/product_page/product_manager_page.dart';
 import '../../../models/product/product_model.dart';
 import '../../../models/product/product_temp_info.dart';
 
-final categoryBloc = CategoryBloc()..add(const CategoryEvent.getAllCategories());
+final categoryBloc = CategoryBloc()
+  ..add(const CategoryEvent.getAllCategories());
 
 final GoRouter routers = GoRouter(
   routes: [
@@ -88,7 +89,7 @@ final GoRouter routers = GoRouter(
       path: '/category',
       builder: (context, state) => BlocProvider(
         create: (_) =>
-        CategoryBloc()..add(const CategoryEvent.getAllCategories()),
+            CategoryBloc()..add(const CategoryEvent.getAllCategories()),
         child: const ProductPage(),
       ),
       routes: [
@@ -96,7 +97,8 @@ final GoRouter routers = GoRouter(
           name: 'create-category-page',
           path: 'create',
           builder: (context, state) => BlocProvider(
-            create: (_) => CategoryBloc()..add(const CategoryEvent.getAllCategories()),
+            create: (_) =>
+                CategoryBloc()..add(const CategoryEvent.getAllCategories()),
             child: const CreateCategoryPage(),
           ),
         ),
@@ -105,26 +107,27 @@ final GoRouter routers = GoRouter(
           path: 'add-attribute/:id',
           builder: (context, state) {
             final id = int.parse(state.pathParameters['id']!);
-            final parentId = int.tryParse(state.uri.queryParameters['parentId'] ?? '0') ?? 0;
+            final parentId =
+                int.tryParse(state.uri.queryParameters['parentId'] ?? '0') ?? 0;
 
             final event = parentId > 0
                 ? CategoryEvent.getAttributesByCategory(parentId)
                 : const CategoryEvent.getAllAttributes();
-            
+
             return BlocProvider(
               create: (_) => CategoryBloc()..add(event),
               child: AddAttributeToCategoryPage(categoryId: id),
             );
           },
         ),
-
       ],
     ),
     GoRoute(
       path: '/product-manager',
       name: 'product-manager-page',
       builder: (context, state) => BlocProvider(
-        create: (_) => CategoryBloc()..add(const CategoryEvent.getAllProducts()),
+        create: (_) =>
+            CategoryBloc()..add(const CategoryEvent.getAllProducts()),
         child: const ProductManagerPage(),
       ),
     ),
@@ -134,7 +137,8 @@ final GoRouter routers = GoRouter(
       builder: (context, state) {
         final productId = int.parse(state.pathParameters['id']!);
         return BlocProvider(
-          create: (_) => CategoryBloc()..add(const CategoryEvent.getAllCategories()),
+          create: (_) =>
+              CategoryBloc()..add(const CategoryEvent.getAllCategories()),
           child: EditProductPage(productId: productId),
         );
       },
@@ -165,11 +169,12 @@ final GoRouter routers = GoRouter(
       name: 'product-detail-page',
       path: '/product-detail/:id',
       builder: (context, state) => BlocProvider(
-          create: (context) => CategoryBloc()..add(CategoryEvent.getProductById(int.parse(state.pathParameters['id']!))),
-          child: ProductDetailPage(id: int.parse(state.pathParameters['id']!)),
+        create: (context) => CategoryBloc()
+          ..add(CategoryEvent.getProductById(
+              int.parse(state.pathParameters['id']!))),
+        child: ProductDetailPage(id: int.parse(state.pathParameters['id']!)),
       ),
     ),
-
     ShellRoute(
       builder: (context, state, child) {
         return BlocProvider.value(
@@ -232,7 +237,8 @@ final GoRouter routers = GoRouter(
           path: '/product',
           builder: (context, state) {
             return BlocProvider(
-              create: (_) => CategoryBloc()..add(const CategoryEvent.getAllCategories()),
+              create: (_) =>
+                  CategoryBloc()..add(const CategoryEvent.getAllCategories()),
               child: const ProductPage(),
             );
           },
@@ -383,8 +389,11 @@ final GoRouter routers = GoRouter(
               name: 'apply-voucher-scope-page',
               path: '/apply-voucher-scope',
               builder: (context, state) {
-                // final adminVoucherBloc = state.extra as AdminVoucherBloc;
-                return const ApplyVoucherScopePage();
+                final adminVoucherBloc = state.extra as AdminVoucherBloc;
+                return BlocProvider.value(
+                  value: adminVoucherBloc..add(const AdminVoucherEvent.getAllProducts()),
+                  child: const ApplyVoucherScopePage(),
+                );
               },
             ),
           ],

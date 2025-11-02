@@ -22,7 +22,8 @@ class _CreateVoucherPageState extends State<CreateVoucherPage> {
   final TextEditingController _valueController = TextEditingController();
   final TextEditingController _maxValueDiscountController =
       TextEditingController();
-  final TextEditingController _minValueDiscountController = TextEditingController();
+  final TextEditingController _minValueDiscountController =
+      TextEditingController();
   final TextEditingController _codeController = TextEditingController();
   final TextEditingController _nameController = TextEditingController();
   final TextEditingController _quantityPerPersonController =
@@ -34,12 +35,16 @@ class _CreateVoucherPageState extends State<CreateVoucherPage> {
   final TextEditingController _descriptionController = TextEditingController();
 
   @override
+  void initState() {
+    
+    super.initState();
+  }
+
+  @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColor.whiteColor,
-      appBar: const MyAppBar(
-        
-      ),
+      appBar: const MyAppBar(),
       body: Padding(
         padding: AppPadding.pageHorizontalPadding,
         child: SingleChildScrollView(
@@ -94,10 +99,10 @@ class _CreateVoucherPageState extends State<CreateVoucherPage> {
                       children: [
                         GestureDetector(
                           onTap: () {
-                            // final bloc = context.read<AdminVoucherBloc>();
+                            final bloc = context.read<AdminVoucherBloc>();
                             context.pushNamed(
                               'apply-voucher-scope-page',
-                              // extra: bloc,
+                              extra: bloc,
                             );
                           },
                           child: Container(
@@ -111,8 +116,10 @@ class _CreateVoucherPageState extends State<CreateVoucherPage> {
                             child: Row(
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
-                                const Text(
-                                  "Chọn sản phẩm",
+                                Text(
+                                  state.productIds.isEmpty
+                                      ? "Chọn sản phẩm"
+                                      : "Đã chọn ${state.productIds.length} sản phẩm",
                                   style: AppTextStyle.contentStyle,
                                 ),
                                 Image.asset(
@@ -199,19 +206,24 @@ class _CreateVoucherPageState extends State<CreateVoucherPage> {
                     hintText: "0",
                     prefix: Text(
                       state.selectedTypeValue == 1 ? "%" : "đ",
-                      style: AppTextStyle.contentStyle.copyWith(color: Colors.grey),
+                      style: AppTextStyle.contentStyle
+                          .copyWith(color: Colors.grey),
                     ),
                   ),
                   _buildInforBoxSection(
                     title: "Giá trị đơn hàng tối thiểu để sử dụng voucher",
                     errorText: state.minOrderValueError,
-                    prefix: Text("đ", style: AppTextStyle.contentStyle.copyWith(color: Colors.grey)),
+                    prefix: Text("đ",
+                        style: AppTextStyle.contentStyle
+                            .copyWith(color: Colors.grey)),
                     controller: _minValueDiscountController,
                     hintText: "0",
                   ),
                   _buildInforBoxSection(
                     title: "Mức giảm tối đa (tùy chọn)",
-                    prefix: Text("đ", style: AppTextStyle.contentStyle.copyWith(color: Colors.grey)),
+                    prefix: Text("đ",
+                        style: AppTextStyle.contentStyle
+                            .copyWith(color: Colors.grey)),
                     controller: _maxValueDiscountController,
                     hintText: "0",
                   ),
@@ -252,8 +264,9 @@ class _CreateVoucherPageState extends State<CreateVoucherPage> {
                   MyButton(
                     label: "Xác nhận",
                     onTap: () {
-                      context.read<AdminVoucherBloc>().add(
-                          AdminVoucherEvent.createVoucher(
+                      context
+                          .read<AdminVoucherBloc>()
+                          .add(AdminVoucherEvent.createVoucher(
                             name: _nameController.text,
                             code: _codeController.text,
                             value: _valueController.text,
@@ -266,6 +279,7 @@ class _CreateVoucherPageState extends State<CreateVoucherPage> {
                             timeStart: _timeStartController.text,
                             timeEnd: _timeEndController.text,
                             description: _descriptionController.text,
+                            productIds: state.productIds,
                           ));
                     },
                   ),
@@ -310,10 +324,12 @@ class _CreateVoucherPageState extends State<CreateVoucherPage> {
               decoration: InputDecoration(
                 errorText: errorText,
                 hintText: hintText,
-                hintStyle: AppTextStyle.contentStyle.copyWith(color: Colors.grey),
+                hintStyle:
+                    AppTextStyle.contentStyle.copyWith(color: Colors.grey),
                 prefixIcon: prefix != null
                     ? Padding(
-                        padding: const EdgeInsets.fromLTRB(8.0, 13.0, 0.0, 13.0),
+                        padding:
+                            const EdgeInsets.fromLTRB(8.0, 13.0, 0.0, 13.0),
                         child: prefix,
                       )
                     : null,
@@ -348,7 +364,8 @@ class _CreateVoucherPageState extends State<CreateVoucherPage> {
                 if (isDateTimeBox) {
                   _pickDateTime(context).then((value) {
                     if (value != null) {
-                      controller!.text = DateFormat('dd/MM/yyyy HH:mm').format(value);
+                      controller!.text =
+                          DateFormat('dd/MM/yyyy HH:mm').format(value);
                     }
                   });
                 }
