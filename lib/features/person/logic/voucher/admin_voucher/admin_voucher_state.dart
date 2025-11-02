@@ -14,7 +14,7 @@ class AdminVoucherState with _$AdminVoucherState {
     String? nameError,
     String? codeError,
     String? valueError,
-    String? maxOrderValueError,
+    String? minOrderValueError,
     String? amountError,
     String? amountPerPersionError,
     String? timeStartError,
@@ -42,8 +42,8 @@ class AdminVoucherState with _$AdminVoucherState {
   String? get scopeError => mapOrNull(loaded: (state) => state.scopeError);
   String? get codeError => mapOrNull(loaded: (state) => state.codeError);
   String? get valueError => mapOrNull(loaded: (state) => state.valueError);
-  String? get maxOrderValueError =>
-      mapOrNull(loaded: (state) => state.maxOrderValueError);
+  String? get minOrderValueError =>
+      mapOrNull(loaded: (state) => state.minOrderValueError);
   String? get amountError => mapOrNull(loaded: (state) => state.amountError);
   String? get amountPerPersionError =>
       mapOrNull(loaded: (state) => state.amountPerPersionError);

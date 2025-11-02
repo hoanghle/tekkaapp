@@ -193,35 +193,39 @@ class _CreateVoucherPageState extends State<CreateVoucherPage> {
                     errorText: state.codeError,
                   ),
                   _buildInforBoxSection(
-                    title: "Mức giảm",
+                    title: "Giá trị giảm",
                     controller: _valueController,
                     errorText: state.valueError,
+                    hintText: "0",
                     prefix: Text(
                       state.selectedTypeValue == 1 ? "%" : "đ",
                       style: AppTextStyle.contentStyle.copyWith(color: Colors.grey),
                     ),
                   ),
                   _buildInforBoxSection(
-                    title: "Giá trị đơn hàng tối thiểu",
-                    errorText: state.maxOrderValueError,
+                    title: "Giá trị đơn hàng tối thiểu để sử dụng voucher",
+                    errorText: state.minOrderValueError,
                     prefix: Text("đ", style: AppTextStyle.contentStyle.copyWith(color: Colors.grey)),
                     controller: _minValueDiscountController,
+                    hintText: "0",
                   ),
                   _buildInforBoxSection(
-                    title: "Mức giảm tối đa",
-                    errorText: state.maxOrderValueError,
+                    title: "Mức giảm tối đa (tùy chọn)",
                     prefix: Text("đ", style: AppTextStyle.contentStyle.copyWith(color: Colors.grey)),
                     controller: _maxValueDiscountController,
+                    hintText: "0",
                   ),
                   _buildInforBoxSection(
                     title: "Số lượng",
                     errorText: state.amountError,
                     controller: _totalQuantityController,
+                    hintText: "0",
                   ),
                   _buildInforBoxSection(
                     title: "Lượt sử dụng/Người",
                     errorText: state.amountPerPersionError,
                     controller: _quantityPerPersonController,
+                    hintText: "0",
                   ),
                   _buildInforBoxSection(
                     title: "Thời gian bắt đầu",
@@ -236,14 +240,13 @@ class _CreateVoucherPageState extends State<CreateVoucherPage> {
                     isDateTimeBox: true,
                   ),
                   const Text(
-                    "Mô tả: ",
+                    "Điều kiện sử dụng: ",
                     style: AppTextStyle.contentStyle,
                   ),
                   const SizedBox(height: 8),
                   MyAreaTextField(
                     controller: _descriptionController,
                     maxLines: 5,
-                    errorText: state.descriptionError,
                   ),
                   const SizedBox(height: 20),
                   MyButton(
@@ -263,7 +266,6 @@ class _CreateVoucherPageState extends State<CreateVoucherPage> {
                             timeStart: _timeStartController.text,
                             timeEnd: _timeEndController.text,
                             description: _descriptionController.text,
-                            
                           ));
                     },
                   ),
@@ -308,6 +310,7 @@ class _CreateVoucherPageState extends State<CreateVoucherPage> {
               decoration: InputDecoration(
                 errorText: errorText,
                 hintText: hintText,
+                hintStyle: AppTextStyle.contentStyle.copyWith(color: Colors.grey),
                 prefixIcon: prefix != null
                     ? Padding(
                         padding: const EdgeInsets.fromLTRB(8.0, 13.0, 0.0, 13.0),

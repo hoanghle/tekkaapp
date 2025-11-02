@@ -54,7 +54,6 @@ class AdminVoucherBloc extends Bloc<AdminVoucherEvent, AdminVoucherState> {
     String? nameError;
     String? codeError;
     String? valueError;
-    String? maxOrderValueError;
     String? amountError;
     String? amountPerPersionError;
     String? timeStartError;
@@ -69,9 +68,6 @@ class AdminVoucherBloc extends Bloc<AdminVoucherEvent, AdminVoucherState> {
     }
     if (event.value.isEmpty) {
       valueError = "Vui lòng không bỏ trống";
-    }
-    if (event.maxDiscountValue.isEmpty) {
-      maxOrderValueError = "Vui lòng không bỏ trống";
     }
     if (event.totalQuantity.isEmpty) {
       amountError = "Vui lòng không bỏ trống";
@@ -92,7 +88,6 @@ class AdminVoucherBloc extends Bloc<AdminVoucherEvent, AdminVoucherState> {
     bool isValid = nameError == null &&
         codeError == null &&
         valueError == null &&
-        maxOrderValueError == null &&
         amountError == null &&
         amountPerPersionError == null &&
         timeStartError == null &&
@@ -105,7 +100,6 @@ class AdminVoucherBloc extends Bloc<AdminVoucherEvent, AdminVoucherState> {
         nameError: nameError,
         codeError: codeError,
         valueError: valueError,
-        maxOrderValueError: maxOrderValueError,
         amountError: amountError,
         amountPerPersionError: amountPerPersionError,
         timeStartError: timeStartError,
@@ -122,7 +116,7 @@ class AdminVoucherBloc extends Bloc<AdminVoucherEvent, AdminVoucherState> {
           final inputFormat = DateFormat('dd/MM/yyyy HH:mm');
           final timeStart = inputFormat.parse(event.timeStart);
           final timeEnd = inputFormat.parse(event.timeEnd);
-          
+
           final Voucher? newVoucher = await _voucherUsecase.createVoucher(
             code: event.code,
             name: event.name,
@@ -132,7 +126,10 @@ class AdminVoucherBloc extends Bloc<AdminVoucherEvent, AdminVoucherState> {
             timeEnd: timeEnd,
             type: event.type == 0 ? "fixed" : "percent",
             minOrderValue: int.parse(event.minOrderValue),
-            maxDiscountValue: int.parse(event.maxDiscountValue),
+            maxDiscountValue:
+                event.maxDiscountValue != "" && event.maxDiscountValue != null
+                    ? int.parse(event.maxDiscountValue!)
+                    : null,
             totalQuantity: int.parse(event.totalQuantity),
             userLimtValue: int.parse(event.userLimtValue),
             applyScope: event.applyScope == 0 ? "all" : "specific",

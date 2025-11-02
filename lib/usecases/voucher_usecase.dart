@@ -76,12 +76,12 @@ class VoucherUsecase {
     required DateTime timeEnd,
     required String type,
     required int minOrderValue,
-    required int maxDiscountValue,
     required int totalQuantity,
     required int userLimtValue,
     required String applyScope,
     required bool isActive,
     required bool isRequired,
+    int? maxDiscountValue,
     List<int>? categoryIds,
     List<int>? productIds,
   }) async {
