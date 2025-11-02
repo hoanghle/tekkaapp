@@ -45,3 +45,12 @@ app.*.map.json
 # Freezed
 *.freezed.dart
 *.g.dart
+
+#
+lib/core/configs/api/my_enviroment.dart
+android/.gradle/
+pubspec.lock
+android/app/src/main/AndroidManifest.xml
+/linux/
+/macos/
+/windows/
