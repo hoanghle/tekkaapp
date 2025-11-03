@@ -3,8 +3,6 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:tekka_flutter_project/core/constants/strings.dart';
 import 'package:tekka_flutter_project/core/constants/ui_values.dart';
-import 'package:tekka_flutter_project/widgets/my_button.dart';
-import 'package:tekka_flutter_project/widgets/my_option_button.dart';
 import 'package:tekka_flutter_project/widgets/my_outline_button.dart';
 
 class MyVoucher extends StatelessWidget {
@@ -16,6 +14,8 @@ class MyVoucher extends StatelessWidget {
   final int usedQuantity;
   final int remainingQuantity;
   final bool isMentor;
+  final VoidCallback? onEditTap;
+  final VoidCallback? onDeleteTap;
   const MyVoucher({
     super.key,
     this.name = "",
@@ -26,6 +26,8 @@ class MyVoucher extends StatelessWidget {
     this.remainingQuantity = 0,
     this.type = '',
     this.isMentor = false,
+    this.onDeleteTap,
+    this.onEditTap,
   });
 
   @override
@@ -128,7 +130,7 @@ class MyVoucher extends StatelessWidget {
                     Expanded(
                       child: MyOutlineButton(
                         label: "Chỉnh sửa",
-                        onTap: () {},
+                        onTap: onEditTap,
                       ),
                     ),
                     const SizedBox(width: 12),
@@ -136,7 +138,7 @@ class MyVoucher extends StatelessWidget {
                       child: MyOutlineButton(
                         label: "Xoá",
                         activeColor: AppColor.alertColor,
-                        onTap: () {},
+                        onTap: onDeleteTap,
                       ),
                     ),
                   ],

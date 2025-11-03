@@ -130,12 +130,12 @@ class VoucherUsecase {
     required DateTime timeEnd,
     required String type,
     required int minOrderValue,
-    required int maxDiscountValue,
     required int totalQuantity,
     required int userLimtValue,
     required String applyScope,
     required bool isActive,
     required bool isRequired,
+    int? maxDiscountValue,
     List<int>? categoryIds,
     List<int>? productIds,
   }) async {
@@ -145,18 +145,19 @@ class VoucherUsecase {
         "name": name,
         "value": value,
         "description": description,
-        "time_start": timeStart.toString().split('.').first,
-        "time_end": timeEnd.toString().split('.').first,
+        "time_start": timeStart.toIso8601String(),
+        "time_end": timeEnd.toIso8601String(),
         "types": type,
         "min_order_value": minOrderValue,
         "max_discount": maxDiscountValue,
         "usage_limit": totalQuantity,
         "user_limit": userLimtValue,
         "apply_scope": applyScope,
-        "is_active": isActive,
-        "is_required_code": isRequired,
+        "is_active": isActive == true ? 1 : 0,
+        "is_required_code": isRequired == true ? 1 : 0,
         "product_ids": productIds ?? [],
       };
+      print("body request: $bodyRequest");
       final Response response = await ApiService()
           .put(ApiUrls().apiUpdateVoucher(id), bodyRequest);
       final Map<String, dynamic> data = json.decode(response.body);

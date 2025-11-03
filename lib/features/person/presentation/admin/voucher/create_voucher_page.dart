@@ -5,6 +5,7 @@ import 'package:intl/intl.dart';
 import 'package:tekka_flutter_project/core/constants/strings.dart';
 import 'package:tekka_flutter_project/core/constants/ui_values.dart';
 import 'package:tekka_flutter_project/features/person/logic/voucher/admin_voucher/admin_voucher_bloc.dart';
+import 'package:tekka_flutter_project/models/voucher/voucher.dart';
 import 'package:tekka_flutter_project/widgets/my_app_bar.dart';
 import 'package:tekka_flutter_project/widgets/my_area_text_field.dart';
 import 'package:tekka_flutter_project/widgets/my_button.dart';
@@ -12,7 +13,11 @@ import 'package:tekka_flutter_project/widgets/my_option_button.dart';
 import 'package:tekka_flutter_project/widgets/my_text_field.dart';
 
 class CreateVoucherPage extends StatefulWidget {
-  const CreateVoucherPage({super.key});
+  final Voucher? voucher;
+  const CreateVoucherPage({
+    super.key,
+    this.voucher,
+  });
 
   @override
   State<CreateVoucherPage> createState() => _CreateVoucherPageState();
@@ -36,7 +41,29 @@ class _CreateVoucherPageState extends State<CreateVoucherPage> {
 
   @override
   void initState() {
-    
+    if (widget.voucher != null) {
+      _nameController.text = widget.voucher!.name;
+      _codeController.text = widget.voucher!.code;
+      _valueController.text = widget.voucher!.value.toStringAsFixed(0);
+      _quantityPerPersonController.text =
+          widget.voucher!.userLimit.toStringAsFixed(0);
+      _totalQuantityController.text =
+          widget.voucher!.usageLimit.toStringAsFixed(0);
+      _timeStartController.text =
+          DateFormat("dd/MM/yyyy HH:mm").format(widget.voucher!.timeStart);
+      _timeEndController.text =
+          DateFormat("dd/MM/yyyy HH:mm").format(widget.voucher!.timeEnd);
+      _descriptionController.text = widget.voucher!.description;
+      _minValueDiscountController.text =
+          widget.voucher!.minOrderValue.toStringAsFixed(0);
+      _maxValueDiscountController.text =
+          widget.voucher!.maxDiscount.toStringAsFixed(0);
+
+      if (widget.voucher != null) {
+        context.read<AdminVoucherBloc>().add(
+            AdminVoucherEvent.setInitialInformations(voucher: widget.voucher!));
+      }
+    }
     super.initState();
   }
 
@@ -48,12 +75,31 @@ class _CreateVoucherPageState extends State<CreateVoucherPage> {
       body: Padding(
         padding: AppPadding.pageHorizontalPadding,
         child: SingleChildScrollView(
-          child: BlocBuilder<AdminVoucherBloc, AdminVoucherState>(
+          child: BlocConsumer<AdminVoucherBloc, AdminVoucherState>(
+            listener: (context, state) {
+              if (state is Error) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(
+                    content: Text(state.errorMessage),
+                  ),
+                );
+              }
+              if (state is Loaded && state.message != null) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(
+                    content: Text(state.message!),
+                  ),
+                );
+              }
+            },
             builder: (context, state) {
               return Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text("Tạo voucher".toUpperCase(),
+                  Text(
+                      widget.voucher != null
+                          ? "Chỉnh sửa voucher".toUpperCase()
+                          : "Tạo voucher".toUpperCase(),
                       style: AppTextStyle.headerStyle),
                   const SizedBox(height: 24),
                   MyTextField(
@@ -99,10 +145,13 @@ class _CreateVoucherPageState extends State<CreateVoucherPage> {
                       children: [
                         GestureDetector(
                           onTap: () {
-                            final bloc = context.read<AdminVoucherBloc>();
+                            final Map<String, dynamic> body = {
+                              "product_ids": state.productIds,
+                              "bloc": context.read<AdminVoucherBloc>(),
+                            };
                             context.pushNamed(
                               'apply-voucher-scope-page',
-                              extra: bloc,
+                              extra: body,
                             );
                           },
                           child: Container(
@@ -117,9 +166,9 @@ class _CreateVoucherPageState extends State<CreateVoucherPage> {
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
                                 Text(
-                                  state.productIds.isEmpty
-                                      ? "Chọn sản phẩm"
-                                      : "Đã chọn ${state.productIds.length} sản phẩm",
+                                  state.productIds.isNotEmpty
+                                      ? "Đã chọn ${state.productIds.length} sản phẩm"
+                                      : "Chọn sản phẩm",
                                   style: AppTextStyle.contentStyle,
                                 ),
                                 Image.asset(
@@ -261,28 +310,64 @@ class _CreateVoucherPageState extends State<CreateVoucherPage> {
                     maxLines: 5,
                   ),
                   const SizedBox(height: 20),
-                  MyButton(
-                    label: "Xác nhận",
-                    onTap: () {
-                      context
-                          .read<AdminVoucherBloc>()
-                          .add(AdminVoucherEvent.createVoucher(
-                            name: _nameController.text,
-                            code: _codeController.text,
-                            value: _valueController.text,
-                            type: state.selectedTypeValue,
-                            applyScope: state.selectedScopeValue,
-                            minOrderValue: _minValueDiscountController.text,
-                            maxDiscountValue: _maxValueDiscountController.text,
-                            totalQuantity: _totalQuantityController.text,
-                            userLimtValue: _quantityPerPersonController.text,
-                            timeStart: _timeStartController.text,
-                            timeEnd: _timeEndController.text,
-                            description: _descriptionController.text,
-                            productIds: state.productIds,
-                          ));
-                    },
-                  ),
+                  state is Loading
+                      ? const Center(
+                          child: CircularProgressIndicator(
+                              color: AppColor.primaryColor),
+                        )
+                      : MyButton(
+                          label: "Xác nhận",
+                          onTap: () {
+                            // create new voucher
+                            if (widget.voucher == null) {
+                              context
+                                  .read<AdminVoucherBloc>()
+                                  .add(AdminVoucherEvent.createVoucher(
+                                    name: _nameController.text,
+                                    code: _codeController.text,
+                                    value: _valueController.text,
+                                    type: state.selectedTypeValue,
+                                    applyScope: state.selectedScopeValue,
+                                    minOrderValue:
+                                        _minValueDiscountController.text,
+                                    maxDiscountValue:
+                                        _maxValueDiscountController.text,
+                                    totalQuantity:
+                                        _totalQuantityController.text,
+                                    userLimtValue:
+                                        _quantityPerPersonController.text,
+                                    timeStart: _timeStartController.text,
+                                    timeEnd: _timeEndController.text,
+                                    description: _descriptionController.text,
+                                    productIds: state.productIds,
+                                  ));
+                            } else {
+                              // edit voucher, if user does not change infor, we get the old one
+                              context
+                                  .read<AdminVoucherBloc>()
+                                  .add(AdminVoucherEvent.updateVoucher(
+                                    id: widget.voucher!.id,
+                                    name: _nameController.text,
+                                    code: _codeController.text,
+                                    value: _valueController.text,
+                                    type: state.selectedTypeValue,
+                                    applyScope: state.selectedScopeValue,
+                                    minOrderValue:
+                                        _minValueDiscountController.text,
+                                    maxDiscountValue:
+                                        _maxValueDiscountController.text,
+                                    totalQuantity:
+                                        _totalQuantityController.text,
+                                    userLimtValue:
+                                        _quantityPerPersonController.text,
+                                    timeStart: _timeStartController.text,
+                                    timeEnd: _timeEndController.text,
+                                    description: _descriptionController.text,
+                                    productIds: state.productIds,
+                                  ));
+                            }
+                          },
+                        ),
                   const SizedBox(height: 30),
                 ],
               );

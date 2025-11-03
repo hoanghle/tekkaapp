@@ -66,4 +66,6 @@ class AdminVoucherEvent with _$AdminVoucherEvent {
   const factory AdminVoucherEvent.selectProducts() = _SelectProducts;
   const factory AdminVoucherEvent.loadMoreProduct() = _LoadMoreProduct;
   const factory AdminVoucherEvent.clearAllInformations() = _ClearAllInformations;
+  const factory AdminVoucherEvent.setInitialInformations({required Voucher voucher}) = _SetInitialInformations;
+  const factory AdminVoucherEvent.setInitialProductIds({required List<int> productIds}) = _SetInitialProductIds;
 }

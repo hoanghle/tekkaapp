@@ -29,6 +29,7 @@ import 'package:tekka_flutter_project/features/person/presentation/voucher/vouch
 import 'package:tekka_flutter_project/features/splash/splash_page.dart';
 import 'package:tekka_flutter_project/models/role/user_role.dart';
 import 'package:tekka_flutter_project/models/user/user_model.dart';
+import 'package:tekka_flutter_project/models/voucher/voucher.dart';
 import 'package:tekka_flutter_project/widgets/my_bottom_nav_bar.dart';
 import '../../../features/main/category/category_page/add_attribute_to_category_page.dart';
 import '../../../features/main/category/product_page/add_attribute_to_product_page.dart';
@@ -378,10 +379,12 @@ final GoRouter routers = GoRouter(
           name: 'create-voucher-page',
           path: '/create-voucher',
           builder: (context, state) {
-            final adminVoucherBloc = state.extra as AdminVoucherBloc;
+            final res = state.extra as Map<String, dynamic>;
+            final AdminVoucherBloc adminVoucherBloc = res['bloc'];
+            final Voucher? voucher = res['voucher'];
             return BlocProvider.value(
               value: adminVoucherBloc,
-              child: const CreateVoucherPage(),
+              child: CreateVoucherPage(voucher: voucher),
             );
           },
           routes: [
@@ -389,10 +392,12 @@ final GoRouter routers = GoRouter(
               name: 'apply-voucher-scope-page',
               path: '/apply-voucher-scope',
               builder: (context, state) {
-                final adminVoucherBloc = state.extra as AdminVoucherBloc;
+                final Map<String, dynamic> body = state.extra as Map<String, dynamic>;
+                final AdminVoucherBloc adminVoucherBloc = body['bloc'];
+                final List<int>? productIds = body['product_ids'];
                 return BlocProvider.value(
                   value: adminVoucherBloc..add(const AdminVoucherEvent.getAllProducts()),
-                  child: const ApplyVoucherScopePage(),
+                  child: ApplyVoucherScopePage(productIds: productIds),
                 );
               },
             ),

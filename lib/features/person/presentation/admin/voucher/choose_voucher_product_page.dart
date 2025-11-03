@@ -9,7 +9,8 @@ import 'package:tekka_flutter_project/widgets/my_product_option_item.dart';
 import 'package:tekka_flutter_project/widgets/my_text_field.dart';
 
 class ApplyVoucherScopePage extends StatefulWidget {
-  const ApplyVoucherScopePage({super.key});
+  final List<int>? productIds;
+  const ApplyVoucherScopePage({super.key, this.productIds});
 
   @override
   State<ApplyVoucherScopePage> createState() => _ApplyVoucherScopePageState();
@@ -23,6 +24,11 @@ class _ApplyVoucherScopePageState extends State<ApplyVoucherScopePage> {
   void initState() {
     super.initState();
     _checkScroll();
+    if (widget.productIds != null) {
+      context
+          .read<AdminVoucherBloc>()
+          .add(AdminVoucherEvent.setInitialProductIds(productIds: widget.productIds!));
+    }
   }
 
   @override
@@ -36,15 +42,21 @@ class _ApplyVoucherScopePageState extends State<ApplyVoucherScopePage> {
     return Scaffold(
       backgroundColor: Colors.white,
       appBar: MyAppBar(
-        customLeading: GestureDetector(
-          onTap: () {
-            _searchController.clear();
-            context
-                .read<AdminVoucherBloc>()
-                .add(const AdminVoucherEvent.clearAllInformations());
-            Navigator.of(context).pop();
+        customLeading: BlocBuilder<AdminVoucherBloc, AdminVoucherState>(
+          builder: (context, state) {
+            return GestureDetector(
+              onTap: () {
+                _searchController.clear();
+                if (widget.productIds == null) {
+                  context
+                      .read<AdminVoucherBloc>()
+                      .add(const AdminVoucherEvent.clearAllInformations());
+                }
+                Navigator.of(context).pop();
+              },
+              child: Image.asset(AppString.arrowLeft),
+            );
           },
-          child: Image.asset(AppString.arrowLeft),
         ),
       ),
       body: Padding(

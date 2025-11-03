@@ -31,6 +31,9 @@ class AdminVoucherBloc extends Bloc<AdminVoucherEvent, AdminVoucherState> {
     on<_LoadMoreProduct>(_handleLoadMoreProduct);
     on<_SearchProducts>(_handleSearchProducts);
     on<_UpdateVoucher>(_handleUpdateVoucher);
+    on<_SetInitialInformations>(_handleSetInitialInformations);
+    on<_SetInitialProductIds>(_handleSetInitialProductIds);
+    on<_DeleteVoucher>(_handleDeleteVoucher);
   }
 
   FutureOr<void> _handleStarted(
@@ -334,9 +337,105 @@ class AdminVoucherBloc extends Bloc<AdminVoucherEvent, AdminVoucherState> {
     Emitter<AdminVoucherState> emit,
   ) async {
     try {
-      
+      if (state is Loaded) {
+        final loadedState = state as Loaded;
+        emit(const AdminVoucherState.loading());
+        final inputFormat = DateFormat('dd/MM/yyyy HH:mm');
+        final timeStart = inputFormat.parse(event.timeStart);
+        final timeEnd = inputFormat.parse(event.timeEnd);
+        final Voucher? voucher = await _voucherUsecase.updateVoucher(
+          id: event.id,
+          code: event.code,
+          name: event.name,
+          value: int.parse(event.value),
+          description: event.description,
+          timeStart: timeStart,
+          timeEnd: timeEnd,
+          type: event.type == 0 ? "fixed" : "percent",
+          minOrderValue: int.parse(event.minOrderValue),
+          maxDiscountValue:
+              event.maxDiscountValue != "" && event.maxDiscountValue != null
+                  ? int.parse(event.maxDiscountValue!)
+                  : null,
+          totalQuantity: int.parse(event.totalQuantity),
+          userLimtValue: int.parse(event.userLimtValue),
+          applyScope: event.applyScope == 0 ? "all" : "specific",
+          isActive: event.isActive,
+          isRequired: event.isRequired,
+          productIds: event.productIds,
+        );
+
+        if (voucher != null) {
+          final List<Voucher> updatedVoucher = [...loadedState.vouchers];
+          updatedVoucher.removeWhere((element) => element.id == voucher.id);
+          updatedVoucher.add(voucher);
+          emit(loadedState.copyWith(vouchers: updatedVoucher));
+        } else {
+          emit(loadedState.copyWith(message: "Cập nhật voucher thất bại"));
+          emit(loadedState.copyWith(message: null));
+        }
+      }
     } catch (e) {
-      
+      print("Error at _handleUpdateVoucher: $e");
+      emit(const AdminVoucherState.error(
+          "Đã có lỗi xảy ra khi cập nhật voucher"));
+    }
+  }
+
+  FutureOr<void> _handleSetInitialInformations(
+    _SetInitialInformations event,
+    Emitter<AdminVoucherState> emit,
+  ) async {
+    try {
+      if (state is Loaded) {
+        final loadedState = state as Loaded;
+        emit(
+          loadedState.copyWith(
+            productIds:
+                event.voucher.appliedProducts.map((e) => e.productId).toList(),
+            selectedScopeValue: event.voucher.applyScope == 'all' ? 0 : 1,
+            selectedTypeReceive: event.voucher.isRequired,
+            selectedTypeValue: event.voucher.type == 'fixed' ? 0 : 1,
+          ),
+        );
+      }
+    } catch (e) {
+      print("Error at _handleSetInitialInformations: $e");
+    }
+  }
+
+  FutureOr<void> _handleSetInitialProductIds(
+    _SetInitialProductIds event,
+    Emitter<AdminVoucherState> emit,
+  ) async {
+    try {
+      if (state is Loaded) {
+        final loadedState = state as Loaded;
+        emit(loadedState.copyWith(productIds: event.productIds));
+      }
+    } catch (e) {
+      print("Error at _handleSetInitialProductIds: $e");
+    }
+  }
+
+  FutureOr<void> _handleDeleteVoucher(
+    _DeleteVoucher event,
+    Emitter<AdminVoucherState> emit,
+  ) async {
+    try {
+      if (state is Loaded) {
+        final loadedState = state as Loaded;
+        emit(const AdminVoucherState.loading());
+        final deletedProductId = await _voucherUsecase.deleteVoucher(event.id);
+        if (deletedProductId != 0) {
+          final List<Voucher> updatedVoucher = [...loadedState.vouchers];
+          updatedVoucher.removeWhere((element) => element.id == event.id);
+          emit(loadedState.copyWith(vouchers: updatedVoucher));
+        }
+      }
+    } catch (e) {
+      print("Error at _handleDeleteVoucher: $e");
+      emit(const AdminVoucherState.error("Đã có lỗi xảy ra khi xóa voucher"));
     }
   }
 }

@@ -1,4 +1,5 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
+import 'package:tekka_flutter_project/models/voucher/voucher_product.dart';
 
 part 'voucher.freezed.dart';
 part 'voucher.g.dart';
@@ -21,6 +22,8 @@ class Voucher with _$Voucher {
     @JsonKey(name: 'apply_scope') @Default('') String applyScope,
     @JsonKey(name: 'user_limit') @Default(0) int userLimit,
     @JsonKey(name: 'is_active') @Default(0) int isActive,
+    @JsonKey(name: 'is_required_code') @Default(0) int isRequired,
+    @JsonKey(name: 'voucher_products') @Default([]) List<VoucherProduct> appliedProducts,
   }) = _Voucher;
 
   factory Voucher.fromJson(Map<String, dynamic> json) => _$VoucherFromJson(json);
