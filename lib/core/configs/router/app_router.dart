@@ -21,6 +21,7 @@ import '../../../features/main/category/create_category_page.dart';
 import '../../../features/main/category/create_product_page.dart';
 import '../../../features/main/category/create_product_variant_page.dart';
 import '../../../features/main/category/product_page.dart';
+import '../../../features/main/home/bloc/home_bloc.dart';
 import '../../../models/product/product_temp_info.dart';
 
 final categoryBloc = CategoryBloc()..add(const CategoryEvent.getAllCategories());
@@ -174,8 +175,14 @@ final GoRouter routers = GoRouter(
         GoRoute(
           name: 'home-page',
           path: '/home',
-          builder: (context, state) => const HomePage(),
+          builder: (context, state) => BlocProvider(
+            create: (context) => HomeBloc()
+              ..add(const HomeEvent.getHomeBanners())
+              ..add(const HomeEvent.fetchInitial()),
+            child: const HomePage(),
+          ),
         ),
+
         GoRoute(
           name: 'product-page',
           path: '/product',

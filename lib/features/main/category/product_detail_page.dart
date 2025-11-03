@@ -124,9 +124,6 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
           const SnackBar(content: Text('Đã thêm vào giỏ hàng 🛒')),
         ),
       ),
-
-
-
     );
   }
 }
