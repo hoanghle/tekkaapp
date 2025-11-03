@@ -11,6 +11,7 @@ class ProductVariantTemp with _$ProductVariantTemp {
     @JsonKey(name: "sku") required String sku,
     @JsonKey(name: "price") required int price,
     @JsonKey(name: "amount") required int amount,
+    @JsonKey(name: "image_url") String? imageUrl,
     @JsonKey(name: "options") @Default([]) List<VariantOptionTemp> options,
   }) = _ProductVariantTemp;
 

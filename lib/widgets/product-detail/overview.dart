@@ -2,9 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:tekka_flutter_project/core/constants/ui_values.dart';
 
-class Overview extends StatelessWidget {
+class Overview extends StatefulWidget {
   final String mainImage;
   final List<String> thumbnails;
+  final List<String>? thumbnailLabels;
+  final List<int>? thumbnailPrices;
   final String name;
   final int price;
   final int discount;
@@ -16,6 +18,8 @@ class Overview extends StatelessWidget {
     super.key,
     required this.mainImage,
     required this.thumbnails,
+    this.thumbnailLabels,
+    this.thumbnailPrices,
     required this.name,
     required this.price,
     required this.discount,
@@ -25,8 +29,51 @@ class Overview extends StatelessWidget {
   });
 
   @override
+  State<Overview> createState() => _OverviewState();
+}
+
+class _OverviewState extends State<Overview> {
+  late String _currentImage;
+  late PageController _pageController;
+  late int _currentIndex;
+
+  @override
+  void initState() {
+    super.initState();
+    
+    if (widget.thumbnailPrices != null && widget.thumbnailPrices!.length > 1) {
+      int minIndex = 1;
+      int minPrice = widget.thumbnailPrices![1];
+      for (int i = 2; i < widget.thumbnailPrices!.length; i++) {
+        if (widget.thumbnailPrices![i] < minPrice) {
+          minPrice = widget.thumbnailPrices![i];
+          minIndex = i;
+        }
+      }
+      _currentIndex = minIndex;
+      _currentImage = widget.thumbnails[minIndex];
+      _pageController = PageController(initialPage: minIndex);
+    } else {
+      _currentIndex = 0;
+      _currentImage = widget.mainImage;
+      _pageController = PageController();
+    }
+  }
+
+  @override
+  void dispose() {
+    _pageController.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
-    final int finalPrice = (price * (100 - discount) / 100).round();
+    final int currentPrice = widget.thumbnailPrices != null &&
+                             _currentIndex < widget.thumbnailPrices!.length
+        ? widget.thumbnailPrices![_currentIndex]
+        : widget.price;
+    
+    final int finalPrice = (currentPrice * (100 - widget.discount) / 100).round();
     final formatPrice = NumberFormat('#,###', 'vi_VN');
 
     return Container(
@@ -35,15 +82,51 @@ class Overview extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           AspectRatio(
-            aspectRatio: 1, // 1:1 => hình vuông
-            child: Image.network(
-              mainImage,
-              fit: BoxFit.cover,
-              errorBuilder: (_, __, ___) => Container(
-                color: Colors.grey[300],
-                alignment: Alignment.center,
-                child: const Icon(Icons.broken_image_outlined, size: 48),
-              ),
+            aspectRatio: 1,
+            child: Stack(
+              children: [
+                PageView.builder(
+                  controller: _pageController,
+                  itemCount: widget.thumbnails.length,
+                  onPageChanged: (index) {
+                    setState(() {
+                      _currentIndex = index;
+                      _currentImage = widget.thumbnails[index];
+                    });
+                  },
+                  itemBuilder: (context, index) {
+                    return Image.network(
+                      widget.thumbnails[index],
+                      fit: BoxFit.cover,
+                      errorBuilder: (_, __, ___) => Container(
+                        color: Colors.grey[300],
+                        alignment: Alignment.center,
+                        child: const Icon(Icons.broken_image_outlined, size: 48),
+                      ),
+                    );
+                  },
+                ),
+                if (widget.thumbnails.length > 1)
+                  Positioned(
+                    bottom: 12,
+                    right: 12,
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                      decoration: BoxDecoration(
+                        color: Colors.black54,
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: Text(
+                        '${_currentIndex + 1}/${widget.thumbnails.length}',
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 12,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                    ),
+                  ),
+              ],
             ),
           ),
           Padding(
@@ -51,32 +134,75 @@ class Overview extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                if (thumbnails.isNotEmpty) ...[
+                if (widget.thumbnails.isNotEmpty) ...[
                   SingleChildScrollView(
                     scrollDirection: Axis.horizontal,
                     child: Row(
-                      children: thumbnails.map((url) {
-                        final isActive = url == mainImage;
-                        return Container(
-                          margin: const EdgeInsets.only(right: 8),
-                          width: 55,
-                          height: 55,
-                          decoration: BoxDecoration(
-                            borderRadius:
-                            AppBoxDecoration.buttonBorderRadius,
-                            border: Border.all(
-                              color: isActive
-                                  ? AppColor.secondaryColor
-                                  : AppColor.greyBorderColor.withOpacity(0.3),
-                              width: 2,
-                            ),
-                          ),
-                          child: ClipRRect(
-                            borderRadius:
-                            AppBoxDecoration.buttonBorderRadius,
-                            child: Image.network(
-                              url,
-                              fit: BoxFit.cover,
+                      children: widget.thumbnails.asMap().entries.map((entry) {
+                        final index = entry.key;
+                        final url = entry.value;
+                        final isActive = index == _currentIndex;
+                        final label = widget.thumbnailLabels != null && 
+                                      index < widget.thumbnailLabels!.length
+                            ? widget.thumbnailLabels![index]
+                            : null;
+                        
+                        return GestureDetector(
+                          onTap: () {
+                            _pageController.animateToPage(
+                              index,
+                              duration: const Duration(milliseconds: 300),
+                              curve: Curves.easeInOut,
+                            );
+                          },
+                          child: Container(
+                            margin: const EdgeInsets.only(right: 8),
+                            child: Column(
+                              children: [
+                                Container(
+                                  width: 55,
+                                  height: 55,
+                                  decoration: BoxDecoration(
+                                    borderRadius:
+                                    AppBoxDecoration.buttonBorderRadius,
+                                    border: Border.all(
+                                      color: isActive
+                                          ? AppColor.secondaryColor
+                                          : AppColor.greyBorderColor.withOpacity(0.3),
+                                      width: 2,
+                                    ),
+                                  ),
+                                  child: ClipRRect(
+                                    borderRadius:
+                                    AppBoxDecoration.buttonBorderRadius,
+                                    child: Image.network(
+                                      url,
+                                      fit: BoxFit.cover,
+                                    ),
+                                  ),
+                                ),
+                                if (label != null) ...[
+                                  const SizedBox(height: 4),
+                                  SizedBox(
+                                    width: 55,
+                                    child: Text(
+                                      label,
+                                      textAlign: TextAlign.center,
+                                      maxLines: 2,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: TextStyle(
+                                        fontSize: 12,
+                                        color: isActive 
+                                            ? AppColor.secondaryColor
+                                            : Colors.grey[700],
+                                        fontWeight: isActive 
+                                            ? FontWeight.w600 
+                                            : FontWeight.normal,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ],
                             ),
                           ),
                         );
@@ -97,7 +223,7 @@ class Overview extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(width: 6),
-                    if (discount > 0)
+                    if (widget.discount > 0)
                       Container(
                         padding: const EdgeInsets.symmetric(
                             horizontal: 7, vertical: 8),
@@ -106,7 +232,7 @@ class Overview extends StatelessWidget {
                           borderRadius: AppBoxDecoration.buttonBorderRadius,
                         ),
                         child: Text(
-                          "-$discount%",
+                          "-${widget.discount}%",
                           style: AppTextStyle.montStyle.copyWith(
                             color: AppColor.primaryColor,
                             fontWeight: FontWeight.w600,
@@ -126,7 +252,7 @@ class Overview extends StatelessWidget {
                     children: [
                       const TextSpan(text: 'Giá gốc: '),
                       TextSpan(
-                        text: "${formatPrice.format(price)}đ",
+                        text: "${formatPrice.format(currentPrice)}đ",
                         style: AppTextStyle.montStyle.copyWith(
                           fontSize: 18,
                           color: AppColor.blackColor,
@@ -143,7 +269,7 @@ class Overview extends StatelessWidget {
                 ),
                 const SizedBox(height: 10),
                 Text(
-                  name,
+                  widget.name,
                   style: AppTextStyle.montStyle.copyWith(
                     fontWeight: FontWeight.w600,
                     fontSize: 18,
@@ -160,7 +286,7 @@ class Overview extends StatelessWidget {
                     const Icon(Icons.star, color: Colors.orange, size: 18),
                     const SizedBox(width: 4),
                     Text(
-                      '$rating ($reviewsCount) | Đã bán $soldText',
+                      '${widget.rating} (${widget.reviewsCount}) | Đã bán ${widget.soldText}',
                       style: AppTextStyle.montStyle.copyWith(
                         color: AppColor.blackColor.withOpacity(0.8),
                         fontSize: 14,

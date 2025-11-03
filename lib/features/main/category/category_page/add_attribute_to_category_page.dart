@@ -4,10 +4,11 @@ import 'package:go_router/go_router.dart';
 import 'package:tekka_flutter_project/core/constants/ui_values.dart';
 import 'package:tekka_flutter_project/widgets/my_select_button.dart';
 
-import '../../../widgets/my_back_header.dart';
-import '../../../widgets/my_button.dart';
-import '../../../widgets/my_search_button.dart';
-import 'bloc/category_bloc.dart';
+import '../../../../widgets/my_app_bar.dart';
+import '../../../../widgets/my_back_header.dart';
+import '../../../../widgets/my_button.dart';
+import '../../../../widgets/my_search_button.dart';
+import '../bloc/category_bloc.dart';
 
 class AddAttributeToCategoryPage extends StatefulWidget {
   final int categoryId;
@@ -41,6 +42,9 @@ class _AddAttributeToCategoryPageState
     return Scaffold(
         resizeToAvoidBottomInset: false,
         backgroundColor: AppColor.whiteColor,
+        appBar: const MyAppBar(
+          title: "Thêm thông số danh mục",
+        ),
         body: BlocListener<CategoryBloc, CategoryState>(
           listenWhen: (previous, current) => current is Success || current is Error,
           listener: (context, state) {
@@ -55,20 +59,7 @@ class _AddAttributeToCategoryPageState
           },
           child: Column(
             children: [
-              const SizedBox(height: 20.0),
-              const Align(
-                alignment: Alignment.centerLeft,
-                child: MyBackHeader(backToRoute: 'create-category-page'),
-              ),
-              const SizedBox(height: 10.0),
-              Text(
-                "Thêm thông số danh mục".toUpperCase(),
-                style: AppTextStyle.montStyle.copyWith(
-                  fontSize: 22,
-                  fontWeight: FontWeight.bold,
-                  color: AppColor.blackColor,
-                ),
-              ),
+
               const SizedBox(height: 24.0),
               Padding(
                 padding: AppPadding.pageHorizontalPadding,
@@ -86,12 +77,19 @@ class _AddAttributeToCategoryPageState
               Expanded(
                 child: BlocBuilder<CategoryBloc, CategoryState>(
                   builder: (context, state) {
+
                     if (state is LoadedAttributes) {
                       final filteredAttributes = state.attributes
                           .where((attribute) => attribute.name
                           .toLowerCase()
                           .contains(state.searchQuery.toLowerCase()))
                           .toList();
+
+                      if (filteredAttributes.isEmpty) {
+                        return const Center(
+                          child: Text('Không có thuộc tính nào'),
+                        );
+                      }
 
                       return ListView.builder(
                         padding: AppPadding.pageHorizontalPadding,
@@ -111,6 +109,17 @@ class _AddAttributeToCategoryPageState
                         },
                       );
                     }
+                    
+                    if (state is Error) {
+                      print('Error state: ${state.message}');
+                      return Center(
+                        child: Text(
+                          'Lỗi: ${state.message}',
+                          style: const TextStyle(color: Colors.red),
+                        ),
+                      );
+                    }
+                    
                     return const Center(child: CircularProgressIndicator());
                   },
                 ),

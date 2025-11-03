@@ -1,103 +1,81 @@
-import 'dart:io';
+part of 'variant_bloc.dart';
 
-abstract class VariantEvent {
-  const VariantEvent();
-}
+@freezed
+class VariantEvent with _$VariantEvent {
+  const factory VariantEvent.selectAttribute({
+    required int attributeId,
+    required String attributeName,
+    required int slot, // 1 hoặc 2
+  }) = _SelectAttribute;
 
-// Chọn attribute cho slot (1 hoặc 2)
-class SelectAttribute extends VariantEvent {
-  final int attributeId;
-  final String attributeName;
-  final int slot; // 1 hoặc 2
+  const factory VariantEvent.addAttributeValue({
+    required int attributeId,
+  }) = _AddAttributeValue;
 
-  const SelectAttribute({
-    required this.attributeId,
-    required this.attributeName,
-    required this.slot,
-  });
-}
+  const factory VariantEvent.updateAttributeValueText({
+    required int attributeId,
+    required int valueIndex,
+    required String text,
+  }) = _UpdateAttributeValueText;
 
-// Thêm value mới cho attribute
-class AddAttributeValue extends VariantEvent {
-  final int attributeId;
+  const factory VariantEvent.updateAttributeValueImage({
+    required int attributeId,
+    required int valueIndex,
+    required File? image,
+  }) = _UpdateAttributeValueImage;
 
-  const AddAttributeValue(this.attributeId);
-}
+  const factory VariantEvent.removeAttributeValue({
+    required int attributeId,
+    required int valueIndex,
+  }) = _RemoveAttributeValue;
 
-// Cập nhật text của 1 value
-class UpdateAttributeValueText extends VariantEvent {
-  final int attributeId;
-  final int valueIndex;
-  final String text;
+  const factory VariantEvent.generateVariants({
+    required int productId,
+  }) = _GenerateVariants;
 
-  const UpdateAttributeValueText({
-    required this.attributeId,
-    required this.valueIndex,
-    required this.text,
-  });
-}
+  const factory VariantEvent.updateVariantPrice({
+    required int variantIndex,
+    required int price,
+  }) = _UpdateVariantPrice;
 
-// Cập nhật ảnh của 1 value
-class UpdateAttributeValueImage extends VariantEvent {
-  final int attributeId;
-  final int valueIndex;
-  final File? image;
+  const factory VariantEvent.updateVariantAmount({
+    required int variantIndex,
+    required int amount,
+  }) = _UpdateVariantAmount;
 
-  const UpdateAttributeValueImage({
-    required this.attributeId,
-    required this.valueIndex,
-    required this.image,
-  });
-}
+  const factory VariantEvent.submitVariants({
+    required int productId,
+  }) = _SubmitVariants;
 
-// Xóa 1 value
-class RemoveAttributeValue extends VariantEvent {
-  final int attributeId;
-  final int valueIndex;
+  const factory VariantEvent.resetState() = _ResetVariantState;
 
-  const RemoveAttributeValue({
-    required this.attributeId,
-    required this.valueIndex,
-  });
-}
+  // Edit existing variants
+  const factory VariantEvent.loadExistingVariants({
+    required List<Variant> variants,
+  }) = _LoadExistingVariants;
 
-// Generate tất cả variants từ combinations
-class GenerateVariants extends VariantEvent {
-  final int productId;
+  const factory VariantEvent.updateExistingVariantPrice({
+    required int variantId,
+    required int price,
+  }) = _UpdateExistingVariantPrice;
 
-  const GenerateVariants(this.productId);
-}
+  const factory VariantEvent.updateExistingVariantAmount({
+    required int variantId,
+    required int amount,
+  }) = _UpdateExistingVariantAmount;
 
-// Cập nhật price của 1 variant
-class UpdateVariantPrice extends VariantEvent {
-  final int variantIndex;
-  final int price;
+  const factory VariantEvent.updateExistingVariantOption({
+    required int variantId,
+    required int optionIndex,
+    required String value,
+  }) = _UpdateExistingVariantOption;
 
-  const UpdateVariantPrice({
-    required this.variantIndex,
-    required this.price,
-  });
-}
+  const factory VariantEvent.updateExistingVariantImage({
+    required int variantId,
+    required File? image,
+  }) = _UpdateExistingVariantImage;
 
-// Cập nhật amount của 1 variant
-class UpdateVariantAmount extends VariantEvent {
-  final int variantIndex;
-  final int amount;
-
-  const UpdateVariantAmount({
-    required this.variantIndex,
-    required this.amount,
-  });
-}
-
-// Submit tất cả variants lên API
-class SubmitVariants extends VariantEvent {
-  final int productId;
-
-  const SubmitVariants(this.productId);
-}
-
-// Reset toàn bộ state
-class ResetVariantState extends VariantEvent {
-  const ResetVariantState();
+  const factory VariantEvent.saveExistingVariants({
+    required int productId,
+  }) = _SaveExistingVariants;
 }

@@ -5,9 +5,10 @@ import 'package:tekka_flutter_project/widgets/my_back_header.dart';
 import 'package:tekka_flutter_project/widgets/my_button.dart';
 import 'package:tekka_flutter_project/widgets/my_text_field.dart';
 
-import '../../../core/constants/ui_values.dart';
-import '../../../widgets/my_dropdown_button.dart';
-import 'bloc/category_bloc.dart';
+import '../../../../core/constants/ui_values.dart';
+import '../../../../widgets/my_app_bar.dart';
+import '../../../../widgets/my_dropdown_button.dart';
+import '../bloc/category_bloc.dart';
 
 class CreateCategoryPage extends StatefulWidget {
   const CreateCategoryPage({super.key});
@@ -25,13 +26,18 @@ class _CreateCategoryPageState extends State<CreateCategoryPage> {
     return Scaffold(
         resizeToAvoidBottomInset: false,
         backgroundColor: AppColor.whiteColor,
+        appBar: const MyAppBar(
+          title: "Thêm danh mục",
+        ),
         body: BlocListener<CategoryBloc, CategoryState>(
           listenWhen: (previous, current) => current is CreatedCategory || current is Error,
           listener: (context, state) {
             if (state is CreatedCategory) {
+              final parentId = state.parentId ?? 0;
               context.goNamed(
                 'add-attribute-to-category-page',
                 pathParameters: {'id': state.categoryId.toString()},
+                queryParameters: {'parentId': parentId.toString()},
               );
             }
             if (state is Error) {
@@ -42,12 +48,6 @@ class _CreateCategoryPageState extends State<CreateCategoryPage> {
           },
           child: Column(
             children: [
-              const SizedBox(height: 20.0),
-              const Align(
-                alignment: Alignment.centerLeft,
-                child: MyBackHeader(),
-              ),
-
               Padding(
                 padding: AppPadding.pageHorizontalPadding,
                 child: BlocBuilder<CategoryBloc, CategoryState>(
@@ -64,15 +64,6 @@ class _CreateCategoryPageState extends State<CreateCategoryPage> {
                       mainAxisAlignment: MainAxisAlignment.start,
                       crossAxisAlignment: CrossAxisAlignment.center,
                       children: [
-                        const SizedBox(height: 10.0),
-                        Text(
-                          "Thêm danh mục".toUpperCase(),
-                          style: AppTextStyle.montStyle.copyWith(
-                            fontSize: 22,
-                            fontWeight: FontWeight.bold,
-                            color: AppColor.blackColor,
-                          ),
-                        ),
                         const SizedBox(height: 32.0),
                         MyTextField(
                           controller: _nameController,

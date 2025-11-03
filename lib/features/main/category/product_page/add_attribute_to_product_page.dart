@@ -1,20 +1,22 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
-import '../../../core/constants/ui_values.dart';
-import '../../../models/attribute/attribute_model.dart';
-import '../../../models/product/product_temp_info.dart';
-import '../../../widgets/my_back_header.dart';
-import '../../../widgets/my_button.dart';
-import '../../../widgets/my_select_button.dart';
-import '../../../widgets/my_text_field.dart';
-import 'bloc/category_bloc.dart';
+import '../../../../core/constants/ui_values.dart';
+import '../../../../models/attribute/attribute_model.dart';
+import '../../../../models/product/product_temp_info.dart';
+import '../../../../widgets/my_app_bar.dart';
+import '../../../../widgets/my_back_header.dart';
+import '../../../../widgets/my_button.dart';
+import '../../../../widgets/my_select_button.dart';
+import '../../../../widgets/my_text_field.dart';
+import '../bloc/category_bloc.dart';
 
 class AddAttributeToProductPage extends StatefulWidget {
   final ProductTempInfo? tempInfo;
   final List<Map<String, dynamic>> attributes;
 
-  const AddAttributeToProductPage({super.key, required this.tempInfo, required this.attributes});
+  const AddAttributeToProductPage(
+      {super.key, required this.tempInfo, required this.attributes});
   @override
   State<AddAttributeToProductPage> createState() =>
       _AddAttributeToProductPageState();
@@ -47,19 +49,13 @@ class _AddAttributeToProductPageState extends State<AddAttributeToProductPage> {
     return Scaffold(
       backgroundColor: AppColor.whiteColor,
       resizeToAvoidBottomInset: false,
+      appBar: const MyAppBar(
+        title: "Thêm thông số kỹ thuật",
+      ),
       body: SafeArea(
         child: BlocListener<CategoryBloc, CategoryState>(
           listener: (context, state) {
-            // if (state is Success) {
-            //   ScaffoldMessenger.of(context).showSnackBar(
-            //     SnackBar(content: Text(state.message)),
-            //   );
-            //   context.goNamed('product-page');
-            // } else if (state is Error) {
-            //   ScaffoldMessenger.of(context).showSnackBar(
-            //     SnackBar(content: Text(state.message)),
-            //   );
-            // }
+
           },
           child: BlocBuilder<CategoryBloc, CategoryState>(
             builder: (context, state) {
@@ -77,23 +73,6 @@ class _AddAttributeToProductPageState extends State<AddAttributeToProductPage> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const SizedBox(height: 20),
-                    const Align(
-                      alignment: Alignment.centerLeft,
-                      child: MyBackHeader(backToRoute: 'create-product-page'),
-                    ),
-                    const SizedBox(height: 10),
-                    Padding(
-                      padding: AppPadding.pageHorizontalPadding,
-                      child: Text(
-                        "thêm thông số kỹ thuật".toUpperCase(),
-                        style: AppTextStyle.montStyle.copyWith(
-                          fontSize: 22,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 24),
                     Expanded(
                       child: SingleChildScrollView(
                         physics: const BouncingScrollPhysics(),
@@ -147,32 +126,29 @@ class _AddAttributeToProductPageState extends State<AddAttributeToProductPage> {
                             }
                             final attributesData = _controllers.entries
                                 .where((e) =>
-                            selectedIds.contains(e.key) && e.value.text.trim().isNotEmpty)
+                                    selectedIds.contains(e.key) &&
+                                    e.value.text.trim().isNotEmpty)
                                 .map((e) {
-                              final attr = attributes.firstWhere((a) => a.id == e.key);
+                              final attr =
+                                  attributes.firstWhere((a) => a.id == e.key);
                               return {
                                 "attribute_id": e.key,
-                                "name": attr.name, // ✅ thêm tên thuộc tính
+                                "name": attr.name,
                                 "value": e.value.text.trim(),
                               };
-                            })
-                                .toList();
-
+                            }).toList();
 
                             if (attributes.isEmpty) {
                               ScaffoldMessenger.of(context).showSnackBar(
                                 const SnackBar(
-                                    content: Text("Vui lòng nhập ít nhất một thuộc tính hợp lệ!")),
+                                    content: Text(
+                                        "Vui lòng nhập ít nhất một thuộc tính hợp lệ!")),
                               );
                               return;
                             }
-                            print("🟢 AddAttributeToProductPage - Submit tapped");
-                            print("tempInfo: ${widget.tempInfo}");
-                            print("attributes: $attributes");
-
-                            bloc.add(CategoryEvent.saveSelectedAttributes(attributesData));
+                            bloc.add(CategoryEvent.saveSelectedAttributes(
+                                attributesData));
                             context.pop();
-
                           },
                         ),
                       ),
