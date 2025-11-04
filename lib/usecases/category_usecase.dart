@@ -484,4 +484,23 @@ class CategoryUsecases {
       return [];
     }
   }
+
+  Future<bool> updateCategory({
+    required int id,
+    String? name,
+    bool? isActive,
+  }) async {
+    try {
+      final Map<String, dynamic> bodyRequest = {};
+      if (name != null) bodyRequest["name"] = name;
+      if (isActive != null) bodyRequest["is_active"] = isActive;
+      final Response response =
+          await ApiService().put(ApiUrls().apiUpdateCategory(id), bodyRequest);
+      final Map<String, dynamic> data = json.decode(response.body);
+      return data["success"];
+    } catch (e) {
+      print("Error at updateCategory usecase: $e");
+      rethrow;
+    }
+  }
 }

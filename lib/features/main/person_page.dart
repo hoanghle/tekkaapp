@@ -73,7 +73,19 @@ class PersonPage extends StatelessWidget {
           },
         ),
         PersonOption(
+          title: 'Quản lý danh mục',
+          onTap: () {
+            context.pushNamed('category-management-page');
+          },
+        ),
+        PersonOption(
           title: 'Quản lý sản phẩm',
+          onTap: () {
+            context.pushNamed('product-manager-page');
+          },
+        ),
+        PersonOption(
+          title: 'Quản lý thông số kỹ thuật',
           onTap: () {},
         ),
         PersonOption(
@@ -81,10 +93,6 @@ class PersonPage extends StatelessWidget {
           onTap: () {
             context.pushNamed('voucher-management-page');
           },
-        ),
-        PersonOption(
-          title: 'Quản lý thông số kỹ thuật',
-          onTap: () {},
         ),
         PersonOption(
           title: 'Đăng xuất',

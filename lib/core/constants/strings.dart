@@ -3,6 +3,7 @@ class AppString {
   static const String arrowDown = "assets/images/arrow_down.png";
   static const String arrowLeft = "assets/images/arrow_left.png";
   static const String arrowRight = "assets/images/arrow_right.png";
+  static const String arrowUp = "assets/images/arrow_up.png";
   static const String categoryIcon = "assets/svg/category_icon.svg";
   static const String deleteIcon = "assets/images/delete_icon.png";
   static const String discountMoneyImage = "assets/images/discount_money.png";

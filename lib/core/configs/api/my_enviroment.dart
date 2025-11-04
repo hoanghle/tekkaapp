@@ -2,7 +2,7 @@ class Enviroment {
   static const String PHYSICAL_MACHINE = 'physicalMachine';
   static const String VIRTUAL_MACHINE = 'virtualMachine';
 
-  static const String env = VIRTUAL_MACHINE;
+  static const String env = PHYSICAL_MACHINE;
 
   static bool get isDev => env == VIRTUAL_MACHINE;
   static bool get isProd => env == PHYSICAL_MACHINE;
@@ -11,6 +11,6 @@ class Enviroment {
     if (isDev) {
       return 'http://10.0.2.2:8080'; // virtual machine
     }
-    return 'http://192.168.1.14:8080'; // your wifi IP address
+    return 'http://192.168.1.15:8080'; // your wifi IP address
   }
 }

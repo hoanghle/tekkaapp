@@ -11,11 +11,13 @@ import 'package:tekka_flutter_project/features/authentication/reset_password/res
 import 'package:tekka_flutter_project/features/main/category/product_detail_page.dart';
 import 'package:tekka_flutter_project/features/main/home/home_page.dart';
 import 'package:tekka_flutter_project/features/main/person_page.dart';
+import 'package:tekka_flutter_project/features/person/logic/bloc/category_management_bloc.dart';
 import 'package:tekka_flutter_project/features/person/logic/update_address/update_address_bloc.dart';
 import 'package:tekka_flutter_project/features/person/logic/user_management/user_management_bloc.dart';
 import 'package:tekka_flutter_project/features/person/logic/voucher/admin_voucher/admin_voucher_bloc.dart';
 import 'package:tekka_flutter_project/features/person/presentation/address/add_address_page.dart';
 import 'package:tekka_flutter_project/features/person/presentation/address/address_page.dart';
+import 'package:tekka_flutter_project/features/person/presentation/admin/category_management_page.dart';
 import 'package:tekka_flutter_project/features/person/presentation/admin/voucher/choose_voucher_product_page.dart';
 import 'package:tekka_flutter_project/features/person/presentation/admin/voucher/create_voucher_page.dart';
 import 'package:tekka_flutter_project/features/person/presentation/admin/user_management_page.dart';
@@ -393,11 +395,13 @@ final GoRouter routers = GoRouter(
               name: 'apply-voucher-scope-page',
               path: '/apply-voucher-scope',
               builder: (context, state) {
-                final Map<String, dynamic> body = state.extra as Map<String, dynamic>;
+                final Map<String, dynamic> body =
+                    state.extra as Map<String, dynamic>;
                 final AdminVoucherBloc adminVoucherBloc = body['bloc'];
                 final List<int>? productIds = body['product_ids'];
                 return BlocProvider.value(
-                  value: adminVoucherBloc..add(const AdminVoucherEvent.getAllProducts()),
+                  value: adminVoucherBloc
+                    ..add(const AdminVoucherEvent.getAllProducts()),
                   child: ApplyVoucherScopePage(productIds: productIds),
                 );
               },
@@ -405,6 +409,16 @@ final GoRouter routers = GoRouter(
           ],
         ),
       ],
+    ),
+    GoRoute(
+      name: 'category-management-page',
+      path: '/category-managemet',
+      builder: (context, state) {
+        return BlocProvider(
+          create: (context) => CategoryManagementBloc()..add(const CategoryManagementEvent.started()),
+          child: const CategoryManagementPage(),
+        );
+      },
     ),
   ],
 );
