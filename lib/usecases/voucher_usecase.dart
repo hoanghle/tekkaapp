@@ -157,7 +157,6 @@ class VoucherUsecase {
         "is_required_code": isRequired == true ? 1 : 0,
         "product_ids": productIds ?? [],
       };
-      print("body request: $bodyRequest");
       final Response response = await ApiService()
           .put(ApiUrls().apiUpdateVoucher(id), bodyRequest);
       final Map<String, dynamic> data = json.decode(response.body);

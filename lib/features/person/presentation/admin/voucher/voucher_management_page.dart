@@ -87,6 +87,9 @@ class _VoucherManagementPageState extends State<VoucherManagementPage> {
                           onDeleteTap: () {
                             _showWarningDialog(context, voucher);
                           },
+                          onDetailedInfoTap: () {
+                            context.pushNamed('detail-voucher-page', extra: voucher);
+                          },
                         );
                       },
                     );

@@ -363,7 +363,8 @@ final GoRouter routers = GoRouter(
           name: 'detail-voucher-page',
           path: '/detail-voucher',
           builder: (context, state) {
-            return const DetailedVoucherPage();
+            final voucher = state.extra as Voucher;
+            return DetailedVoucherPage(voucher: voucher);
           },
         ),
       ],

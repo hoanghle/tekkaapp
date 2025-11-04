@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 import 'package:tekka_flutter_project/core/constants/ui_values.dart';
 import 'package:tekka_flutter_project/features/person/logic/voucher/user_voucher/user_voucher_bloc.dart';
 import 'package:tekka_flutter_project/widgets/my_app_bar.dart';
@@ -83,6 +84,10 @@ class _VoucherPageState extends State<VoucherPage> {
                               timeEnd: voucher.timeEnd,
                               minOrderValue: voucher.minOrderValue,
                               usedQuantity: voucher.userLimit,
+                              onDetailedInfoTap: () {
+                                context.pushNamed('detail-voucher-page',
+                                    extra: voucher);
+                              },
                             );
                           },
                         ),

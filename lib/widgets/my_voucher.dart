@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:tekka_flutter_project/core/constants/strings.dart';
 import 'package:tekka_flutter_project/core/constants/ui_values.dart';
@@ -16,6 +15,7 @@ class MyVoucher extends StatelessWidget {
   final bool isMentor;
   final VoidCallback? onEditTap;
   final VoidCallback? onDeleteTap;
+  final VoidCallback? onDetailedInfoTap;
   const MyVoucher({
     super.key,
     this.name = "",
@@ -28,6 +28,7 @@ class MyVoucher extends StatelessWidget {
     this.isMentor = false,
     this.onDeleteTap,
     this.onEditTap,
+    this.onDetailedInfoTap,
   });
 
   @override
@@ -67,7 +68,7 @@ class MyVoucher extends StatelessWidget {
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      "Đơn tối thiểu ${minOrderValue.toString()}đ",
+                      "Đơn tối thiểu ${NumberFormat("#,###", "vi_VN").format(minOrderValue)}đ",
                       style: const TextStyle(
                         fontFamily: AppTextStyle.montFont,
                         fontSize: 12,
@@ -93,9 +94,7 @@ class MyVoucher extends StatelessWidget {
                         ),
                         const SizedBox(width: 4),
                         GestureDetector(
-                          onTap: () {
-                            context.pushNamed('detail-voucher-page');
-                          },
+                          onTap: onDetailedInfoTap,
                           child: const Text(
                             "Điều kiện",
                             style: TextStyle(
