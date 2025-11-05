@@ -37,6 +37,11 @@ class ApiUrls {
   Uri apiCreateVariant() => Uri.parse("$baseUrl/api/product-variants/");
   Uri apiCreateVariantsBulk() => Uri.parse("$baseUrl/api/product-variants/bulk");
   Uri apiUpdateVariantsBulk() => Uri.parse("$baseUrl/api/product-variants/bulk-update");
+  //comment
+  Uri apiGetComments(int productId, {int page = 1, int limit = 5}) =>
+      Uri.parse("$baseUrl/api/comments?product_id=$productId&page=$page&limit=$limit");
+  Uri apiCreateComment() => Uri.parse("$baseUrl/api/comments");
+  Uri apiDeleteComment(int commentId) => Uri.parse("$baseUrl/api/comments/$commentId");
   // user
   Uri apiGetProfileByToken() => Uri.parse('$baseUrl/api/user/get-profile-by-token');
 }

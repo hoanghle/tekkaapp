@@ -6,5 +6,6 @@ class AppString {
   static const String orderIcon = "assets/svg/order_icon.svg";
   static const String personIcon = "assets/svg/person_icon.svg";
   static const String arrowLeft = "assets/svg/person_icon.svg";
+  static const String sendingIcon = "assets/svg/sending_icon.svg";
 
 }

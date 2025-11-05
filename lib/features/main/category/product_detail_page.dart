@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:tekka_flutter_project/widgets/product-detail/comment.dart';
 import 'package:tekka_flutter_project/widgets/product-detail/description.dart';
 import 'package:tekka_flutter_project/widgets/product-detail/overview.dart';
 import 'package:tekka_flutter_project/widgets/product-detail/specifications.dart';
@@ -104,7 +105,11 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
                             },
                           ),
                         ),
+                      const SliverToBoxAdapter(
+                        child: Comment(
 
+                        ),
+                      ),
                       const SliverToBoxAdapter(child: SizedBox(height: 8)),
                       if (p.description != null && p.description!.isNotEmpty)
                         SliverToBoxAdapter(
