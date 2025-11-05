@@ -131,4 +131,6 @@ class CategoryEvent with _$CategoryEvent {
     required int id,
     required bool isActive,
   }) = _ToggleProductStatus;
+  const factory CategoryEvent.activateProduct(int id) = _ActivateProduct;
+  const factory CategoryEvent.deactivateProduct(int id) = _DeactivateProduct;
 }

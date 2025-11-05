@@ -503,4 +503,22 @@ class CategoryUsecases {
       rethrow;
     }
   }
+
+  Future<bool> updateActiveProduct({
+    required int id,
+    required int isActive,
+  }) async {
+    try {
+      final bodyRequest = {"is_active": isActive};
+      final Response response = await ApiService().put(
+        ApiUrls().apiUpdateProduct(id),
+        bodyRequest,
+      );
+      final Map<String, dynamic> data = json.decode(response.body);
+      return data["success"];
+    } catch (e) {
+      print("Error at updateActiveProduct usecase: $e");
+      rethrow;
+    }
+  }
 }

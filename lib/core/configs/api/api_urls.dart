@@ -41,6 +41,7 @@ class ApiUrls {
   Uri apiCreateVariant() => Uri.parse("$baseUrl/api/product-variants/");
   Uri apiCreateVariantsBulk() => Uri.parse("$baseUrl/api/product-variants/bulk");
   Uri apiUpdateVariantsBulk() => Uri.parse("$baseUrl/api/product-variants/bulk-update");
+  Uri apiUpdateActivityProduct(int productId) => Uri.parse("$baseUrl/api/product/update-product/$productId");
   Uri apiGetProductsPagination({int limit = AppNumber.limitLoad, int page = 1, String search = "",}) 
     => Uri.parse("$baseUrl/api/product/get-all-products-with-pagination?limit=$limit&page=$page&search=$search");
 
