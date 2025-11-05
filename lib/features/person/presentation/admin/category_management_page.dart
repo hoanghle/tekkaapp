@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:tekka_flutter_project/core/constants/ui_values.dart';
-import 'package:tekka_flutter_project/features/person/logic/bloc/category_management_bloc.dart';
+import 'package:tekka_flutter_project/features/person/logic/category_management/category_management_bloc.dart';
 import 'package:tekka_flutter_project/widgets/category/category_tree.dart';
 import 'package:tekka_flutter_project/widgets/my_app_bar.dart';
 import 'package:tekka_flutter_project/widgets/my_button.dart';

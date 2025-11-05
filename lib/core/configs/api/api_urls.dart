@@ -45,6 +45,10 @@ class ApiUrls {
   Uri apiGetProductsPagination({int limit = AppNumber.limitLoad, int page = 1, String search = "",}) 
     => Uri.parse("$baseUrl/api/product/get-all-products-with-pagination?limit=$limit&page=$page&search=$search");
 
+  // attribute
+  Uri apiCreateAttribute() => Uri.parse("$baseUrl/api/attribute/create-attribute");
+  Uri apiUpdateAttribute(int id) => Uri.parse("$baseUrl/api/attribute/update-attribute/$id");
+
   // user
   Uri apiGetProfileByToken() => Uri.parse('$baseUrl/api/user/get-profile-by-token');
   Uri apiUpdateUserProfileById(int userId) => Uri.parse('$baseUrl/api/user/update-profile-by-id/$userId');

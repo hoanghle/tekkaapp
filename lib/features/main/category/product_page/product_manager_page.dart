@@ -7,7 +7,6 @@ import 'package:tekka_flutter_project/widgets/my_icon_button.dart';
 import '../../../../core/constants/ui_values.dart';
 import '../../../../models/product/product_model.dart';
 import '../../../../widgets/my_app_bar.dart';
-import '../../../../widgets/my_back_header.dart';
 import '../../../../widgets/my_search_button.dart';
 import '../bloc/category_bloc.dart';
 
@@ -179,28 +178,72 @@ class _ProductManagementCard extends StatelessWidget {
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            ClipRRect(
-              borderRadius: BorderRadius.circular(8),
-              child: product.imageUrl != null && product.imageUrl!.isNotEmpty
-                  ? Image.network(
-                      product.imageUrl!,
-                      width: 80,
-                      height: 80,
-                      fit: BoxFit.cover,
-                      errorBuilder: (_, __, ___) => Container(
-                        width: 80,
-                        height: 80,
-                        color: AppColor.secondaryColor,
-                        child: const Icon(Icons.image_not_supported,
-                            color: Colors.grey),
+            Stack(
+              children: [
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(8),
+                  child: product.imageUrl != null &&
+                          product.imageUrl!.isNotEmpty
+                      ? Image.network(
+                          product.imageUrl!,
+                          width: 80,
+                          height: 80,
+                          fit: BoxFit.cover,
+                          errorBuilder: (_, __, ___) => Container(
+                            width: 80,
+                            height: 80,
+                            color: AppColor.secondaryColor,
+                            child: const Icon(Icons.image_not_supported,
+                                color: Colors.grey),
+                          ),
+                        )
+                      : Container(
+                          width: 80,
+                          height: 80,
+                          color: AppColor.secondaryColor,
+                          child: const Icon(Icons.image, color: Colors.grey),
+                        ),
+                ),
+                if (product.isActive == 0) ...[
+                  Positioned.fill(
+                    child: Container(
+                      decoration: BoxDecoration(
+                        color: Colors.black.withOpacity(0.3),
+                        borderRadius: BorderRadius.circular(8),
                       ),
-                    )
-                  : Container(
-                      width: 80,
-                      height: 80,
-                      color: AppColor.secondaryColor,
-                      child: const Icon(Icons.image, color: Colors.grey),
                     ),
+                  ),
+                  Positioned.fill(
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        const Icon(
+                          Icons.lock,
+                          color: AppColor.whiteColor,
+                          size: 32,
+                        ),
+                        const SizedBox(height: 6),
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 2, vertical: 2),
+                          decoration: BoxDecoration(
+                            color: Colors.grey.withOpacity(0.6),
+                            borderRadius: BorderRadius.circular(6),
+                          ),
+                          child: Text(
+                            "Vô hiệu hóa",
+                            style: AppTextStyle.montStyle.copyWith(
+                              fontSize: 12,
+                              color: Colors.white,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ],
             ),
             const SizedBox(width: 12),
             Expanded(
@@ -354,9 +397,15 @@ class _ProductManagementCard extends StatelessWidget {
                     child: MyButton(
                       label: "Xác nhận",
                       onTap: () {
-                        context.read<CategoryBloc>().add(
-                              CategoryEvent.deleteProduct(product.id),
-                            );
+                        if (product.isActive == 1) {
+                          context.read<CategoryBloc>().add(
+                                CategoryEvent.deactivateProduct(product.id),
+                              );
+                        } else {
+                          context.read<CategoryBloc>().add(
+                                CategoryEvent.activateProduct(product.id),
+                              );
+                        }
                         Navigator.of(context).pop();
                       },
                     ),

@@ -53,10 +53,6 @@ class PersonPage extends StatelessWidget {
           },
         ),
         PersonOption(
-          title: 'Khóa tài khoản',
-          onTap: () {},
-        ),
-        PersonOption(
           title: 'Đăng xuất',
           onTap: () {
             SessionData.logout();
@@ -86,7 +82,9 @@ class PersonPage extends StatelessWidget {
         ),
         PersonOption(
           title: 'Quản lý thông số kỹ thuật',
-          onTap: () {},
+          onTap: () {
+            context.pushNamed('attribute-management-page');
+          },
         ),
         PersonOption(
           title: 'Quản lý voucher',

@@ -11,12 +11,14 @@ import 'package:tekka_flutter_project/features/authentication/reset_password/res
 import 'package:tekka_flutter_project/features/main/category/product_detail_page.dart';
 import 'package:tekka_flutter_project/features/main/home/home_page.dart';
 import 'package:tekka_flutter_project/features/main/person_page.dart';
-import 'package:tekka_flutter_project/features/person/logic/bloc/category_management_bloc.dart';
+import 'package:tekka_flutter_project/features/person/logic/attribute_management/attribute_management_bloc.dart';
+import 'package:tekka_flutter_project/features/person/logic/category_management/category_management_bloc.dart';
 import 'package:tekka_flutter_project/features/person/logic/update_address/update_address_bloc.dart';
 import 'package:tekka_flutter_project/features/person/logic/user_management/user_management_bloc.dart';
 import 'package:tekka_flutter_project/features/person/logic/voucher/admin_voucher/admin_voucher_bloc.dart';
 import 'package:tekka_flutter_project/features/person/presentation/address/add_address_page.dart';
 import 'package:tekka_flutter_project/features/person/presentation/address/address_page.dart';
+import 'package:tekka_flutter_project/features/person/presentation/admin/attribute_management_page.dart';
 import 'package:tekka_flutter_project/features/person/presentation/admin/category_management_page.dart';
 import 'package:tekka_flutter_project/features/person/presentation/admin/voucher/choose_voucher_product_page.dart';
 import 'package:tekka_flutter_project/features/person/presentation/admin/voucher/create_voucher_page.dart';
@@ -415,8 +417,19 @@ final GoRouter routers = GoRouter(
       path: '/category-managemet',
       builder: (context, state) {
         return BlocProvider(
-          create: (context) => CategoryManagementBloc()..add(const CategoryManagementEvent.started()),
+          create: (context) => CategoryManagementBloc()
+            ..add(const CategoryManagementEvent.started()),
           child: const CategoryManagementPage(),
+        );
+      },
+    ),
+    GoRoute(
+      name: 'attribute-management-page',
+      path: '/attribute-management',
+      builder: (context, state) {
+        return BlocProvider(
+          create: (context) => AttributeManagementBloc()..add(const AttributeManagementEvent.started()),
+          child: const AttributeManagementPage(),
         );
       },
     ),
