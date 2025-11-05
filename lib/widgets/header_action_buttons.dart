@@ -5,15 +5,19 @@ import '../../core/constants/ui_values.dart';
 class HeaderActionButtons extends StatelessWidget {
   final VoidCallback? onBack;
   final VoidCallback? onCart;
+  final VoidCallback? onNotification;
   final bool showBack;
   final bool showCart;
+  final bool showNotification;
 
   const HeaderActionButtons({
     super.key,
     this.onBack,
     this.onCart,
+    this.onNotification,
     this.showBack = true,
     this.showCart = true,
+    this.showNotification = false,
   });
 
   @override
@@ -28,11 +32,22 @@ class HeaderActionButtons extends StatelessWidget {
               icon: Icons.arrow_back_outlined,
               onTap: onBack ?? () => Navigator.of(context).pop(),
             ),
-          if (showCart)
-            _CircleGlassButton(
-              icon: Icons.shopping_cart_outlined,
-              onTap: onCart,
-            ),
+          Row(
+            children: [
+              if (showCart)
+                _CircleGlassButton(
+                  icon: Icons.shopping_cart_outlined,
+                  onTap: onCart,
+                ),
+              if (showNotification) ...[
+                const SizedBox(width: 10),
+                _CircleGlassButton(
+                  icon: Icons.notifications_none_outlined,
+                  onTap: onNotification,
+                ),
+              ],
+            ],
+          ),
         ],
       ),
     );

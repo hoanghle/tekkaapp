@@ -49,6 +49,9 @@ class ApiUrls {
   Uri apiCreateAttribute() => Uri.parse("$baseUrl/api/attribute/create-attribute");
   Uri apiUpdateAttribute(int id) => Uri.parse("$baseUrl/api/attribute/update-attribute/$id");
 
+  //home
+  Uri apiGetHomeProducts() => Uri.parse("$baseUrl/api/home/get-products");
+  Uri apiGetHomeBanners() => Uri.parse("$baseUrl/api/home/get-banner");
   // user
   Uri apiGetProfileByToken() => Uri.parse('$baseUrl/api/user/get-profile-by-token');
   Uri apiUpdateUserProfileById(int userId) => Uri.parse('$baseUrl/api/user/update-profile-by-id/$userId');
