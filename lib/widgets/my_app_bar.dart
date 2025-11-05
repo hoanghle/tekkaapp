@@ -25,7 +25,7 @@ class MyAppBar extends StatelessWidget implements PreferredSize {
       automaticallyImplyLeading: false,
       title: Text(
         title ?? "",
-        style: AppTextStyle.lableStyle,
+        style: AppTextStyle.headerStyle,
       ),
       centerTitle: isCenter,
       elevation: 0,
@@ -34,9 +34,9 @@ class MyAppBar extends StatelessWidget implements PreferredSize {
       leading: customLeading ??
           (isLeadingImplied
               ? GestureDetector(
-            onTap: () => context.pop(true),
-            child: Image.asset(AppString.arrowLeft),
-          )
+                  onTap: () => context.pop(true),
+                  child: Image.asset(AppString.arrowLeft),
+                )
               : null),
     );
   }

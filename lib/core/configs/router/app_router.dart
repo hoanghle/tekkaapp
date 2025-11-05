@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import 'package:tekka_flutter_project/core/services/session_data.dart';
 
 import 'package:tekka_flutter_project/features/authentication/forget_password/forget_password_page.dart';
 import 'package:tekka_flutter_project/features/authentication/login/login_page.dart';
@@ -9,8 +10,30 @@ import 'package:tekka_flutter_project/features/authentication/register/register_
 import 'package:tekka_flutter_project/features/authentication/reset_password/reset_password.dart';
 import 'package:tekka_flutter_project/features/main/category/product_detail_page.dart';
 import 'package:tekka_flutter_project/features/main/home/home_page.dart';
-import 'package:tekka_flutter_project/features/main/person/person_page.dart';
+import 'package:tekka_flutter_project/features/main/person_page.dart';
+import 'package:tekka_flutter_project/features/person/logic/attribute_management/attribute_management_bloc.dart';
+import 'package:tekka_flutter_project/features/person/logic/category_management/category_management_bloc.dart';
+import 'package:tekka_flutter_project/features/person/logic/update_address/update_address_bloc.dart';
+import 'package:tekka_flutter_project/features/person/logic/user_management/user_management_bloc.dart';
+import 'package:tekka_flutter_project/features/person/logic/voucher/admin_voucher/admin_voucher_bloc.dart';
+import 'package:tekka_flutter_project/features/person/presentation/address/add_address_page.dart';
+import 'package:tekka_flutter_project/features/person/presentation/address/address_page.dart';
+import 'package:tekka_flutter_project/features/person/presentation/admin/attribute_management_page.dart';
+import 'package:tekka_flutter_project/features/person/presentation/admin/category_management_page.dart';
+import 'package:tekka_flutter_project/features/person/presentation/admin/voucher/choose_voucher_product_page.dart';
+import 'package:tekka_flutter_project/features/person/presentation/admin/voucher/create_voucher_page.dart';
+import 'package:tekka_flutter_project/features/person/presentation/admin/user_management_page.dart';
+import 'package:tekka_flutter_project/features/person/presentation/admin/voucher/voucher_management_page.dart';
+import 'package:tekka_flutter_project/features/person/presentation/change_password_page.dart';
+import 'package:tekka_flutter_project/features/person/presentation/policy_page.dart';
+import 'package:tekka_flutter_project/features/person/presentation/profile_page.dart';
+import 'package:tekka_flutter_project/features/person/presentation/support_page.dart';
+import 'package:tekka_flutter_project/features/person/presentation/voucher/detail_voucher_page.dart';
+import 'package:tekka_flutter_project/features/person/presentation/voucher/voucher_page.dart';
 import 'package:tekka_flutter_project/features/splash/splash_page.dart';
+import 'package:tekka_flutter_project/models/role/user_role.dart';
+import 'package:tekka_flutter_project/models/user/user_model.dart';
+import 'package:tekka_flutter_project/models/voucher/voucher.dart';
 import 'package:tekka_flutter_project/widgets/my_bottom_nav_bar.dart';
 import '../../../features/main/category/category_page/add_attribute_to_category_page.dart';
 import '../../../features/main/category/product_page/add_attribute_to_product_page.dart';
@@ -27,7 +50,8 @@ import '../../../features/main/home/bloc/home_bloc.dart';
 import '../../../models/product/product_model.dart';
 import '../../../models/product/product_temp_info.dart';
 
-final categoryBloc = CategoryBloc()..add(const CategoryEvent.getAllCategories());
+final categoryBloc = CategoryBloc()
+  ..add(const CategoryEvent.getAllCategories());
 
 final GoRouter routers = GoRouter(
   routes: [
@@ -71,7 +95,7 @@ final GoRouter routers = GoRouter(
       path: '/category',
       builder: (context, state) => BlocProvider(
         create: (_) =>
-        CategoryBloc()..add(const CategoryEvent.getAllCategories()),
+            CategoryBloc()..add(const CategoryEvent.getAllCategories()),
         child: const ProductPage(),
       ),
       routes: [
@@ -79,7 +103,8 @@ final GoRouter routers = GoRouter(
           name: 'create-category-page',
           path: 'create',
           builder: (context, state) => BlocProvider(
-            create: (_) => CategoryBloc()..add(const CategoryEvent.getAllCategories()),
+            create: (_) =>
+                CategoryBloc()..add(const CategoryEvent.getAllCategories()),
             child: const CreateCategoryPage(),
           ),
         ),
@@ -88,26 +113,27 @@ final GoRouter routers = GoRouter(
           path: 'add-attribute/:id',
           builder: (context, state) {
             final id = int.parse(state.pathParameters['id']!);
-            final parentId = int.tryParse(state.uri.queryParameters['parentId'] ?? '0') ?? 0;
+            final parentId =
+                int.tryParse(state.uri.queryParameters['parentId'] ?? '0') ?? 0;
 
             final event = parentId > 0
                 ? CategoryEvent.getAttributesByCategory(parentId)
                 : const CategoryEvent.getAllAttributes();
-            
+
             return BlocProvider(
               create: (_) => CategoryBloc()..add(event),
               child: AddAttributeToCategoryPage(categoryId: id),
             );
           },
         ),
-
       ],
     ),
     GoRoute(
       path: '/product-manager',
       name: 'product-manager-page',
       builder: (context, state) => BlocProvider(
-        create: (_) => CategoryBloc()..add(const CategoryEvent.getAllProducts()),
+        create: (_) =>
+            CategoryBloc()..add(const CategoryEvent.getAllProducts()),
         child: const ProductManagerPage(),
       ),
     ),
@@ -117,7 +143,8 @@ final GoRouter routers = GoRouter(
       builder: (context, state) {
         final productId = int.parse(state.pathParameters['id']!);
         return BlocProvider(
-          create: (_) => CategoryBloc()..add(const CategoryEvent.getAllCategories()),
+          create: (_) =>
+              CategoryBloc()..add(const CategoryEvent.getAllCategories()),
           child: EditProductPage(productId: productId),
         );
       },
@@ -148,11 +175,12 @@ final GoRouter routers = GoRouter(
       name: 'product-detail-page',
       path: '/product-detail/:id',
       builder: (context, state) => BlocProvider(
-          create: (context) => CategoryBloc()..add(CategoryEvent.getProductById(int.parse(state.pathParameters['id']!))),
-          child: ProductDetailPage(id: int.parse(state.pathParameters['id']!)),
+        create: (context) => CategoryBloc()
+          ..add(CategoryEvent.getProductById(
+              int.parse(state.pathParameters['id']!))),
+        child: ProductDetailPage(id: int.parse(state.pathParameters['id']!)),
       ),
     ),
-
     ShellRoute(
       builder: (context, state, child) {
         return BlocProvider.value(
@@ -220,7 +248,8 @@ final GoRouter routers = GoRouter(
           path: '/product',
           builder: (context, state) {
             return BlocProvider(
-              create: (_) => CategoryBloc()..add(const CategoryEvent.getAllCategories()),
+              create: (_) =>
+                  CategoryBloc()..add(const CategoryEvent.getAllCategories()),
               child: const ProductPage(),
             );
           },
@@ -228,9 +257,187 @@ final GoRouter routers = GoRouter(
         GoRoute(
           name: 'person-page',
           path: '/person',
-          builder: (context, state) => const PersonPage(),
+          builder: (context, state) {
+            final UserRole userRole =
+                SessionData.mine?.role ?? UserRole.customer;
+            return PersonPage(userRole: userRole);
+          },
         ),
       ],
+    ),
+    GoRoute(
+      name: 'policy-page',
+      path: '/policy',
+      builder: (context, state) => const PolicyPage(),
+    ),
+    GoRoute(
+      name: 'support-page',
+      path: '/support',
+      builder: (context, state) => const SupportPage(),
+    ),
+    GoRoute(
+      name: 'profile-page',
+      path: '/profile',
+      builder: (context, state) {
+        final User currentUser = state.extra as User;
+        final bool isAdminAccess = SessionData.mine?.role == UserRole.admin;
+        return ProfilePage(
+            currentUser: currentUser, isAdminAccess: isAdminAccess);
+      },
+    ),
+    GoRoute(
+      name: 'user-management-page',
+      path: '/user-management',
+      builder: (context, state) {
+        return BlocProvider(
+          create: (context) =>
+              UserManagementBloc()..add(const UserManagementEvent.getUsers()),
+          child: const UserManagementPage(),
+        );
+      },
+    ),
+    GoRoute(
+      name: 'change-password-page',
+      path: '/change-password',
+      builder: (context, state) {
+        return const ChangePasswordPage();
+      },
+    ),
+    GoRoute(
+      name: 'address-page',
+      path: '/address',
+      builder: (context, state) {
+        return BlocProvider(
+          create: (context) => UpdateAddressBloc()
+            ..add(UpdateAddressEvent.getAllUserAddress(
+                SessionData.mine?.id ?? 0)),
+          child: const AddressPage(),
+        );
+      },
+      routes: [
+        GoRoute(
+          name: 'add-address-page',
+          path: '/add-address',
+          builder: (context, state) {
+            final bloc = state.extra as UpdateAddressBloc;
+            final receiverName =
+                state.uri.queryParameters['receiverName'] ?? "";
+            final receiverPhone =
+                state.uri.queryParameters['receiverPhone'] ?? "";
+            final provinceName =
+                state.uri.queryParameters['provinceName'] ?? "";
+            final districtName =
+                state.uri.queryParameters['districtName'] ?? "";
+            final wardName = state.uri.queryParameters['wardName'] ?? "";
+            final detailedAddress =
+                state.uri.queryParameters['receiverAddress'] ?? "";
+            final addressId = state.uri.queryParameters['addressId'] ?? "";
+            final provinceCode =
+                state.uri.queryParameters['provinceCode'] ?? "";
+            final districtCode =
+                state.uri.queryParameters['districtCode'] ?? "";
+            final wardCode = state.uri.queryParameters['wardCode'] ?? "";
+            final isDefault = state.uri.queryParameters['isDefault'] ?? "0";
+            return BlocProvider.value(
+              value: bloc..add(const UpdateAddressEvent.getAddress()),
+              child: AddAddressPage(
+                receiverName: receiverName,
+                receiverPhone: receiverPhone,
+                provinceName: provinceName,
+                districtName: districtName,
+                wardName: wardName,
+                detailedAddress: detailedAddress,
+                addressId: addressId == "" ? -1 : int.parse(addressId),
+                provinceCode: provinceCode,
+                districtCode: districtCode,
+                wardCode: wardCode,
+                isDefault: isDefault == ""
+                    ? false
+                    : int.parse(isDefault) == 1
+                        ? true
+                        : false,
+              ),
+            );
+          },
+        ),
+      ],
+    ),
+    GoRoute(
+      name: 'voucher-page',
+      path: '/voucher',
+      builder: (context, state) {
+        return const VoucherPage();
+      },
+      routes: [
+        GoRoute(
+          name: 'detail-voucher-page',
+          path: '/detail-voucher',
+          builder: (context, state) {
+            final voucher = state.extra as Voucher;
+            return DetailedVoucherPage(voucher: voucher);
+          },
+        ),
+      ],
+    ),
+    GoRoute(
+      name: 'voucher-management-page',
+      path: '/voucher-management',
+      builder: (context, state) {
+        return const VoucherManagementPage();
+      },
+      routes: [
+        GoRoute(
+          name: 'create-voucher-page',
+          path: '/create-voucher',
+          builder: (context, state) {
+            final res = state.extra as Map<String, dynamic>;
+            final AdminVoucherBloc adminVoucherBloc = res['bloc'];
+            final Voucher? voucher = res['voucher'];
+            return BlocProvider.value(
+              value: adminVoucherBloc,
+              child: CreateVoucherPage(voucher: voucher),
+            );
+          },
+          routes: [
+            GoRoute(
+              name: 'apply-voucher-scope-page',
+              path: '/apply-voucher-scope',
+              builder: (context, state) {
+                final Map<String, dynamic> body =
+                    state.extra as Map<String, dynamic>;
+                final AdminVoucherBloc adminVoucherBloc = body['bloc'];
+                final List<int>? productIds = body['product_ids'];
+                return BlocProvider.value(
+                  value: adminVoucherBloc
+                    ..add(const AdminVoucherEvent.getAllProducts()),
+                  child: ApplyVoucherScopePage(productIds: productIds),
+                );
+              },
+            ),
+          ],
+        ),
+      ],
+    ),
+    GoRoute(
+      name: 'category-management-page',
+      path: '/category-managemet',
+      builder: (context, state) {
+        return BlocProvider(
+          create: (context) => CategoryManagementBloc()
+            ..add(const CategoryManagementEvent.started()),
+          child: const CategoryManagementPage(),
+        );
+      },
+    ),
+    GoRoute(
+      name: 'attribute-management-page',
+      path: '/attribute-management',
+      builder: (context, state) {
+        return BlocProvider(
+          create: (context) => AttributeManagementBloc()..add(const AttributeManagementEvent.started()),
+          child: const AttributeManagementPage(),
+        );
+      },
     ),
   ],
 );

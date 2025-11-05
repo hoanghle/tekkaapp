@@ -59,6 +59,8 @@ class CategoryBloc extends Bloc<CategoryEvent, CategoryState> {
     on<_GetAllCategoriesAndProducts>(_handleGetAllCategoriesAndProducts);
     on<_GenerateVariantsAuto>(_handleGenerateVariantsAuto);
     on<_SaveSelectedAttributes>(_handleSaveSelectedAttributes);
+    on<_ActivateProduct>(_handleActivateProduct);
+    on<_DeactivateProduct>(_handleDeactivateProduct);
   }
   FutureOr<void> _handleGetAllCategoriesAndProducts(
     _GetAllCategoriesAndProducts event,
@@ -150,7 +152,7 @@ class CategoryBloc extends Bloc<CategoryEvent, CategoryState> {
 
     if (categoryId != null) {
       emit(CategoryState.createdCategory(
-          message: "Tạo danh mục thành công", 
+          message: "Tạo danh mục thành công",
           categoryId: categoryId,
           parentId: event.parentId));
     } else {
@@ -305,7 +307,6 @@ class CategoryBloc extends Bloc<CategoryEvent, CategoryState> {
       products: products,
       tempProductInfo: oldTempInfo,
     ));
-
   }
 
   FutureOr<void> _handleCreateProduct(
@@ -318,7 +319,6 @@ class CategoryBloc extends Bloc<CategoryEvent, CategoryState> {
     String? categoryError;
     String? imageError;
     String? discountError;
-
 
     if (event.name.trim().isEmpty) {
       nameError = "Tên sản phẩm không được để trống";
@@ -338,12 +338,11 @@ class CategoryBloc extends Bloc<CategoryEvent, CategoryState> {
       amountError = "Số lượng tối thiểu là 1";
     }
 
-
-    if (event.discount == null ) {
+    if (event.discount == null) {
       discountError = "Giảm giá không được để trống";
     } else if (event.discount < 0) {
       discountError = "Giảm giá tối thiểu là 0%";
-    } else if (event.discount > 99){
+    } else if (event.discount > 99) {
       discountError = "Giảm giá không được lớn hơn 99%";
     }
 
@@ -369,7 +368,6 @@ class CategoryBloc extends Bloc<CategoryEvent, CategoryState> {
         categoryError: categoryError,
         imageError: imageError,
         discountError: discountError,
-
         tempProductInfo: state.tempProductInfo,
         categories: state.categories ?? [],
         parentCategories: state.parentCategories ?? [],
@@ -404,19 +402,20 @@ class CategoryBloc extends Bloc<CategoryEvent, CategoryState> {
       // Thêm attributes nếu có
       if (event.attributes.isNotEmpty) {
         emit(const CategoryState.loading(message: "Đang thêm thuộc tính..."));
-        
+
         final attributesSuccess = await _usecases.addAttributesToProduct(
           productId: id,
           attributes: event.attributes,
         );
-        
+
         if (!attributesSuccess) {
           emit(const CategoryState.error(
-              message: "Tạo sản phẩm thành công nhưng thêm thuộc tính thất bại"));
+              message:
+                  "Tạo sản phẩm thành công nhưng thêm thuộc tính thất bại"));
           return;
         }
       }
-      
+
       emit(const CategoryState.success(message: "Tạo sản phẩm thành công"));
     } else {
       emit(const CategoryState.error(message: "Không thể tạo sản phẩm"));
@@ -473,7 +472,6 @@ class CategoryBloc extends Bloc<CategoryEvent, CategoryState> {
       return;
     }
 
-
     if (currentTempInfo?.tempAttributes != null &&
         currentTempInfo!.tempAttributes.isNotEmpty) {
       emit(const CategoryState.loading(message: "Đang thêm thuộc tính..."));
@@ -488,7 +486,6 @@ class CategoryBloc extends Bloc<CategoryEvent, CategoryState> {
             message: "Tạo sản phẩm thành công nhưng thêm thuộc tính thất bại"));
         return;
       }
-
     }
     if (currentTempInfo?.tempVariants != null &&
         currentTempInfo!.tempVariants.isNotEmpty) {
@@ -515,9 +512,7 @@ class CategoryBloc extends Bloc<CategoryEvent, CategoryState> {
               if (cloudinaryUrl != null) {
                 uploadedImageUrl = cloudinaryUrl;
                 uploadedImagesCache[variant.imageUrl!] = cloudinaryUrl;
-              } else {
-
-              }
+              } else {}
             }
           }
         }
@@ -557,8 +552,8 @@ class CategoryBloc extends Bloc<CategoryEvent, CategoryState> {
             message: "Tạo sản phẩm thành công nhưng tạo phân loại thất bại"));
         return;
       }
-}
-    emit(CategoryState.success(
+    }
+    emit(const CategoryState.success(
       message: "Tạo sản phẩm thành công!",
       tempProductInfo: null,
     ));
@@ -642,7 +637,6 @@ class CategoryBloc extends Bloc<CategoryEvent, CategoryState> {
       selectedParentId: state.selectedParentId,
       selectedChildId: updatedTemp.categoryId,
     ));
-
   }
 
   FutureOr<void> _handleGetAttributesByCategory(
@@ -886,10 +880,10 @@ class CategoryBloc extends Bloc<CategoryEvent, CategoryState> {
 
       final variantsWithImages = <Map<String, dynamic>>[];
       for (final v in event.variants) {
-
         String? variantImageUrl = v.imageUrl;
         if (variantImageUrl != null && File(variantImageUrl).existsSync()) {
-          final uploadedUrl = await _usecases.uploadImage(File(variantImageUrl));
+          final uploadedUrl =
+              await _usecases.uploadImage(File(variantImageUrl));
           if (uploadedUrl != null) {
             variantImageUrl = uploadedUrl;
             print('Variant image uploaded: $variantImageUrl');
@@ -898,23 +892,25 @@ class CategoryBloc extends Bloc<CategoryEvent, CategoryState> {
             variantImageUrl = null;
           }
         }
-        
+
         variantsWithImages.add({
           "sku": v.sku,
           "price": v.price,
           "amount": v.amount,
           "image_url": variantImageUrl,
-          "options": v.options.map((o) => {
-            "attribute_id": o.attributeId,
-            "value": o.value,
-          }).toList(),
+          "options": v.options
+              .map((o) => {
+                    "attribute_id": o.attributeId,
+                    "value": o.value,
+                  })
+              .toList(),
         });
       }
       final variantsSuccess = await _usecases.createVariantsBulk(
         productId: id,
         variants: variantsWithImages,
       );
-      
+
       if (!variantsSuccess) {
         emit(const CategoryState.error(message: "Tạo variants thất bại"));
         return;
@@ -981,7 +977,6 @@ class CategoryBloc extends Bloc<CategoryEvent, CategoryState> {
           products,
           selectedAttr1,
           selectedAttr2) {
-
         if (tempAttrs.isNotEmpty) {
           attrs = tempAttrs;
         } else if (selectedIds.isNotEmpty) {
@@ -1124,11 +1119,10 @@ class CategoryBloc extends Bloc<CategoryEvent, CategoryState> {
       List<Product> relatedProducts = [];
       if (product.categoryId != null) {
         try {
-          final allProducts = await _usecases.getProductsByCategory(product.categoryId!);
-          relatedProducts = allProducts
-              .where((p) => p.id != product.id)
-              .take(10)
-              .toList();
+          final allProducts =
+              await _usecases.getProductsByCategory(product.categoryId!);
+          relatedProducts =
+              allProducts.where((p) => p.id != product.id).take(10).toList();
         } catch (e) {
           print('Error loading related products: $e');
         }
@@ -1173,7 +1167,6 @@ class CategoryBloc extends Bloc<CategoryEvent, CategoryState> {
         selectedParentId: savedSelectedParentId,
         selectedChildId: savedSelectedChildId,
       ));
-
     } catch (e) {
       emit(CategoryState.error(
         message: "Lỗi khi tìm kiếm: $e",
@@ -1311,7 +1304,8 @@ class CategoryBloc extends Bloc<CategoryEvent, CategoryState> {
           products: [],
         ));
       } else {
-        emit(const CategoryState.error(message: "Cập nhật phân loại thất bại!"));
+        emit(
+            const CategoryState.error(message: "Cập nhật phân loại thất bại!"));
       }
     } catch (e) {
       emit(CategoryState.error(message: "Lỗi khi cập nhật phân loại: $e"));
@@ -1339,6 +1333,60 @@ class CategoryBloc extends Bloc<CategoryEvent, CategoryState> {
       }
     } catch (e) {
       emit(CategoryState.error(message: "Lỗi khi xóa sản phẩm: $e"));
+    }
+  }
+
+  FutureOr<void> _handleActivateProduct(
+    _ActivateProduct event,
+    Emitter<CategoryState> emit,
+  ) async {
+    emit(const CategoryState.loading());
+
+    try {
+      final success = await _usecases.updateActiveProduct(
+        id: event.id,
+        isActive: 1,
+      );
+
+      if (success) {
+        final products = await _usecases.getAllProducts();
+
+        emit(CategoryState.success(
+          message: "Cập nhật sản phẩm thành công!",
+          products: products,
+        ));
+      } else {
+        emit(const CategoryState.error(message: "Cập nhật sản phẩm thất bại!"));
+      }
+    } catch (e) {
+      emit(CategoryState.error(message: "Lỗi khi cập nhật sản phẩm: $e"));
+    }
+  }
+
+  FutureOr<void> _handleDeactivateProduct(
+    _DeactivateProduct event,
+    Emitter<CategoryState> emit,
+  ) async {
+    emit(const CategoryState.loading());
+
+    try {
+      final success = await _usecases.updateActiveProduct(
+        id: event.id,
+        isActive: 0,
+      );
+
+      if (success) {
+        final products = await _usecases.getAllProducts();
+
+        emit(CategoryState.success(
+          message: "Cập nhật sản phẩm thành công!",
+          products: products,
+        ));
+      } else {
+        emit(const CategoryState.error(message: "Cập nhật sản phẩm thất bại!"));
+      }
+    } catch (e) {
+      emit(CategoryState.error(message: "Lỗi khi cập nhật sản phẩm: $e"));
     }
   }
 }

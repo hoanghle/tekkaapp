@@ -1,0 +1,235 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
+import 'package:tekka_flutter_project/core/constants/ui_values.dart';
+import 'package:tekka_flutter_project/features/person/logic/voucher/admin_voucher/admin_voucher_bloc.dart';
+import 'package:tekka_flutter_project/models/voucher/voucher.dart';
+import 'package:tekka_flutter_project/widgets/my_app_bar.dart';
+import 'package:tekka_flutter_project/widgets/my_button.dart';
+import 'package:tekka_flutter_project/widgets/my_voucher.dart';
+
+class VoucherManagementPage extends StatefulWidget {
+  const VoucherManagementPage({super.key});
+
+  @override
+  State<VoucherManagementPage> createState() => _VoucherManagementPageState();
+}
+
+class _VoucherManagementPageState extends State<VoucherManagementPage> {
+  @override
+  Widget build(BuildContext context) {
+    return BlocProvider(
+      create: (context) =>
+          AdminVoucherBloc()..add(const AdminVoucherEvent.started()),
+      child: Scaffold(
+        backgroundColor: AppColor.whiteColor,
+        appBar: const MyAppBar(),
+        body: Padding(
+          padding: AppPadding.pageHorizontalPadding,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text("Quản lý voucher".toUpperCase(),
+                  style: AppTextStyle.headerStyle),
+              const SizedBox(height: 24),
+              Expanded(
+                child: BlocConsumer<AdminVoucherBloc, AdminVoucherState>(
+                  listener: (context, state) {
+                    if (state is Error) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(
+                          content: Text(state.errorMessage),
+                        ),
+                      );
+                    }
+
+                    if (state is Loaded && state.message != null) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(
+                          content: Text(state.message!),
+                        ),
+                      );
+                    }
+                  },
+                  builder: (context, state) {
+                    if (state is Loading) {
+                      return const Center(
+                        child: CircularProgressIndicator(
+                          color: AppColor.primaryColor,
+                        ),
+                      );
+                    }
+                    return ListView.separated(
+                      separatorBuilder: (context, index) =>
+                          const SizedBox(height: 12),
+                      shrinkWrap: true,
+                      itemCount: state.vouchers.length,
+                      itemBuilder: (context, index) {
+                        final voucher = state.vouchers[index];
+                        return MyVoucher(
+                          isMentor: true,
+                          name: voucher.name,
+                          type: voucher.type,
+                          timeStart: voucher.timeStart,
+                          timeEnd: voucher.timeEnd,
+                          minOrderValue: voucher.minOrderValue,
+                          usedQuantity: voucher.userLimit,
+                          onEditTap: () {
+                            final res = {
+                              'bloc': context.read<AdminVoucherBloc>(),
+                              'voucher': voucher
+                            };
+                            context.pushNamed(
+                              'create-voucher-page',
+                              extra: res,
+                            );
+                          },
+                          onDeleteTap: () {
+                            _showWarningDialog(context, voucher);
+                          },
+                          onDetailedInfoTap: () {
+                            context.pushNamed('detail-voucher-page', extra: voucher);
+                          },
+                        );
+                      },
+                    );
+                  },
+                ),
+              ),
+              // MyVoucher(),
+            ],
+          ),
+        ),
+        bottomNavigationBar: Container(
+          height: 70,
+          width: double.infinity,
+          decoration: BoxDecoration(
+            color: const Color(0xffD1D1D6).withOpacity(0.2),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.grey.withOpacity(0.1),
+                spreadRadius: 2,
+                blurRadius: 2,
+                offset: const Offset(0, 2),
+              ),
+            ],
+          ),
+          child: BlocBuilder<AdminVoucherBloc, AdminVoucherState>(
+            builder: (context, state) {
+              return Center(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16.0),
+                  child: MyButton(
+                    width: double.infinity,
+                    label: "Tạo voucher mới",
+                    onTap: () {
+                      final res = {
+                        'bloc': context.read<AdminVoucherBloc>(),
+                        'voucher': null
+                      };
+                      context.pushNamed('create-voucher-page', extra: res);
+                    },
+                    height: 40,
+                  ),
+                ),
+              );
+            },
+          ),
+        ),
+      ),
+    );
+  }
+
+  void _showWarningDialog(
+    BuildContext context,
+    Voucher voucher,
+  ) {
+    final bloc = context.read<AdminVoucherBloc>();
+    showDialog(
+      context: context,
+      builder: (context) {
+        return BlocProvider.value(
+          value: bloc,
+          child: Dialog(
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(20.0),
+              side: const BorderSide(
+                color: AppColor.primaryColor,
+                width: 1.0,
+              ),
+            ),
+            insetPadding: AppPadding.pageHorizontalPadding,
+            child: Container(
+              padding: AppPadding.pageHorizontalPadding,
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(20.0),
+                color: Colors.white,
+              ),
+              child: BlocBuilder<AdminVoucherBloc, AdminVoucherState>(
+                builder: (context, state) {
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Align(
+                        alignment: Alignment.topRight,
+                        child: IconButton(
+                          icon: const Icon(Icons.close,
+                              color: AppColor.primaryColor),
+                          onPressed: () {
+                            Navigator.of(context).pop();
+                          },
+                        ),
+                      ),
+                      Center(
+                        child: Text(
+                          "CẢNH BÁO",
+                          style: AppTextStyle.contentStyle.copyWith(
+                            fontSize: 20,
+                            fontWeight: FontWeight.bold,
+                            color: AppColor.primaryColor,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 20.0),
+                      Text(
+                        "Bạn có chắc chắn muốn xóa voucher \"${voucher.name}\"?",
+                        style: AppTextStyle.contentStyle,
+                      ),
+                      const SizedBox(height: 24.0),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: MyButton(
+                              label: "Đồng ý",
+                              onTap: () {
+                                context.read<AdminVoucherBloc>().add(
+                                    AdminVoucherEvent.deleteVoucher(
+                                        id: voucher.id));
+                                Navigator.of(context).pop();
+                              },
+                            ),
+                          ),
+                          const SizedBox(width: 8.0),
+                          Expanded(
+                            child: MyButton(
+                              label: "Đóng",
+                              onTap: () {
+                                Navigator.of(context).pop();
+                              },
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 16.0),
+                    ],
+                  );
+                },
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+}

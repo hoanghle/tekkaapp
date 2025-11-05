@@ -1,4 +1,5 @@
 import 'package:tekka_flutter_project/core/configs/api/my_enviroment.dart';
+import 'package:tekka_flutter_project/core/constants/numbers.dart';
 
 class ApiUrls {
   static final ApiUrls _singleton = ApiUrls._internal();
@@ -15,6 +16,7 @@ class ApiUrls {
   Uri apiSendVerificationCode() => Uri.parse('$baseUrl/api/auth/send-verification-code');
   Uri apiRegister() => Uri.parse('$baseUrl/api/auth/register');
   Uri apiVerifyAccount() => Uri.parse('$baseUrl/api/auth/confirmed-verification-code');
+  Uri apiChangePassword() => Uri.parse('$baseUrl/api/auth/change-password');
 
   //category
   Uri apiCreateCategory() => Uri.parse("$baseUrl/api/category/create-category");
@@ -24,6 +26,8 @@ class ApiUrls {
   Uri apiAddAttributeToCategory() => Uri.parse("$baseUrl/api/category-attributes/bulk");
   Uri apiGetAttributesByCategory(int categoryId) => Uri.parse("$baseUrl/api/category-attributes/$categoryId");
   Uri apiUploadImage() => Uri.parse("$baseUrl/api/upload/upload-image/");
+  Uri apiUpdateCategory(int id) => Uri.parse("$baseUrl/api/category/update-category/$id");
+
   //product
   Uri apiGetAllProducts() => Uri.parse("$baseUrl/api/product/get-all-products");
   Uri apiGetProductById(int productId) => Uri.parse("$baseUrl/api/product/$productId");
@@ -37,9 +41,41 @@ class ApiUrls {
   Uri apiCreateVariant() => Uri.parse("$baseUrl/api/product-variants/");
   Uri apiCreateVariantsBulk() => Uri.parse("$baseUrl/api/product-variants/bulk");
   Uri apiUpdateVariantsBulk() => Uri.parse("$baseUrl/api/product-variants/bulk-update");
+  Uri apiUpdateActivityProduct(int productId) => Uri.parse("$baseUrl/api/product/update-product/$productId");
+  Uri apiGetProductsPagination({int limit = AppNumber.limitLoad, int page = 1, String search = "",}) 
+    => Uri.parse("$baseUrl/api/product/get-all-products-with-pagination?limit=$limit&page=$page&search=$search");
+
+  // attribute
+  Uri apiCreateAttribute() => Uri.parse("$baseUrl/api/attribute/create-attribute");
+  Uri apiUpdateAttribute(int id) => Uri.parse("$baseUrl/api/attribute/update-attribute/$id");
+
   //home
   Uri apiGetHomeProducts() => Uri.parse("$baseUrl/api/home/get-products");
   Uri apiGetHomeBanners() => Uri.parse("$baseUrl/api/home/get-banner");
   // user
   Uri apiGetProfileByToken() => Uri.parse('$baseUrl/api/user/get-profile-by-token');
+  Uri apiUpdateUserProfileById(int userId) => Uri.parse('$baseUrl/api/user/update-profile-by-id/$userId');
+  Uri apiGetAllUsers() => Uri.parse('$baseUrl/api/user/get-all-users');
+  Uri apiActivateUser(int userId) => Uri.parse('$baseUrl/api/user/activate-user/$userId');
+  Uri apiUnactivateUser(int userId) => Uri.parse('$baseUrl/api/user/unactivate-user/$userId');
+  Uri apiChangeRoleUser(int userId) => Uri.parse('$baseUrl/api/user/change-role/$userId');
+
+  // address
+  Uri apiGetProvinces() => Uri.parse("$baseUrl/api/location/get-provinces");
+  Uri apiGetDistricts(String provinceCode) => Uri.parse("$baseUrl/api/location/get-districts?provinceCode=$provinceCode");
+  Uri apiGetWards(String districtCode) => Uri.parse("$baseUrl/api/location/get-wards?districtCode=$districtCode");
+  Uri apiGetAddressesByUserId(int userId) => Uri.parse("$baseUrl/api/user/get-all-addresses/$userId");
+  Uri apiCreateAddress(int userId) => Uri.parse("$baseUrl/api/user/create-new-address/$userId");
+  Uri apiUpdateAddress(int addressId) => Uri.parse("$baseUrl/api/user/update-address/$addressId");
+  Uri apiDeleteAddress(int addressId) => Uri.parse("$baseUrl/api/user/delete-address/$addressId");
+
+  // voucher
+  Uri apiGetUserAvailableVouchers() => Uri.parse("$baseUrl/api/voucher/get-available-vouchers-for-user");
+  Uri apiGetAllVouchers() => Uri.parse("$baseUrl/api/voucher/get-all-vouchers");
+  Uri apiApplyVoucherByCode() => Uri.parse("$baseUrl/api/voucher/apply-voucher");
+  Uri apiAddVoucherByCode() => Uri.parse("$baseUrl/api/voucher/add-voucher");
+  Uri apiCreateVoucher() => Uri.parse("$baseUrl/api/voucher/create-voucher");
+  Uri apiUpdateVoucher(int voucherId) => Uri.parse("$baseUrl/api/voucher/update-voucher/$voucherId");
+  Uri apiDeleteVoucher(int voucherId) => Uri.parse("$baseUrl/api/voucher/delete-voucher/$voucherId");
+  Uri apiGetProductsInVoucher(int voucherId) => Uri.parse("$baseUrl/api/voucher/get-products-in-voucher/$voucherId");
 }

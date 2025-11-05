@@ -106,7 +106,7 @@ class _ProductPageState extends State<ProductPage> {
                         size: 34,
                       ),
                       onPressed: () {
-                        context.goNamed('product-manager-page');
+                        context.pushNamed('product-manager-page');
                       },
                     )
                   ],
