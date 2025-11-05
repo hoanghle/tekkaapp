@@ -37,6 +37,9 @@ class ApiUrls {
   Uri apiCreateVariant() => Uri.parse("$baseUrl/api/product-variants/");
   Uri apiCreateVariantsBulk() => Uri.parse("$baseUrl/api/product-variants/bulk");
   Uri apiUpdateVariantsBulk() => Uri.parse("$baseUrl/api/product-variants/bulk-update");
+  //home
+  Uri apiGetHomeProducts() => Uri.parse("$baseUrl/api/home/get-products");
+  Uri apiGetHomeBanners() => Uri.parse("$baseUrl/api/home/get-banner");
   // user
   Uri apiGetProfileByToken() => Uri.parse('$baseUrl/api/user/get-profile-by-token');
 }

@@ -23,6 +23,7 @@ import '../../../features/main/category/product_page/edit_attribute_to_product_p
 import '../../../features/main/category/product_page/edit_product_page.dart';
 import '../../../features/main/category/product_page/edit_variant_page.dart';
 import '../../../features/main/category/product_page/product_manager_page.dart';
+import '../../../features/main/home/bloc/home_bloc.dart';
 import '../../../models/product/product_model.dart';
 import '../../../models/product/product_temp_info.dart';
 
@@ -207,7 +208,12 @@ final GoRouter routers = GoRouter(
         GoRoute(
           name: 'home-page',
           path: '/home',
-          builder: (context, state) => const HomePage(),
+          builder: (context, state) => BlocProvider(
+            create: (context) => HomeBloc()
+              ..add(const HomeEvent.getHomeBanners())
+              ..add(const HomeEvent.fetchInitial()),
+            child: const HomePage(),
+          ),
         ),
         GoRoute(
           name: 'product-page',
