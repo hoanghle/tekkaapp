@@ -39,22 +39,15 @@ class CartUsecases {
         if (variantId != null) "variant_id": variantId,
         "quantity": quantity,
       };
-      
-      print("🛒 Adding to cart - Payload: $payload");
-      
+
       final Response response = await ApiService().post(
         ApiUrls().apiAddToCart(),
         payload,
       );
       
-      print("🛒 Response status: ${response.statusCode}");
-      print("🛒 Response body: ${response.body}");
-      
       final Map<String, dynamic> data = json.decode(response.body);
       final success = data["success"] == true;
-      
-      print("🛒 Add to cart success: $success");
-      
+
       return success;
     } catch (e) {
       print("❌ Error at addToCart usecase: $e");
