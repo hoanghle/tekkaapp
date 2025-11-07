@@ -42,12 +42,18 @@ class ApiUrls {
   Uri apiCreateVariantsBulk() => Uri.parse("$baseUrl/api/product-variants/bulk");
   Uri apiUpdateVariantsBulk() => Uri.parse("$baseUrl/api/product-variants/bulk-update");
   Uri apiUpdateActivityProduct(int productId) => Uri.parse("$baseUrl/api/product/update-product/$productId");
-  Uri apiGetProductsPagination({int limit = AppNumber.limitLoad, int page = 1, String search = "",}) 
-    => Uri.parse("$baseUrl/api/product/get-all-products-with-pagination?limit=$limit&page=$page&search=$search");
+  Uri apiGetProductsPagination({int limit = AppNumber.limitLoad, int page = 1, String search = "",})
+  => Uri.parse("$baseUrl/api/product/get-all-products-with-pagination?limit=$limit&page=$page&search=$search");
 
   // attribute
   Uri apiCreateAttribute() => Uri.parse("$baseUrl/api/attribute/create-attribute");
   Uri apiUpdateAttribute(int id) => Uri.parse("$baseUrl/api/attribute/update-attribute/$id");
+
+  //cart
+  Uri apiAddToCart() => Uri.parse("$baseUrl/api/cart/add-to-cart");
+  Uri apiGetCart(int userId) => Uri.parse("$baseUrl/api/cart/$userId");
+  Uri apiUpdateQuantity() => Uri.parse("$baseUrl/api/cart/update-quantity");
+  Uri apiDeleteCartItem(int itemId) => Uri.parse("$baseUrl/api/cart/remove-item/$itemId");
 
   //home
   Uri apiGetHomeProducts() => Uri.parse("$baseUrl/api/home/get-products");

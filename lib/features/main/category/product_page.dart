@@ -1,7 +1,9 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_svg/svg.dart';
 import 'package:go_router/go_router.dart';
+import '../../../core/constants/strings.dart';
 import '../../../core/constants/ui_values.dart';
 import '../../../models/category/category_model.dart';
 import '../../../widgets/my_search_button.dart';
@@ -93,22 +95,31 @@ class _ProductPageState extends State<ProductPage> {
                           child: Text('Thêm sản phẩm'),
                         ),
                       ],
-                      icon: const Icon(
-                        Icons.add_outlined,
-                        color: AppColor.primaryColor,
-                        size: 34,
+                      icon: SvgPicture.asset(
+                        AppString.addIcon,
+                        width: 34,
+                        height: 34,
+                        colorFilter: const ColorFilter.mode(
+                          AppColor.primaryColor,
+                          BlendMode.srcIn,
+                        ),
+                      ),
+                    ),                    InkWell(
+                      borderRadius: BorderRadius.circular(50),
+                      onTap: () => context.pushNamed('product-manager-page'),
+                      child: Padding(
+                        padding: const EdgeInsets.all(6),
+                        child: SvgPicture.asset(
+                          AppString.pencilIconSvg,
+                          width: 34,
+                          height: 34,
+                          colorFilter: const ColorFilter.mode(
+                            AppColor.primaryColor,
+                            BlendMode.srcIn,
+                          ),
+                        ),
                       ),
                     ),
-                    IconButton(
-                      icon: const Icon(
-                        Icons.edit_outlined,
-                        color: AppColor.primaryColor,
-                        size: 34,
-                      ),
-                      onPressed: () {
-                        context.pushNamed('product-manager-page');
-                      },
-                    )
                   ],
                 ),
                 const SizedBox(height: 8),

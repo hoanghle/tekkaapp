@@ -11,6 +11,6 @@ class Enviroment {
     if (isDev) {
       return 'http://10.0.2.2:8080'; // virtual machine
     }
-    return 'http://192.168.1.11:8080'; // your wifi IP address
+    return 'http://192.168.1.3:8080'; // your wifi IP address
   }
 }
