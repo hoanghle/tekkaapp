@@ -35,6 +35,8 @@ import 'package:tekka_flutter_project/models/role/user_role.dart';
 import 'package:tekka_flutter_project/models/user/user_model.dart';
 import 'package:tekka_flutter_project/models/voucher/voucher.dart';
 import 'package:tekka_flutter_project/widgets/my_bottom_nav_bar.dart';
+import '../../../features/main/cart/cart_page.dart';
+import '../../../features/main/cart/bloc/cart_bloc.dart';
 import '../../../features/main/category/category_page/add_attribute_to_category_page.dart';
 import '../../../features/main/category/product_page/add_attribute_to_product_page.dart';
 import '../../../features/main/category/product_page/add_product_variant_page.dart';
@@ -174,12 +176,27 @@ final GoRouter routers = GoRouter(
     GoRoute(
       name: 'product-detail-page',
       path: '/product-detail/:id',
-      builder: (context, state) => BlocProvider(
-        create: (context) => CategoryBloc()
-          ..add(CategoryEvent.getProductById(
-              int.parse(state.pathParameters['id']!))),
+      builder: (context, state) => MultiBlocProvider(
+        providers: [
+          BlocProvider(
+            create: (context) => CategoryBloc()
+              ..add(CategoryEvent.getProductById(
+                  int.parse(state.pathParameters['id']!))),
+          ),
+          BlocProvider(
+            create: (context) => CartBloc(),
+          ),
+        ],
         child: ProductDetailPage(id: int.parse(state.pathParameters['id']!)),
       ),
+    ),
+    GoRoute(
+      name: 'cart-page',
+      path: '/cart',
+      builder: (context, state) {
+        final userId = SessionData.mine?.id ?? 0;
+        return CartPage(userId: userId);
+      },
     ),
     ShellRoute(
       builder: (context, state, child) {
