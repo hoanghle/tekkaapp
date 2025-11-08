@@ -1,12 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 import 'package:tekka_flutter_project/widgets/product-detail/description.dart';
 import 'package:tekka_flutter_project/widgets/product-detail/overview.dart';
 import 'package:tekka_flutter_project/widgets/product-detail/specifications.dart';
 import '../../../core/constants/ui_values.dart';
+import '../../../core/services/session_data.dart';
 import '../../../widgets/header_action_buttons.dart';
 import '../../../widgets/product-detail/bottom_action.dart';
 import '../../../widgets/product-detail/recommend.dart';
+import '../../../widgets/product-detail/variant_selection_sheet.dart';
+import '../cart/bloc/cart_bloc.dart';
 import 'bloc/category_bloc.dart';
 
 class ProductDetailPage extends StatefulWidget {
@@ -151,23 +155,66 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
               right: 12,
               child: HeaderActionButtons(
                 onBack: () => Navigator.pop(context),
-                onCart: () => print('cart'),
+                onCart: () => context.pushNamed('cart-page'),
               ),
             ),
           ],
         ),
       
-        bottomNavigationBar: BottomAction(
-          onFavorite: () => ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Đã thêm vào yêu thích')),
-          ),
-          onAddToCart: () => ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Đã thêm vào giỏ hàng 🛒')),
-          ),
+        bottomNavigationBar: BlocBuilder<CategoryBloc, CategoryState>(
+          builder: (context, state) {
+            if (state is! ProductDetail) {
+              return const SizedBox.shrink();
+            }
+
+            final product = state.product;
+            final hasVariants = product.variants != null && product.variants!.isNotEmpty;
+
+            return BottomAction(
+              onFavorite: () => ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(content: Text('Đã thêm vào yêu thích')),
+              ),
+              onAddToCart: () {
+                final userId = SessionData.mine?.id ?? 0;
+                
+                if (hasVariants) {
+                  showModalBottomSheet(
+                    context: context,
+                    isScrollControlled: true,
+                    backgroundColor: Colors.transparent,
+                    builder: (sheetContext) => VariantSelectionSheet(
+                      variants: product.variants!,
+                      onVariantSelected: (variant, quantity) {
+                        context.read<CartBloc>().add(
+                          CartEvent.addToCart(
+                            productId: product.id,
+                            variantId: variant.id,
+                            quantity: quantity,
+                            userId: userId,
+                          ),
+                        );
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(content: Text('Đã thêm vào giỏ hàng')),
+                        );
+                      },
+                    ),
+                  );
+                } else {
+                  context.read<CartBloc>().add(
+                    CartEvent.addToCart(
+                      productId: product.id,
+                      quantity: 1,
+                      userId: userId,
+                    ),
+                  );
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(content: Text('Đã thêm vào giỏ hàng ')),
+                  );
+                }
+              },
+            );
+          },
         ),
-      
-      
-      
       ),
     );
   }

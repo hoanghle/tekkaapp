@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_svg/flutter_svg.dart';
+import 'package:flutter_svg/svg.dart';
 import 'package:go_router/go_router.dart';
 import '../../../core/constants/strings.dart';
 import '../../../core/constants/ui_values.dart';
@@ -97,25 +97,29 @@ class _ProductPageState extends State<ProductPage> {
                       ],
                       icon: SvgPicture.asset(
                         AppString.addIcon,
-                        color: AppColor.primaryColor,
                         width: 34,
                         height: 34,
-                        fit: BoxFit.contain,
+                        colorFilter: const ColorFilter.mode(
+                          AppColor.primaryColor,
+                          BlendMode.srcIn,
+                        ),
+                      ),
+                    ),                    InkWell(
+                      borderRadius: BorderRadius.circular(50),
+                      onTap: () => context.pushNamed('product-manager-page'),
+                      child: Padding(
+                        padding: const EdgeInsets.all(6),
+                        child: SvgPicture.asset(
+                          AppString.pencilIconSvg,
+                          width: 34,
+                          height: 34,
+                          colorFilter: const ColorFilter.mode(
+                            AppColor.primaryColor,
+                            BlendMode.srcIn,
+                          ),
+                        ),
                       ),
                     ),
-                    IconButton(
-                      icon: Image.asset(
-                        AppString.pencilIcon,
-                        width: 34,
-                        height: 34,
-                        fit: BoxFit.contain,
-                        color: AppColor.primaryColor, // nếu muốn đổi màu
-                      ),
-
-                      onPressed: () {
-                        context.pushNamed('product-manager-page');
-                      },
-                    )
                   ],
                 ),
                 const SizedBox(height: 8),

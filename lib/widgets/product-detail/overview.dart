@@ -118,7 +118,7 @@ class _OverviewState extends State<Overview> {
                       ),
                       child: Text(
                         '${_currentIndex + 1}/${widget.thumbnails.length}',
-                        style: const TextStyle(
+                        style: AppTextStyle.lableStyle.copyWith(
                           color: Colors.white,
                           fontSize: 12,
                           fontWeight: FontWeight.w500,
@@ -190,7 +190,7 @@ class _OverviewState extends State<Overview> {
                                       textAlign: TextAlign.center,
                                       maxLines: 2,
                                       overflow: TextOverflow.ellipsis,
-                                      style: TextStyle(
+                                      style: AppTextStyle.lableStyle.copyWith(
                                         fontSize: 12,
                                         color: isActive 
                                             ? AppColor.secondaryColor
