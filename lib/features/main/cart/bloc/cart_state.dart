@@ -8,5 +8,5 @@ class CartState with _$CartState {
     List<CartItem> items, {
     @Default({}) Set<int> selectedIds,
   }) = _Loaded;
-  const factory CartState.error(String message) = _Error;
+  const factory CartState.error(String message) = CartError;
 }

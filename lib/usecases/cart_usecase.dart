@@ -50,7 +50,7 @@ class CartUsecases {
 
       return success;
     } catch (e) {
-      print("❌ Error at addToCart usecase: $e");
+      print("Error at addToCart usecase: $e");
       rethrow;
     }
   }

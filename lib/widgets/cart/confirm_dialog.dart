@@ -4,20 +4,23 @@ import '../../core/constants/ui_values.dart';
 Future<bool> showConfirmDialog({
   required BuildContext context,
   String title = 'THÔNG BÁO',
-  String message = 'Bạn có chắc muốn xoá sản phẩm khỏi giỏ hàng không?',
+  required String message,
   String cancelText = 'Trở lại',
-  String confirmText = 'Xoá',
+  String confirmText = 'Đồng ý',
+  Color confirmColor = AppColor.primaryColor,
+  Color cancelColor = AppColor.primaryColor,
+  bool barrierDismissible = false,
 }) async {
   final result = await showDialog<bool>(
     context: context,
-    barrierDismissible: false,
+    barrierDismissible: barrierDismissible,
     builder: (ctx) {
       return Dialog(
         backgroundColor: AppColor.whiteColor,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(14),
-          side: const BorderSide(
-            color: AppColor.primaryColor,
+          side: BorderSide(
+            color: confirmColor,
             width: 0.8,
           ),
         ),
@@ -32,7 +35,7 @@ Future<bool> showConfirmDialog({
                 style: AppTextStyle.montStyle.copyWith(
                   fontSize: 18,
                   fontWeight: FontWeight.bold,
-                  color: AppColor.primaryColor,
+                  color: confirmColor,
                 ),
               ),
               const SizedBox(height: 16),
@@ -51,8 +54,8 @@ Future<bool> showConfirmDialog({
                     child: OutlinedButton(
                       onPressed: () => Navigator.pop(ctx, false),
                       style: OutlinedButton.styleFrom(
-                        side: const BorderSide(
-                          color: AppColor.primaryColor,
+                        side: BorderSide(
+                          color: cancelColor,
                           width: 0.5,
                         ),
                         shape: RoundedRectangleBorder(
@@ -64,7 +67,7 @@ Future<bool> showConfirmDialog({
                       child: Text(
                         cancelText,
                         style: AppTextStyle.montStyle.copyWith(
-                          color: AppColor.primaryColor,
+                          color: cancelColor,
                           fontWeight: FontWeight.w600,
                         ),
                       ),
@@ -75,7 +78,7 @@ Future<bool> showConfirmDialog({
                     child: ElevatedButton(
                       onPressed: () => Navigator.pop(ctx, true),
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: AppColor.primaryColor,
+                        backgroundColor: confirmColor,
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(8),
                         ),
