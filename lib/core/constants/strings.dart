@@ -16,5 +16,6 @@ class AppString {
   static const String pencilIcon = "assets/images/pencil_icon.png";
   static const String personIcon = "assets/svg/person_icon.svg";
   static const String userDefaultAvatar = "assets/images/user_default_image.png";
-
+  static const String cartIcon = "assets/svg/cart_icon.svg";
+  static const String addIcon = "assets/svg/add_icon.svg";
 }

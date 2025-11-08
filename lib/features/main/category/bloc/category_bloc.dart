@@ -71,6 +71,8 @@ class CategoryBloc extends Bloc<CategoryEvent, CategoryState> {
     try {
       final categories = await _usecases.getAllCategories();
       final products = await _usecases.getAllProducts();
+      print('Categories loaded: ${categories.length}');
+      print('Products loaded: ${products.length}');
 
       final parentCategories = categories
           .where((c) => c.parentId == null || c.parentId == 0)
