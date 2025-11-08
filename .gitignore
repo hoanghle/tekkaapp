@@ -54,3 +54,5 @@ android/app/src/main/AndroidManifest.xml
 /linux/
 /macos/
 /windows/
+
+lib/core/configs/api/my_enviroment.dart
