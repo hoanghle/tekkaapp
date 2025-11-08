@@ -1,6 +1,8 @@
 import 'dart:ui';
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/svg.dart';
 import '../../core/constants/ui_values.dart';
+import '../core/constants/strings.dart';
 
 class HeaderActionButtons extends StatelessWidget {
   final VoidCallback? onBack;
@@ -29,20 +31,37 @@ class HeaderActionButtons extends StatelessWidget {
         children: [
           if (showBack)
             _CircleGlassButton(
-              icon: Icons.arrow_back_outlined,
+              icon: Image.asset(
+                AppString.arrowLeft,
+                width: 20,
+                height: 20,
+                fit: BoxFit.contain,
+              ),
               onTap: onBack ?? () => Navigator.of(context).pop(),
             ),
           Row(
             children: [
               if (showCart)
                 _CircleGlassButton(
-                  icon: Icons.shopping_cart_outlined,
+                  icon: SvgPicture.asset(
+                    AppString.cartIcon,
+                    width: 20,
+                    height: 20,
+                    color: AppColor.primaryColor,
+                    fit: BoxFit.contain,
+                  ),
                   onTap: onCart,
                 ),
               if (showNotification) ...[
                 const SizedBox(width: 10),
                 _CircleGlassButton(
-                  icon: Icons.notifications_none_outlined,
+                  icon: SvgPicture.asset(
+                    AppString.notiIcon,
+                    width: 20,
+                    height: 20,
+                    color: AppColor.primaryColor,
+                    fit: BoxFit.contain,
+                  ),
                   onTap: onNotification,
                 ),
               ],
@@ -55,7 +74,7 @@ class HeaderActionButtons extends StatelessWidget {
 }
 
 class _CircleGlassButton extends StatelessWidget {
-  final IconData icon;
+  final Widget icon;
   final VoidCallback? onTap;
 
   const _CircleGlassButton({required this.icon, this.onTap});
@@ -78,10 +97,10 @@ class _CircleGlassButton extends StatelessWidget {
               ),
             ),
             padding: const EdgeInsets.all(8),
-            child: Icon(
-              icon,
-              color: AppColor.primaryColor,
-              size: 28,
+            child: SizedBox(
+              width: 28,
+              height: 28,
+              child: icon,
             ),
           ),
         ),

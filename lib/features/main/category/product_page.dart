@@ -1,7 +1,9 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
+import '../../../core/constants/strings.dart';
 import '../../../core/constants/ui_values.dart';
 import '../../../models/category/category_model.dart';
 import '../../../widgets/my_search_button.dart';
@@ -93,18 +95,23 @@ class _ProductPageState extends State<ProductPage> {
                           child: Text('Thêm sản phẩm'),
                         ),
                       ],
-                      icon: const Icon(
-                        Icons.add_outlined,
+                      icon: SvgPicture.asset(
+                        AppString.addIcon,
                         color: AppColor.primaryColor,
-                        size: 34,
+                        width: 34,
+                        height: 34,
+                        fit: BoxFit.contain,
                       ),
                     ),
                     IconButton(
-                      icon: const Icon(
-                        Icons.edit_outlined,
-                        color: AppColor.primaryColor,
-                        size: 34,
+                      icon: Image.asset(
+                        AppString.pencilIcon,
+                        width: 34,
+                        height: 34,
+                        fit: BoxFit.contain,
+                        color: AppColor.primaryColor, // nếu muốn đổi màu
                       ),
+
                       onPressed: () {
                         context.pushNamed('product-manager-page');
                       },

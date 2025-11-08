@@ -108,10 +108,10 @@ class _HomePageState extends State<HomePage> {
                         },
                       ),
                       const SizedBox(height: 24),
-                      const Text(
-                        'Danh sách sản phẩm thử:',
-                        style: TextStyle(
-                          fontSize: 16,
+                      Text(
+                        'Sản phẩm nổi bật',
+                        style: AppTextStyle.montStyle.copyWith(
+                          fontSize: 22,
                           fontWeight: FontWeight.bold,
                         ),
                       ),
