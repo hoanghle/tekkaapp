@@ -1,14 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import 'package:tekka_flutter_project/widgets/my_area_text_field.dart';
 import '../../../../core/constants/ui_values.dart';
 import '../../../../models/attribute/attribute_model.dart';
 import '../../../../models/product/product_temp_info.dart';
 import '../../../../widgets/my_app_bar.dart';
-import '../../../../widgets/my_back_header.dart';
 import '../../../../widgets/my_button.dart';
 import '../../../../widgets/my_select_button.dart';
-import '../../../../widgets/my_text_field.dart';
 import '../bloc/category_bloc.dart';
 
 class AddAttributeToProductPage extends StatefulWidget {
@@ -49,14 +48,10 @@ class _AddAttributeToProductPageState extends State<AddAttributeToProductPage> {
     return Scaffold(
       backgroundColor: AppColor.whiteColor,
       resizeToAvoidBottomInset: false,
-      appBar: const MyAppBar(
-        title: "Thêm thông số kỹ thuật",
-      ),
+      appBar: const MyAppBar(),
       body: SafeArea(
         child: BlocListener<CategoryBloc, CategoryState>(
-          listener: (context, state) {
-
-          },
+          listener: (context, state) {},
           child: BlocBuilder<CategoryBloc, CategoryState>(
             builder: (context, state) {
               if (state is Loading) {
@@ -73,10 +68,14 @@ class _AddAttributeToProductPageState extends State<AddAttributeToProductPage> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
+                    Text(
+                      "Thêm thông số kỹ thuật".toUpperCase(),
+                      style: AppTextStyle.headerStyle,
+                    ),
+                    const SizedBox(height: 16),
                     Expanded(
                       child: SingleChildScrollView(
                         physics: const BouncingScrollPhysics(),
-                        padding: AppPadding.pageHorizontalPadding,
                         child: Column(
                           children: attributes.map((attr) {
                             _controllers.putIfAbsent(
@@ -98,9 +97,10 @@ class _AddAttributeToProductPageState extends State<AddAttributeToProductPage> {
                                   ),
                                   const SizedBox(height: 8),
                                   if (isSelected)
-                                    MyTextField(
+                                    MyAreaTextField(
                                       controller: _controllers[attr.id],
                                       label: "Nhập giá trị cho ${attr.name}",
+                                      maxLines: 3,
                                     ),
                                 ],
                               ),
@@ -118,7 +118,6 @@ class _AddAttributeToProductPageState extends State<AddAttributeToProductPage> {
                           label: "Hoàn tất",
                           onTap: () {
                             final bloc = context.read<CategoryBloc>();
-                            final temp = widget.tempInfo!;
                             final state = bloc.state;
                             List<int> selectedIds = [];
                             if (state is LoadedAttributes) {

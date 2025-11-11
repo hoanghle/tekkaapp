@@ -91,7 +91,7 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
                             thumbnailPrices: allPrices,
                             name: p.name,
                             price: displayPrice,
-                            discount: p.discount ?? 0,
+                            discount: p.discount,
                             rating: 4.8,
                             reviewsCount: 50,
                             soldText: (p.totalSold ?? 0).toString(),

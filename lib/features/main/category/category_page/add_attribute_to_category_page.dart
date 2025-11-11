@@ -5,7 +5,6 @@ import 'package:tekka_flutter_project/core/constants/ui_values.dart';
 import 'package:tekka_flutter_project/widgets/my_select_button.dart';
 
 import '../../../../widgets/my_app_bar.dart';
-import '../../../../widgets/my_back_header.dart';
 import '../../../../widgets/my_button.dart';
 import '../../../../widgets/my_search_button.dart';
 import '../bloc/category_bloc.dart';
@@ -49,7 +48,7 @@ class _AddAttributeToCategoryPageState
           listenWhen: (previous, current) => current is Success || current is Error,
           listener: (context, state) {
             if (state is Success) {
-              context.goNamed('home-page');
+              context.goNamed('product-page');
             }
             if (state is Error) {
               ScaffoldMessenger.of(context).showSnackBar(
@@ -59,7 +58,6 @@ class _AddAttributeToCategoryPageState
           },
           child: Column(
             children: [
-
               const SizedBox(height: 24.0),
               Padding(
                 padding: AppPadding.pageHorizontalPadding,
@@ -145,11 +143,9 @@ class _AddAttributeToCategoryPageState
                 ),
               ),
               const SizedBox(height: 20),
-
             ],
           ),
         ),
-
     );
   }
 }

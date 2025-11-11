@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
 import 'package:tekka_flutter_project/core/constants/strings.dart';
 import 'package:tekka_flutter_project/widgets/my_button.dart';
@@ -43,11 +44,33 @@ class _ProductManagerPageState extends State<ProductManagerPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColor.whiteColor,
-      appBar: const MyAppBar(
-        title: "Quản lý sản phẩm",
+      appBar: MyAppBar(
+        actions: [
+          Padding(
+            padding: const EdgeInsets.only(right: 16.0),
+            child: GestureDetector(
+              onTap: () => context.push('/product-flow/create'),
+              child: SvgPicture.asset(
+                AppString.addIcon,
+                width: 24,
+                height: 24,
+                colorFilter: const ColorFilter.mode(
+                  AppColor.primaryColor,
+                  BlendMode.srcIn,
+                ),
+              ),
+            ),
+          ),
+        ],
       ),
       body: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          Padding(
+            padding: AppPadding.pageHorizontalPadding,
+            child: Text("Quản lý sản phẩm".toUpperCase(),
+                style: AppTextStyle.headerStyle),
+          ),
           const SizedBox(height: 16),
           Padding(
             padding: AppPadding.pageHorizontalPadding,
@@ -62,7 +85,6 @@ class _ProductManagerPageState extends State<ProductManagerPage> {
               },
             ),
           ),
-          const SizedBox(height: 16),
           Expanded(
             child: ValueListenableBuilder<TextEditingValue>(
               valueListenable: _searchController,

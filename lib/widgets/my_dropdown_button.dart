@@ -70,7 +70,7 @@ class _MyDropdownButtonState<T> extends State<MyDropdownButton<T>> {
             child: DropdownButton<T>(
               value: widget.value,
               isExpanded: true,
-              hint: Text("Chọn ${widget.label.toLowerCase()}"),
+              hint: Text(widget.label, style: AppTextStyle.montStyle),
               items: widget.items,
               onChanged: widget.isReadOnly ? null : widget.onChanged,
               icon: const Icon(Icons.arrow_drop_down, color: AppColor.primaryColor),
