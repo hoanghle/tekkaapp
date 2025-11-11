@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:go_router/go_router.dart';
+import 'package:tekka_flutter_project/core/services/session_data.dart';
+import 'package:tekka_flutter_project/models/role/user_role.dart';
 import '../../../core/constants/strings.dart';
 import '../../../core/constants/ui_values.dart';
 import '../../../models/category/category_model.dart';
@@ -41,7 +43,6 @@ class _ProductPageState extends State<ProductPage> {
   @override
   Widget build(BuildContext context) {
     final Size myScreen = MediaQuery.of(context).size;
-    final double topPadding = MediaQuery.of(context).padding.top;
     return Scaffold(
       backgroundColor: AppColor.whiteColor,
       body: BlocBuilder<CategoryBloc, CategoryState>(
@@ -68,58 +69,74 @@ class _ProductPageState extends State<ProductPage> {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    PopupMenuButton<String>(
-                      color: AppColor.whiteColor,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12.0),
-                        side: const BorderSide(
-                          color: AppColor.primaryColor,
-                          width: 0.8,
+                    if (SessionData.mine?.role == UserRole.admin)
+                      PopupMenuButton<String>(
+                        color: AppColor.whiteColor,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12.0),
+                          side: const BorderSide(
+                            color: AppColor.primaryColor,
+                            width: 0.8,
+                          ),
                         ),
-                      ),
-                      offset: const Offset(40, 25),
-                      onSelected: (value) {
-                        if (value == 'category') {
-                          context.goNamed('create-category-page');
-                        } else if (value == 'product') {
-                          context.go('/product-flow/create');
-                        }
-                      },
-                      itemBuilder: (_) => const [
-                        PopupMenuItem(
-                          value: 'category',
-                          child: Text('Thêm danh mục'),
-                        ),
-                        PopupMenuItem(
-                          value: 'product',
-                          child: Text('Thêm sản phẩm'),
-                        ),
-                      ],
-                      icon: SvgPicture.asset(
-                        AppString.addIcon,
-                        width: 34,
-                        height: 34,
-                        colorFilter: const ColorFilter.mode(
-                          AppColor.primaryColor,
-                          BlendMode.srcIn,
-                        ),
-                      ),
-                    ),                    InkWell(
-                      borderRadius: BorderRadius.circular(50),
-                      onTap: () => context.pushNamed('product-manager-page'),
-                      child: Padding(
-                        padding: const EdgeInsets.all(6),
-                        child: SvgPicture.asset(
-                          AppString.pencilIconSvg,
-                          width: 34,
-                          height: 34,
-                          colorFilter: const ColorFilter.mode(
-                            AppColor.primaryColor,
-                            BlendMode.srcIn,
+                        offset: const Offset(40, 25),
+                        onSelected: (value) {
+                          if (value == 'category') {
+                            context.pushNamed('create-category-page');
+                          } else if (value == 'product') {
+                            context.push('/product-flow/create');
+                          }
+                        },
+                        itemBuilder: (_) => const [
+                          PopupMenuItem(
+                            value: 'category',
+                            child: Center(
+                              child: Text(
+                                'Thêm danh mục',
+                                style: AppTextStyle.contentStyle,
+                              ),
+                            ),
+                          ),
+                          PopupMenuItem(
+                            value: 'product',
+                            child: Center(
+                              child: Text(
+                                'Thêm sản phẩm',
+                                style: AppTextStyle.contentStyle,
+                              ),
+                            ),
+                          ),
+                        ],
+                        icon: Padding(
+                          padding: const EdgeInsets.only(left: 8.0),
+                          child: SvgPicture.asset(
+                            AppString.addIcon,
+                            width: 24,
+                            height: 24,
+                            colorFilter: const ColorFilter.mode(
+                              AppColor.primaryColor,
+                              BlendMode.srcIn,
+                            ),
                           ),
                         ),
                       ),
-                    ),
+                    if (SessionData.mine?.role == UserRole.admin)
+                      InkWell(
+                        borderRadius: BorderRadius.circular(50),
+                        onTap: () => context.pushNamed('product-manager-page'),
+                        child: Padding(
+                          padding: const EdgeInsets.only(right: 16),
+                          child: SvgPicture.asset(
+                            AppString.pencilIconSvg,
+                            width: 24,
+                            height: 24,
+                            colorFilter: const ColorFilter.mode(
+                              AppColor.primaryColor,
+                              BlendMode.srcIn,
+                            ),
+                          ),
+                        ),
+                      ),
                   ],
                 ),
                 const SizedBox(height: 8),
@@ -134,62 +151,65 @@ class _ProductPageState extends State<ProductPage> {
                     ),
                   ),
                 ),
-                const SizedBox(height: 12),
-                SizedBox(
-                  height: 40,
-                  child: ListView.separated(
-                    key: const PageStorageKey('category_list'),
-                    controller: _categoryScrollController,
-                    scrollDirection: Axis.horizontal,
-                    itemCount: allCategories.length,
-                    separatorBuilder: (_, __) => const SizedBox(width: 8),
-                    itemBuilder: (context, index) {
-                      final category = allCategories[index];
-                      final isSelected = category.id == -1
-                          ? selectedParentId == null
-                          : (category.id == selectedParentId ||
-                              category.id == selectedChildId);
+                const SizedBox(height: 24),
+                Padding(
+                  padding: AppPadding.pageHorizontalPadding,
+                  child: SizedBox(
+                    height: 40,
+                    child: ListView.separated(
+                      key: const PageStorageKey('category_list'),
+                      controller: _categoryScrollController,
+                      scrollDirection: Axis.horizontal,
+                      itemCount: allCategories.length,
+                      separatorBuilder: (_, __) => const SizedBox(width: 8),
+                      itemBuilder: (context, index) {
+                        final category = allCategories[index];
+                        final isSelected = category.id == -1
+                            ? selectedParentId == null
+                            : (category.id == selectedParentId ||
+                                category.id == selectedChildId);
 
-                      return GestureDetector(
-                        onTap: () {
-                          if (category.id == -1) {
-                            context
-                                .read<CategoryBloc>()
-                                .add(const CategoryEvent.getAllProducts());
-                          } else {
-                            context.read<CategoryBloc>().add(
-                                CategoryEvent.getProductsByCategory(
-                                    category.id));
-                          }
-                        },
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(
-                              horizontal: 16, vertical: 8),
-                          decoration: BoxDecoration(
-                            color: isSelected
-                                ? AppColor.primaryColor
-                                : AppColor.secondaryColor,
-                            borderRadius: BorderRadius.circular(20),
-                          ),
-                          child: Center(
-                            child: Text(
-                              category.name,
-                              style: AppTextStyle.montStyle.copyWith(
-                                color: isSelected
-                                    ? AppColor.whiteColor
-                                    : AppColor.blackColor,
-                                fontWeight: isSelected
-                                    ? FontWeight.w600
-                                    : FontWeight.w400,
+                        return GestureDetector(
+                          onTap: () {
+                            if (category.id == -1) {
+                              context
+                                  .read<CategoryBloc>()
+                                  .add(const CategoryEvent.getAllProducts());
+                            } else {
+                              context.read<CategoryBloc>().add(
+                                  CategoryEvent.getProductsByCategory(
+                                      category.id));
+                            }
+                          },
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 16, vertical: 8),
+                            decoration: BoxDecoration(
+                              color: isSelected
+                                  ? AppColor.primaryColor
+                                  : AppColor.secondaryColor,
+                              borderRadius: BorderRadius.circular(20),
+                            ),
+                            child: Center(
+                              child: Text(
+                                category.name,
+                                style: AppTextStyle.montStyle.copyWith(
+                                  color: isSelected
+                                      ? AppColor.whiteColor
+                                      : AppColor.blackColor,
+                                  fontWeight: isSelected
+                                      ? FontWeight.w600
+                                      : FontWeight.w400,
+                                ),
                               ),
                             ),
                           ),
-                        ),
-                      );
-                    },
+                        );
+                      },
+                    ),
                   ),
                 ),
-                const SizedBox(height: 12),
+                const SizedBox(height: 16),
                 if (selectedParentId != null && selectedParentId != -1)
                   Builder(
                     builder: (context) {
@@ -265,6 +285,7 @@ class _ProductPageState extends State<ProductPage> {
                           : const SizedBox(height: 12);
                     },
                   ),
+                const SizedBox(height: 8),
                 Padding(
                   padding: AppPadding.pageHorizontalPadding,
                   child: MySearchField(
@@ -308,7 +329,6 @@ class _ProductPageState extends State<ProductPage> {
                     },
                   ),
                 ),
-                const SizedBox(height: 10),
                 Expanded(
                   child: Stack(
                     children: [
@@ -324,7 +344,7 @@ class _ProductPageState extends State<ProductPage> {
 
                         return GridView.builder(
                           padding: const EdgeInsets.symmetric(
-                              horizontal: 16, vertical: 8),
+                              horizontal: 16, vertical: 4),
                           gridDelegate:
                               const SliverGridDelegateWithFixedCrossAxisCount(
                             crossAxisCount: 2,

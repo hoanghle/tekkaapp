@@ -12,7 +12,6 @@ class ApiService {
 
   static void authorizeHeader(String token) {
     _header["Authorization"] = "Bearer $token";
-    print("Current headers: ${ApiService._header}");
 
   }
 

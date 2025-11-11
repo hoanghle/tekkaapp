@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
-import 'package:tekka_flutter_project/widgets/my_back_header.dart';
 import 'package:tekka_flutter_project/widgets/my_button.dart';
 import 'package:tekka_flutter_project/widgets/my_text_field.dart';
 
@@ -24,96 +23,106 @@ class _CreateCategoryPageState extends State<CreateCategoryPage> {
   Widget build(BuildContext context) {
     final Size myScreen = MediaQuery.of(context).size;
     return Scaffold(
-        resizeToAvoidBottomInset: false,
-        backgroundColor: AppColor.whiteColor,
-        appBar: const MyAppBar(
-          title: "Thêm danh mục",
-        ),
-        body: BlocListener<CategoryBloc, CategoryState>(
-          listenWhen: (previous, current) => current is CreatedCategory || current is Error,
-          listener: (context, state) {
-            if (state is CreatedCategory) {
-              final parentId = state.parentId ?? 0;
-              context.goNamed(
-                'add-attribute-to-category-page',
-                pathParameters: {'id': state.categoryId.toString()},
-                queryParameters: {'parentId': parentId.toString()},
-              );
-            }
-            if (state is Error) {
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(content: Text(state.message)),
-              );
-            }
-          },
-          child: Column(
-            children: [
-              Padding(
-                padding: AppPadding.pageHorizontalPadding,
-                child: BlocBuilder<CategoryBloc, CategoryState>(
-                  builder: (context, state) {
-                    if (state is Loading) {
-                      return const Center(child: CircularProgressIndicator());
-                    }
+      resizeToAvoidBottomInset: false,
+      backgroundColor: AppColor.whiteColor,
+      appBar: const MyAppBar(),
+      body: BlocListener<CategoryBloc, CategoryState>(
+        listenWhen: (previous, current) =>
+            current is CreatedCategory || current is Error,
+        listener: (context, state) {
+          if (state is CreatedCategory) {
+            final parentId = state.parentId ?? 0;
+            context.goNamed(
+              'add-attribute-to-category-page',
+              pathParameters: {'id': state.categoryId.toString()},
+              queryParameters: {'parentId': parentId.toString()},
+            );
+          }
+          if (state is Error) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(content: Text(state.message)),
+            );
+          }
+        },
+        child: Column(
+          children: [
+            Padding(
+              padding: AppPadding.pageHorizontalPadding,
+              child: BlocBuilder<CategoryBloc, CategoryState>(
+                builder: (context, state) {
+                  if (state is Loading) {
+                    return const Center(child: CircularProgressIndicator());
+                  }
 
-                    final categories = state.categories ?? [];
-                    final parentCats = state.parentCategories ?? [];
-                    final selectedParentId = state.selectedParentId;
+                  final parentCats = state.parentCategories ?? [];
+                  final selectedParentId = state.selectedParentId;
 
-                    return Column(
-                      mainAxisAlignment: MainAxisAlignment.start,
-                      crossAxisAlignment: CrossAxisAlignment.center,
-                      children: [
-                        const SizedBox(height: 32.0),
-                        MyTextField(
-                          controller: _nameController,
-                          label: "Nhập tên danh mục",
-                          keyBoardType: TextInputType.text,
-                          errorText: state.nameError,
-                        ),
-                        const SizedBox(height: 24.0),
-                        MyDropdownButton<int>(
-                          label: "Danh mục cha",
-                          value: selectedParentId,
-                          items: [
-                            const DropdownMenuItem(
-                              value: null,
-                              child: Text("Không có (danh mục gốc)"),
-                            ),
-                            ...parentCats.map(
-                                  (cat) => DropdownMenuItem(
-                                value: cat.id,
-                                child: Text(cat.name),
+                  return Column(
+                    mainAxisAlignment: MainAxisAlignment.start,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        "Thêm danh mục".toUpperCase(),
+                        style: AppTextStyle.headerStyle,
+                      ),
+                      const SizedBox(height: 24.0),
+                      MyTextField(
+                        controller: _nameController,
+                        label: "Nhập tên danh mục",
+                        keyBoardType: TextInputType.text,
+                        errorText: state.nameError,
+                      ),
+                      const SizedBox(height: 24.0),
+                      MyDropdownButton<int>(
+                        label: "Danh mục cha",
+                        value: selectedParentId,
+                        items: [
+                          DropdownMenuItem(
+                            value: null,
+                            child: Text(
+                              "Không có (danh mục gốc)",
+                              style: AppTextStyle.contentStyle.copyWith(
+                                color: Colors.grey,
                               ),
                             ),
-                          ],
-                          onChanged: (value) {
-                            context.read<CategoryBloc>().add(
-                              CategoryEvent.parentChanged(value),
-                            );
-                          },
-                        ),
-                        const SizedBox(height: 32.0),
-                        MyButton(
+                          ),
+                          ...parentCats.map(
+                            (cat) => DropdownMenuItem(
+                              value: cat.id,
+                              child: Text(cat.name,
+                                  style: AppTextStyle.contentStyle),
+                            ),
+                          ),
+                        ],
+                        onChanged: (value) {
+                          context
+                              .read<CategoryBloc>()
+                              .add(CategoryEvent.parentChanged(value));
+                        },
+                      ),
+                      const SizedBox(height: 64.0),
+                      Center(
+                        child: MyButton(
                           width: myScreen.width * 0.45,
                           label: "Thêm",
                           onTap: () {
                             context.read<CategoryBloc>().add(
-                              CategoryEvent.createCategory(
-                                name: _nameController.text,
-                                parentId: selectedParentId,
-                              ),
-                            );
+                                  CategoryEvent.createCategory(
+                                    name: _nameController.text,
+                                    parentId: selectedParentId,
+                                  ),
+                                );
                           },
                         ),
-                      ],
-                    );
-                  },
-                ),
+                      ),
+                    ],
+                  );
+                },
               ),
-            ],
-          ),
+            ),
+          ],
         ),
-      );
+      ),
+    );
   }
 }

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import 'package:tekka_flutter_project/widgets/my_area_text_field.dart';
 import '../../../../core/constants/ui_values.dart';
 import '../../../../models/attribute/attribute_model.dart';
 import '../../../../models/product/product_model.dart';
@@ -168,9 +169,10 @@ class _EditAttributeToProductPageState
                                     ),
                                   const SizedBox(height: 8),
                                   if (isSelected)
-                                    MyTextField(
+                                    MyAreaTextField(
                                       controller: _controllers[attr.id],
                                       label: "Nhập giá trị cho ${attr.name}",
+                                      maxLines: 5,
                                     ),
                                 ],
                               ),

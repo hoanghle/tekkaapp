@@ -5,7 +5,6 @@ import 'package:image_picker/image_picker.dart';
 import '../../../../core/constants/ui_values.dart';
 import '../../../../models/product/product_temp_info.dart';
 import '../../../../widgets/my_app_bar.dart';
-import '../../../../widgets/my_back_header.dart';
 import '../../../../widgets/my_button.dart';
 import '../../../../widgets/my_dropdown_button.dart';
 import '../bloc/category_bloc.dart';
@@ -33,13 +32,11 @@ class _AddProductVariantPageContent extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final Size screen = MediaQuery.of(context).size;
-    final availableAttributes = tempInfo.tempAttributes ?? [];
+    final availableAttributes = tempInfo.tempAttributes;
 
     return Scaffold(
       backgroundColor: AppColor.whiteColor,
-      appBar: const MyAppBar(
-        title: "Tạo phân loại",
-      ),
+      appBar: const MyAppBar(),
       resizeToAvoidBottomInset: true,
       body: BlocConsumer<VariantBloc, VariantState>(
         listener: (context, state) {
@@ -49,16 +46,18 @@ class _AddProductVariantPageContent extends StatelessWidget {
             );
           } else if (state is VariantSuccess) {
             context.read<CategoryBloc>().add(
-              CategoryEvent.saveTempVariants(variants: state.generatedVariants),
-            );
-            
+                  CategoryEvent.saveTempVariants(
+                      variants: state.generatedVariants),
+                );
+
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(
-                content: Text('Đã lưu ${state.generatedVariants.length} phân loại tạm thời'),
+                content: Text(
+                    'Đã lưu ${state.generatedVariants.length} phân loại tạm thời'),
                 backgroundColor: Colors.green,
               ),
             );
-            
+
             Navigator.of(context).pop();
           } else if (state is VariantError) {
             ScaffoldMessenger.of(context).showSnackBar(
@@ -71,6 +70,11 @@ class _AddProductVariantPageContent extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
+                Padding(
+                  padding: AppPadding.pageHorizontalPadding,
+                  child: Text("Tạo phân loại".toUpperCase(),
+                      style: AppTextStyle.headerStyle),
+                ),
                 const SizedBox(height: 15),
                 Expanded(
                   child: SingleChildScrollView(
@@ -101,7 +105,8 @@ class _AddProductVariantPageContent extends StatelessWidget {
                   padding: const EdgeInsets.all(16),
                   child: state is VariantLoading
                       ? const Center(child: CircularProgressIndicator())
-                      : state is VariantLoaded && state.generatedVariants.isNotEmpty
+                      : state is VariantLoaded &&
+                              state.generatedVariants.isNotEmpty
                           ? Center(
                               child: MyButton(
                                 width: screen.width * 0.45,
@@ -109,8 +114,9 @@ class _AddProductVariantPageContent extends StatelessWidget {
                                 onTap: () {
                                   final productId = tempInfo.productId ?? 0;
                                   context.read<VariantBloc>().add(
-                                    VariantEvent.submitVariants(productId: productId),
-                                  );
+                                        VariantEvent.submitVariants(
+                                            productId: productId),
+                                      );
                                 },
                               ),
                             )
@@ -144,7 +150,6 @@ class _AddProductVariantPageContent extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 12),
-
         _buildAttributeDropdown(
           context: context,
           slot: 1,
@@ -153,9 +158,7 @@ class _AddProductVariantPageContent extends StatelessWidget {
           attributeSlots: attributeSlots,
           attributeInputs: attributeInputs,
         ),
-
         const SizedBox(height: 16),
-
         _buildAttributeDropdown(
           context: context,
           slot: 2,
@@ -164,9 +167,7 @@ class _AddProductVariantPageContent extends StatelessWidget {
           attributeSlots: attributeSlots,
           attributeInputs: attributeInputs,
         ),
-
         const SizedBox(height: 24),
-
         if (attributeSlots.isNotEmpty)
           Center(
             child: MyButton(
@@ -180,9 +181,7 @@ class _AddProductVariantPageContent extends StatelessWidget {
               },
             ),
           ),
-
         const SizedBox(height: 24),
-
         if (generatedVariants.isNotEmpty) ...[
           const Divider(),
           const SizedBox(height: 16),
@@ -246,7 +245,7 @@ class _AddProductVariantPageContent extends StatelessWidget {
                 (a) => a["attribute_id"] == value,
               );
               context.read<VariantBloc>().add(
-                VariantEvent.selectAttribute(
+                    VariantEvent.selectAttribute(
                       attributeId: value,
                       attributeName: attr["name"] as String,
                       slot: slot,
@@ -255,7 +254,6 @@ class _AddProductVariantPageContent extends StatelessWidget {
             }
           },
         ),
-
         if (selectedAttrId != null) ...[
           const SizedBox(height: 12),
           ...selectedAttrInputs.asMap().entries.map((entry) {
@@ -276,7 +274,7 @@ class _AddProductVariantPageContent extends StatelessWidget {
                           ),
                           onChanged: (text) {
                             context.read<VariantBloc>().add(
-                              VariantEvent.updateAttributeValueText(
+                                  VariantEvent.updateAttributeValueText(
                                     attributeId: selectedAttrId,
                                     valueIndex: index,
                                     text: text,
@@ -307,7 +305,8 @@ class _AddProductVariantPageContent extends StatelessWidget {
                         ),
                       ],
                       IconButton(
-                        icon: const Icon(Icons.delete_outline, color: Colors.red),
+                        icon:
+                            const Icon(Icons.delete_outline, color: Colors.red),
                         onPressed: () {
                           context.read<VariantBloc>().add(
                                 VariantEvent.removeAttributeValue(
@@ -371,9 +370,8 @@ class _AddProductVariantPageContent extends StatelessWidget {
   }
 
   Widget _buildVariantCard(BuildContext context, dynamic variant, int index) {
-    final optionsDisplay = (variant.options ?? [])
-        .map((opt) => opt.value ?? '')
-        .join(' - ');
+    final optionsDisplay =
+        (variant.options ?? []).map((opt) => opt.value ?? '').join(' - ');
 
     return Card(
       margin: const EdgeInsets.only(bottom: 12),
@@ -394,7 +392,6 @@ class _AddProductVariantPageContent extends StatelessWidget {
               ),
               const SizedBox(width: 12),
             ],
-            
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -419,7 +416,6 @@ class _AddProductVariantPageContent extends StatelessWidget {
                     ],
                   ),
                   const SizedBox(height: 12),
-
                   Row(
                     children: [
                       Expanded(
