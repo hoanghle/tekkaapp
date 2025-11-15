@@ -12,8 +12,8 @@ class OrderStatusFilter extends StatelessWidget {
       {'value': 'all', 'label': 'Tất cả'},
       {'value': 'pending', 'label': 'Chờ xử lý'},
       {'value': 'confirmed', 'label': 'Đã xác nhận'},
-      {'value': 'shipping', 'label': 'Đang giao'},
-      {'value': 'delivered', 'label': 'Đã giao'},
+      {'value': 'shipping,delivered', 'label': 'Đang giao'},
+      {'value': 'completed', 'label': 'Đã giao'},
       {'value': 'cancelled', 'label': 'Đã hủy'},
     ];
     

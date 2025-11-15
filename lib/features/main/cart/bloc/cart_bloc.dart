@@ -81,10 +81,8 @@ class CartBloc extends Bloc<CartEvent, CartState> {
     final currentState = state;
     if (currentState is _Loaded) {
       try {
-        print('🔄 CartBloc: Removing item ${event.cartItemId} from backend...');
         final success = await _cartUsecases.removeItem(event.cartItemId);
-        print('   Backend response: ${success ? "Success ✅" : "Failed ❌"}');
-        
+
         if (success) {
           final updatedItems = currentState.items
               .where((item) => item.id != event.cartItemId)
@@ -94,16 +92,12 @@ class CartBloc extends Bloc<CartEvent, CartState> {
             updatedItems,
             selectedIds: Set.from(_selectedItemIds),
           ));
-          print('   Cart state updated. Remaining items: ${updatedItems.length}');
         } else {
           emit(const CartState.error("Xóa sản phẩm thất bại"));
         }
       } catch (e) {
-        print('❌ Error removing item: $e');
         emit(CartState.error("Lỗi khi xóa sản phẩm: $e"));
       }
-    } else {
-      print('⚠️ CartBloc: Cannot remove item, state is not Loaded');
     }
   }
 

@@ -32,9 +32,14 @@ class OrderStatusChip extends StatelessWidget {
         label = 'Đang giao';
         break;
       case 'delivered':
+        backgroundColor = AppColor.primaryColor.withOpacity(0.2);
+        textColor = AppColor.primaryColor;
+        label = 'ĐVVC đã giao';
+        break;
+      case 'completed':
         backgroundColor = AppColor.tealColor.withOpacity(0.2);
         textColor = AppColor.tealColor;
-        label = 'Đã giao';
+        label = 'Hoàn thành';
         break;
       case 'cancelled':
         backgroundColor = AppColor.alertColor.withOpacity(0.2);

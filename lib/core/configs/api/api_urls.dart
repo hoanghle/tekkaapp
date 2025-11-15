@@ -62,6 +62,7 @@ class ApiUrls {
   Uri apiGetAllOrders() => Uri.parse("$baseUrl/api/order/get-all-orders");
   Uri apiUpdateOrderStatus(int orderId) => Uri.parse("$baseUrl/api/order/$orderId/status");
   Uri apiCancelOrder(int orderId) => Uri.parse("$baseUrl/api/order/$orderId/cancel");
+  Uri apiUserConfirmReceived(int orderId) => Uri.parse("$baseUrl/api/order/$orderId/confirm");
   Uri apiAdminUpdateOrderStatus(int orderId) => Uri.parse("$baseUrl/api/order/admin/orders/$orderId/status");
   //home
   Uri apiGetHomeProducts() => Uri.parse("$baseUrl/api/home/get-products");

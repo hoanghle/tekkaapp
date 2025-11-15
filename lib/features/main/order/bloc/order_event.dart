@@ -19,11 +19,14 @@ class OrderEvent with _$OrderEvent {
   
   const factory OrderEvent.cancelOrder({required int orderId}) = _CancelOrder;
   
+  const factory OrderEvent.userConfirmReceived({required int orderId}) = _UserConfirmReceived;
+  
   // Admin events
   const factory OrderEvent.getAllOrders() = _GetAllOrders;
   
   const factory OrderEvent.adminUpdateOrderStatus({
     required int orderId,
     required String status,
+    String? cancelReason,
   }) = _AdminUpdateOrderStatus;
 }

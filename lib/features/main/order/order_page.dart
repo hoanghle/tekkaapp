@@ -93,7 +93,9 @@ class OrderPage extends StatelessWidget {
                       );
 
                       context.read<OrderBloc>().add(
-                        const OrderEvent.getAllOrders(),
+                        isAdmin
+                            ? const OrderEvent.getAllOrders()
+                            : OrderEvent.getOrdersByUser(userId: SessionData.mine?.id ?? 0),
                       );
                     }
                   },

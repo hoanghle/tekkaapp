@@ -117,15 +117,38 @@ class OrderUsecases {
     }
   }
 
+  Future<void> userConfirmReceived({required int orderId}) async {
+    try {
+      final Response response = await ApiService().put(
+        ApiUrls().apiUserConfirmReceived(orderId),
+        {},
+      );
+      final Map<String, dynamic> data = json.decode(response.body);
+      
+      if (data["success"] != true) {
+        throw Exception(data["message"] ?? "Không thể xác nhận đã nhận hàng");
+      }
+    } catch (e) {
+      print("Error at userConfirmReceived usecase: $e");
+      rethrow;
+    }
+  }
+
   // Admin
   Future<Map<String, dynamic>> adminUpdateOrderStatus({
     required int orderId,
     required String status,
+    String? cancelReason,
   }) async {
     try {
+      final payload = {
+        "status": status,
+        if (cancelReason != null) "cancel_reason": cancelReason,
+      };
+      
       final Response response = await ApiService().put(
         ApiUrls().apiAdminUpdateOrderStatus(orderId),
-        {"status": status},
+        payload,
       );
       final Map<String, dynamic> data = json.decode(response.body);
       

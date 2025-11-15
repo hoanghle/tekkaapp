@@ -14,6 +14,7 @@ class OrderBloc extends Bloc<OrderEvent, OrderState> {
     on<_CreateOrder>(_onCreateOrder);
     on<_FilterByStatus>(_onFilterByStatus);
     on<_CancelOrder>(_onCancelOrder);
+    on<_UserConfirmReceived>(_onUserConfirmReceived);
     on<_GetAllOrders>(_onGetAllOrders);
     on<_AdminUpdateOrderStatus>(_onAdminUpdateOrderStatus);
   }
@@ -66,11 +67,23 @@ class OrderBloc extends Bloc<OrderEvent, OrderState> {
       ) {
     final currentState = state;
     if (currentState is Loaded) {
-      final filteredOrders = event.status == 'all'
-          ? currentState.orders
-          : currentState.orders
-              .where((order) => order.status == event.status)
-              .toList();
+      List<Order> filteredOrders;
+      
+      if (event.status == 'all') {
+        filteredOrders = currentState.orders;
+      } else if (event.status.contains(',')) {
+        // Handle multiple statuses (e.g., "shipping,delivered")
+        final statuses = event.status.split(',');
+        filteredOrders = currentState.orders
+            .where((order) => statuses.contains(order.status))
+            .toList();
+      } else {
+        // Single status
+        filteredOrders = currentState.orders
+            .where((order) => order.status == event.status)
+            .toList();
+      }
+      
       emit(OrderState.loaded(
         orders: currentState.orders,
         filteredOrders: filteredOrders,
@@ -86,6 +99,18 @@ class OrderBloc extends Bloc<OrderEvent, OrderState> {
     try {
       await _orderUsecases.cancelOrder(event.orderId);
       emit(const OrderState.cancelled());
+    } catch (e) {
+      emit(OrderState.error(e.toString()));
+    }
+  }
+
+  Future<void> _onUserConfirmReceived(
+      _UserConfirmReceived event,
+      Emitter<OrderState> emit,
+      ) async {
+    try {
+      await _orderUsecases.userConfirmReceived(orderId: event.orderId);
+      emit(const OrderState.statusUpdated());
     } catch (e) {
       emit(OrderState.error(e.toString()));
     }
@@ -117,6 +142,7 @@ class OrderBloc extends Bloc<OrderEvent, OrderState> {
       await _orderUsecases.adminUpdateOrderStatus(
         orderId: event.orderId,
         status: event.status,
+        cancelReason: event.cancelReason,
       );
       emit(const OrderState.statusUpdated());
     } catch (e) {

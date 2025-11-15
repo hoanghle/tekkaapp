@@ -272,10 +272,30 @@ class _OrderCardState extends State<OrderCard> {
       _buildInfoRow(Icons.phone_outlined, widget.order.userPhone),
       const SizedBox(height: 6),
       _buildInfoRow(Icons.location_on_outlined, widget.order.userAddress, maxLines: 2),
+      const SizedBox(height: 6),
+      _buildInfoRow(
+        Icons.payment_outlined,
+        'Hình thức thanh toán: ${_getPaymentMethodText(widget.order.payment)}',
+      ),
       const SizedBox(height: 12),
       const Divider(height: 1),
       const SizedBox(height: 12),
     ];
+  }
+
+  String _getPaymentMethodText(String payment) {
+    switch (payment.toLowerCase()) {
+      case 'cod':
+        return 'COD';
+      case 'banking':
+        return 'Chuyển khoản ngân hàng';
+      case 'momo':
+        return 'Ví MoMo';
+      case 'zalopay':
+        return 'ZaloPay';
+      default:
+        return payment.toUpperCase();
+    }
   }
 
   Widget _buildInfoRow(IconData icon, String text, {int maxLines = 1}) {
@@ -389,39 +409,12 @@ class _OrderCardState extends State<OrderCard> {
 
   Widget _buildUserButtons(BuildContext context) {
     final canCancel = widget.order.status == 'pending';
+    final isDelivered = widget.order.status == 'delivered';
     
     return Row(
       children: [
         Expanded(
           child: OutlinedButton(
-            onPressed: canCancel
-                ? () => _showCancelConfirmDialog(
-                      context,
-                      title: 'XÁC NHẬN HỦY ĐƠN',
-                      message: 'Bạn có chắc chắn muốn hủy đơn hàng này không?',
-                    )
-                : null,
-            style: OutlinedButton.styleFrom(
-              side: BorderSide(
-                color: canCancel ? AppColor.primaryColor : AppColor.greyIconColor,
-              ),
-              padding: const EdgeInsets.symmetric(vertical: 12),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(8),
-              ),
-            ),
-            child: Text(
-              'Hủy đơn hàng',
-              style: AppTextStyle.contentStyle.copyWith(
-                color: canCancel ? AppColor.primaryColor : AppColor.greyIconColor,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-          ),
-        ),
-        const SizedBox(width: 12),
-        Expanded(
-          child: ElevatedButton(
             onPressed: () {
               Navigator.push(
                 context,
@@ -433,8 +426,38 @@ class _OrderCardState extends State<OrderCard> {
                 ),
               );
             },
+            style: OutlinedButton.styleFrom(
+              side: const BorderSide(color: AppColor.primaryColor),
+              padding: const EdgeInsets.symmetric(vertical: 12),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(8),
+              ),
+            ),
+            child: Text(
+              'Xem chi tiết',
+              style: AppTextStyle.contentStyle.copyWith(
+                color: AppColor.primaryColor,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ),
+        ),
+        const SizedBox(width: 12),
+        Expanded(
+          child: ElevatedButton(
+            onPressed: isDelivered
+                ? () => _showUserConfirmReceivedDialog(context)
+                : (canCancel
+                    ? () => _showCancelConfirmDialog(
+                          context,
+                          title: 'XÁC NHẬN HỦY ĐƠN',
+                          message: 'Bạn có chắc chắn muốn hủy đơn hàng này không?',
+                        )
+                    : null),
             style: ElevatedButton.styleFrom(
-              backgroundColor: AppColor.primaryColor,
+              backgroundColor: isDelivered || canCancel
+                  ? AppColor.primaryColor
+                  : AppColor.greyIconColor,
               padding: const EdgeInsets.symmetric(vertical: 12),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(8),
@@ -442,7 +465,7 @@ class _OrderCardState extends State<OrderCard> {
               elevation: 0,
             ),
             child: Text(
-              'Xem chi tiết',
+              isDelivered ? 'Đã nhận hàng' : 'Hủy đơn hàng',
               style: AppTextStyle.contentStyle.copyWith(
                 color: AppColor.whiteColor,
                 fontWeight: FontWeight.w600,
@@ -465,9 +488,9 @@ class _OrderCardState extends State<OrderCard> {
         OrderEvent.adminUpdateOrderStatus(
           orderId: widget.order.id,
           status: 'cancelled',
+          cancelReason: reason,
         ),
       );
-      print('Lý do từ chối đơn hàng #${widget.order.id}: $reason');
     }
   }
 
@@ -492,6 +515,22 @@ class _OrderCardState extends State<OrderCard> {
           OrderEvent.cancelOrder(orderId: widget.order.id),
         );
       }
+    }
+  }
+
+  void _showUserConfirmReceivedDialog(BuildContext context) async {
+    final confirmed = await showConfirmDialog(
+      context: context,
+      title: 'XÁC NHẬN ĐÃ NHẬN HÀNG',
+      message: 'Bạn đã nhận được hàng và hài lòng với đơn hàng này?',
+      cancelText: 'Chưa',
+      confirmText: 'Đã nhận',
+    );
+
+    if (confirmed && context.mounted) {
+      context.read<OrderBloc>().add(
+        OrderEvent.userConfirmReceived(orderId: widget.order.id),
+      );
     }
   }
 }
