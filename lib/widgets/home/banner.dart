@@ -38,7 +38,7 @@ class _BannerCarouselState extends State<BannerCarousel> {
           options: CarouselOptions(
             height: 160,
             viewportFraction: 1.0,
-            enableInfiniteScroll: true, // 🔁 vòng lặp vô tận
+            enableInfiniteScroll: true,
             enlargeCenterPage: false,
             autoPlay: false,
             onPageChanged: (index, reason) =>

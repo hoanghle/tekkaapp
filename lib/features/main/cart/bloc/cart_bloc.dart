@@ -82,6 +82,7 @@ class CartBloc extends Bloc<CartEvent, CartState> {
     if (currentState is _Loaded) {
       try {
         final success = await _cartUsecases.removeItem(event.cartItemId);
+
         if (success) {
           final updatedItems = currentState.items
               .where((item) => item.id != event.cartItemId)
