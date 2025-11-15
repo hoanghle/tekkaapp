@@ -1,11 +1,23 @@
 class AppString {
+  static const String alertIcon = "assets/images/alert_icon.png";
+  static const String arrowDown = "assets/images/arrow_down.png";
+  static const String arrowLeft = "assets/images/arrow_left.png";
+  static const String arrowRight = "assets/images/arrow_right.png";
+  static const String arrowUp = "assets/images/arrow_up.png";
   static const String categoryIcon = "assets/svg/category_icon.svg";
+  static const String deleteIcon = "assets/images/delete_icon.png";
+  static const String discountMoneyImage = "assets/images/discount_money.png";
+  static const String discountPercentImage = "assets/images/discount_percent.png";
+  static const String fireIcon = "assets/images/fire_icon.png";
   static const String homeIcon = "assets/svg/home_icon.svg";
   static const String logoApp = "assets/images/tekka_logo.png";
   static const String notiIcon = "assets/svg/noti_icon.svg";
   static const String orderIcon = "assets/svg/order_icon.svg";
+  static const String pencilIcon = "assets/images/pencil_icon.png";
   static const String personIcon = "assets/svg/person_icon.svg";
-  static const String arrowLeft = "assets/svg/person_icon.svg";
-  static const String sendingIcon = "assets/svg/sending_icon.svg";
-
+  static const String userDefaultAvatar = "assets/images/user_default_image.png";
+  static const String pencilIconSvg = "assets/svg/pencil.svg";
+  static const String cartIcon = "assets/svg/cart.svg";
+  static const String chevronLeft = "assets/svg/chevron-left.svg";
+  static const String addIcon = "assets/svg/add.svg";
 }

@@ -27,7 +27,6 @@ class SessionData {
     final User myInformation = User.fromJson(data);
     _mine = myInformation;
     print("username: ${myInformation.username}");
-    print("role: ${myInformation.role.name}");
     ApiService.authorizeHeader(token);
     await setToken(token);
   }

@@ -12,6 +12,7 @@ class ApiService {
 
   static void authorizeHeader(String token) {
     _header["Authorization"] = "Bearer $token";
+
   }
 
   static void unauthorizeHeader() {

@@ -1,13 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:tekka_flutter_project/widgets/product-detail/comment.dart';
+import 'package:go_router/go_router.dart';
 import 'package:tekka_flutter_project/widgets/product-detail/description.dart';
 import 'package:tekka_flutter_project/widgets/product-detail/overview.dart';
 import 'package:tekka_flutter_project/widgets/product-detail/specifications.dart';
 import '../../../core/constants/ui_values.dart';
+import '../../../core/services/session_data.dart';
 import '../../../widgets/header_action_buttons.dart';
 import '../../../widgets/product-detail/bottom_action.dart';
 import '../../../widgets/product-detail/recommend.dart';
+import '../../../widgets/product-detail/variant_selection_sheet.dart';
+import '../cart/bloc/cart_bloc.dart';
 import 'bloc/category_bloc.dart';
 
 class ProductDetailPage extends StatefulWidget {
@@ -28,150 +31,191 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
   }
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: AppColor.greyBorderColor,
-      body: Stack(
-        clipBehavior: Clip.none,
-        children: [
-          BlocBuilder<CategoryBloc, CategoryState>(
-            builder: (context, state) {
-              if (state is Loading) {
-                return const Center(child: CircularProgressIndicator());
-              }
-
-              if (state is ProductDetail) {
-                final p = state.product;
-
-                final List<String> allImages = [];
-                final List<String> allLabels = [];
-                final List<int> allPrices = [];
-
-                final hasVariants = p.variants != null && p.variants!.isNotEmpty;
-
-                if (p.imageUrl != null && p.imageUrl!.isNotEmpty) {
-                  allImages.add(p.imageUrl!);
-                  allLabels.add('Sản phẩm');
-                  allPrices.add(p.price);
+    return SafeArea(
+      child: Scaffold(
+        backgroundColor: AppColor.greyBorderColor,
+        body: Stack(
+          clipBehavior: Clip.none,
+          children: [
+            BlocBuilder<CategoryBloc, CategoryState>(
+              builder: (context, state) {
+                if (state is Loading) {
+                  return const Center(child: CircularProgressIndicator());
                 }
-
-                if (hasVariants) {
-                  for (var variant in p.variants!) {
-                    if (variant.imageUrl != null && variant.imageUrl!.isNotEmpty) {
-                      allImages.add(variant.imageUrl!);
-
-                      final options = variant.options ?? [];
-                      final label = options.map((opt) => opt.value ?? '').join('\n');
-                      allLabels.add(label.isNotEmpty ? label : 'Variant');
-
-                      allPrices.add(variant.price ?? p.price);
+      
+                if (state is ProductDetail) {
+                  final p = state.product;
+      
+                  final List<String> allImages = [];
+                  final List<String> allLabels = [];
+                  final List<int> allPrices = [];
+      
+                  final hasVariants = p.variants != null && p.variants!.isNotEmpty;
+      
+                  if (p.imageUrl != null && p.imageUrl!.isNotEmpty) {
+                    allImages.add(p.imageUrl!);
+                    allLabels.add('Sản phẩm');
+                    allPrices.add(p.price);
+                  }
+      
+                  if (hasVariants) {
+                    for (var variant in p.variants!) {
+                      if (variant.imageUrl != null && variant.imageUrl!.isNotEmpty) {
+                        allImages.add(variant.imageUrl!);
+      
+                        final options = variant.options ?? [];
+                        final label = options.map((opt) => opt.value ?? '').join('\n');
+                        allLabels.add(label.isNotEmpty ? label : 'Variant');
+      
+                        allPrices.add(variant.price ?? p.price);
+                      }
                     }
                   }
-                }
-                final int displayPrice = hasVariants && allPrices.length > 1
-                    ? allPrices.skip(1).reduce((a, b) => a < b ? a : b)
-                    : p.price;
-                
-                return NotificationListener<OverscrollIndicatorNotification>(
-                  onNotification: (OverscrollIndicatorNotification overscroll) {
-                    overscroll.disallowIndicator();
-                    return true;
-                  },
-                  child: CustomScrollView(
-                    physics: const ClampingScrollPhysics(),
-                    slivers: [
-                      SliverToBoxAdapter(
-                        child: Overview(
-                          mainImage: allImages.isNotEmpty ? allImages.first : '',
-                          thumbnails: allImages,
-                          thumbnailLabels: allLabels,
-                          thumbnailPrices: allPrices,
-                          name: p.name,
-                          price: displayPrice,
-                          discount: p.discount ?? 0,
-                          rating: 4.8,
-                          reviewsCount: 50,
-                          soldText: (p.totalSold ?? 0).toString(),
-                        ),
-                      ),
-                      const SliverToBoxAdapter(child: SizedBox(height: 8)),
-                      if ((p.attributes?.isNotEmpty ?? false))
+                  final int displayPrice = hasVariants && allPrices.length > 1
+                      ? allPrices.skip(1).reduce((a, b) => a < b ? a : b)
+                      : p.price;
+                  
+                  return NotificationListener<OverscrollIndicatorNotification>(
+                    onNotification: (OverscrollIndicatorNotification overscroll) {
+                      overscroll.disallowIndicator();
+                      return true;
+                    },
+                    child: CustomScrollView(
+                      physics: const ClampingScrollPhysics(),
+                      slivers: [
                         SliverToBoxAdapter(
-                          child: Specifications(
-                            specs: {
-
-                              for (final a in p.attributes!)
-                                if (a.attribute != null && (a.value?.isNotEmpty ?? false))
-                                  a.attribute!.name: a.value!,
-                            },
+                          child: Overview(
+                            mainImage: allImages.isNotEmpty ? allImages.first : '',
+                            thumbnails: allImages,
+                            thumbnailLabels: allLabels,
+                            thumbnailPrices: allPrices,
+                            name: p.name,
+                            price: displayPrice,
+                            discount: p.discount,
+                            rating: 4.8,
+                            reviewsCount: 50,
+                            soldText: (p.totalSold ?? 0).toString(),
                           ),
                         ),
-                      const SliverToBoxAdapter(
-                        child: Comment(
-
-                        ),
-                      ),
-                      const SliverToBoxAdapter(child: SizedBox(height: 8)),
-                      if (p.description != null && p.description!.isNotEmpty)
+                        const SliverToBoxAdapter(child: SizedBox(height: 8)),
+                        if ((p.attributes?.isNotEmpty ?? false))
+                          SliverToBoxAdapter(
+                            child: Specifications(
+                              specs: {
+      
+                                for (final a in p.attributes!)
+                                  if (a.attribute != null && (a.value?.isNotEmpty ?? false))
+                                    a.attribute!.name: a.value!,
+                              },
+                            ),
+                          ),
+      
+                        const SliverToBoxAdapter(child: SizedBox(height: 8)),
+                        if (p.description != null && p.description!.isNotEmpty)
+                          SliverToBoxAdapter(
+                            child: Description(description: p.description!),
+                          ),
+                        const SliverToBoxAdapter(child: SizedBox(height: 8)),
                         SliverToBoxAdapter(
-                          child: Description(description: p.description!),
+                          child: Recommend(
+                            products: state.relatedProducts.take(6).map((p) => {
+                              "name": p.name,
+                              "imageUrl": p.imageUrl ?? "",
+                              "price": p.price,
+                              "rating": 4.5,
+                              "sold": p.totalSold ?? 0,
+                              "discount": p.discount ?? 0,
+                              "onTap": () {
+                                context.read<CategoryBloc>().add(CategoryEvent.getProductById(p.id));
+                              },
+                            }).toList(),
+                          ),
                         ),
-                      const SliverToBoxAdapter(child: SizedBox(height: 8)),
-                      SliverToBoxAdapter(
-                        child: Recommend(
-                          products: state.relatedProducts.take(6).map((p) => {
-                            "name": p.name,
-                            "imageUrl": p.imageUrl ?? "",
-                            "price": p.price,
-                            "rating": 4.5,
-                            "sold": p.totalSold ?? 0,
-                            "discount": p.discount ?? 0,
-                            "onTap": () {
-                              context.read<CategoryBloc>().add(CategoryEvent.getProductById(p.id));
-                            },
-                          }).toList(),
-                        ),
-                      ),
-                    ],
-                  ),
-                );
-              }
-
-              if (state is Error) {
-                return Center(
-                  child: Text(
-                    state.message,
-                    style: const TextStyle(color: Colors.red),
-                  ),
-                );
-              }
-
-              return const Center(child: Text("Đang tải sản phẩm..."));
-            },
-          ),
-
-          Positioned(
-            top: MediaQuery.of(context).padding.top + 6,
-            left: 12,
-            right: 12,
-            child: HeaderActionButtons(
-              onBack: () => Navigator.pop(context),
-              onCart: () => print('cart'),
+                      ],
+                    ),
+                  );
+                }
+      
+                if (state is Error) {
+                  return Center(
+                    child: Text(
+                      state.message,
+                      style: const TextStyle(color: Colors.red),
+                    ),
+                  );
+                }
+      
+                return const Center(child: Text("Đang tải sản phẩm..."));
+              },
             ),
-          ),
-        ],
-      ),
-
-      bottomNavigationBar: BottomAction(
-        onFavorite: () => ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Đã thêm vào yêu thích')),
+      
+            Positioned(
+              top: MediaQuery.of(context).padding.top + 6,
+              left: 12,
+              right: 12,
+              child: HeaderActionButtons(
+                onBack: () => Navigator.pop(context),
+                onCart: () => context.pushNamed('cart-page'),
+              ),
+            ),
+          ],
         ),
-        onAddToCart: () => ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Đã thêm vào giỏ hàng 🛒')),
+      
+        bottomNavigationBar: BlocBuilder<CategoryBloc, CategoryState>(
+          builder: (context, state) {
+            if (state is! ProductDetail) {
+              return const SizedBox.shrink();
+            }
+
+            final product = state.product;
+            final hasVariants = product.variants != null && product.variants!.isNotEmpty;
+
+            return BottomAction(
+              onFavorite: () => ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(content: Text('Đã thêm vào yêu thích')),
+              ),
+              onAddToCart: () {
+                final userId = SessionData.mine?.id ?? 0;
+                
+                if (hasVariants) {
+                  showModalBottomSheet(
+                    context: context,
+                    isScrollControlled: true,
+                    backgroundColor: Colors.transparent,
+                    builder: (sheetContext) => VariantSelectionSheet(
+                      variants: product.variants!,
+                      onVariantSelected: (variant, quantity) {
+                        context.read<CartBloc>().add(
+                          CartEvent.addToCart(
+                            productId: product.id,
+                            variantId: variant.id,
+                            quantity: quantity,
+                            userId: userId,
+                          ),
+                        );
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(content: Text('Đã thêm vào giỏ hàng')),
+                        );
+                      },
+                    ),
+                  );
+                } else {
+                  context.read<CartBloc>().add(
+                    CartEvent.addToCart(
+                      productId: product.id,
+                      quantity: 1,
+                      userId: userId,
+                    ),
+                  );
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(content: Text('Đã thêm vào giỏ hàng ')),
+                  );
+                }
+              },
+            );
+          },
         ),
       ),
-
-
-
     );
   }
 }

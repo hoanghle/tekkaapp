@@ -7,6 +7,7 @@ class MyButton extends StatelessWidget {
   final String label;
   final Color textColor;
   final Color buttonColor;
+  final bool isDisabled;
   final VoidCallback? onTap;
   const MyButton({
     super.key,
@@ -16,17 +17,22 @@ class MyButton extends StatelessWidget {
     this.textColor = AppColor.whiteColor,
     this.buttonColor = AppColor.primaryColor,
     this.onTap,
+    this.isDisabled = false,
   });
 
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
-      onTap: onTap,
+      onTap: () {
+        if (!isDisabled) {
+          onTap?.call();
+        }
+      },
       child: Container(
           width: width,
           height: height,
           decoration: BoxDecoration(
-            color: buttonColor,
+            color: isDisabled ? AppColor.disableColor : buttonColor,
             borderRadius: AppBoxDecoration.buttonBorderRadius,
           ),
           child: Center(

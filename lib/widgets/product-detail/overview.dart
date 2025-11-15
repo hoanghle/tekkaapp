@@ -40,7 +40,9 @@ class _OverviewState extends State<Overview> {
   @override
   void initState() {
     super.initState();
-    
+
+    print("discount: ${widget.discount}");
+
     if (widget.thumbnailPrices != null && widget.thumbnailPrices!.length > 1) {
       int minIndex = 1;
       int minPrice = widget.thumbnailPrices![1];
@@ -69,11 +71,12 @@ class _OverviewState extends State<Overview> {
   @override
   Widget build(BuildContext context) {
     final int currentPrice = widget.thumbnailPrices != null &&
-                             _currentIndex < widget.thumbnailPrices!.length
+            _currentIndex < widget.thumbnailPrices!.length
         ? widget.thumbnailPrices![_currentIndex]
         : widget.price;
-    
-    final int finalPrice = (currentPrice * (100 - widget.discount) / 100).round();
+
+    final int finalPrice =
+        (currentPrice * (100 - widget.discount) / 100).round();
     final formatPrice = NumberFormat('#,###', 'vi_VN');
 
     return Container(
@@ -101,7 +104,8 @@ class _OverviewState extends State<Overview> {
                       errorBuilder: (_, __, ___) => Container(
                         color: Colors.grey[300],
                         alignment: Alignment.center,
-                        child: const Icon(Icons.broken_image_outlined, size: 48),
+                        child:
+                            const Icon(Icons.broken_image_outlined, size: 48),
                       ),
                     );
                   },
@@ -111,14 +115,15 @@ class _OverviewState extends State<Overview> {
                     bottom: 12,
                     right: 12,
                     child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 8, vertical: 4),
                       decoration: BoxDecoration(
                         color: Colors.black54,
                         borderRadius: BorderRadius.circular(12),
                       ),
                       child: Text(
                         '${_currentIndex + 1}/${widget.thumbnails.length}',
-                        style: const TextStyle(
+                        style: AppTextStyle.lableStyle.copyWith(
                           color: Colors.white,
                           fontSize: 12,
                           fontWeight: FontWeight.w500,
@@ -142,11 +147,11 @@ class _OverviewState extends State<Overview> {
                         final index = entry.key;
                         final url = entry.value;
                         final isActive = index == _currentIndex;
-                        final label = widget.thumbnailLabels != null && 
-                                      index < widget.thumbnailLabels!.length
+                        final label = widget.thumbnailLabels != null &&
+                                index < widget.thumbnailLabels!.length
                             ? widget.thumbnailLabels![index]
                             : null;
-                        
+
                         return GestureDetector(
                           onTap: () {
                             _pageController.animateToPage(
@@ -164,17 +169,18 @@ class _OverviewState extends State<Overview> {
                                   height: 55,
                                   decoration: BoxDecoration(
                                     borderRadius:
-                                    AppBoxDecoration.buttonBorderRadius,
+                                        AppBoxDecoration.buttonBorderRadius,
                                     border: Border.all(
                                       color: isActive
                                           ? AppColor.secondaryColor
-                                          : AppColor.greyBorderColor.withOpacity(0.3),
+                                          : AppColor.greyBorderColor
+                                              .withOpacity(0.3),
                                       width: 2,
                                     ),
                                   ),
                                   child: ClipRRect(
                                     borderRadius:
-                                    AppBoxDecoration.buttonBorderRadius,
+                                        AppBoxDecoration.buttonBorderRadius,
                                     child: Image.network(
                                       url,
                                       fit: BoxFit.cover,
@@ -190,13 +196,13 @@ class _OverviewState extends State<Overview> {
                                       textAlign: TextAlign.center,
                                       maxLines: 2,
                                       overflow: TextOverflow.ellipsis,
-                                      style: TextStyle(
+                                      style: AppTextStyle.lableStyle.copyWith(
                                         fontSize: 12,
-                                        color: isActive 
+                                        color: isActive
                                             ? AppColor.secondaryColor
                                             : Colors.grey[700],
-                                        fontWeight: isActive 
-                                            ? FontWeight.w600 
+                                        fontWeight: isActive
+                                            ? FontWeight.w600
                                             : FontWeight.normal,
                                       ),
                                     ),
@@ -243,26 +249,31 @@ class _OverviewState extends State<Overview> {
                   ],
                 ),
                 const SizedBox(height: 4),
-                RichText(
-                  text: TextSpan(
-                    style: AppTextStyle.montStyle.copyWith(
-                      fontSize: 18,
-                      color: AppColor.blackColor,
-                    ),
+                if (widget.discount > 0)
+                  Column(
                     children: [
-                      const TextSpan(text: 'Giá gốc: '),
-                      TextSpan(
-                        text: "${formatPrice.format(currentPrice)}đ",
-                        style: AppTextStyle.montStyle.copyWith(
-                          fontSize: 18,
-                          color: AppColor.blackColor,
-                          decoration: TextDecoration.lineThrough,
+                      RichText(
+                        text: TextSpan(
+                          style: AppTextStyle.montStyle.copyWith(
+                            fontSize: 18,
+                            color: AppColor.blackColor,
+                          ),
+                          children: [
+                            const TextSpan(text: 'Giá gốc: '),
+                            TextSpan(
+                              text: "${formatPrice.format(currentPrice)}đ",
+                              style: AppTextStyle.montStyle.copyWith(
+                                fontSize: 18,
+                                color: AppColor.blackColor,
+                                decoration: TextDecoration.lineThrough,
+                              ),
+                            ),
+                          ],
                         ),
                       ),
+                      const SizedBox(height: 10),
                     ],
                   ),
-                ),
-                const SizedBox(height: 10),
                 Container(
                   height: 1,
                   color: AppColor.greyBorderColor.withOpacity(0.5),

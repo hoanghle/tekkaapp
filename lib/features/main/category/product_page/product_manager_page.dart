@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
+import 'package:tekka_flutter_project/core/constants/strings.dart';
+import 'package:tekka_flutter_project/widgets/my_button.dart';
+import 'package:tekka_flutter_project/widgets/my_icon_button.dart';
 import '../../../../core/constants/ui_values.dart';
 import '../../../../models/product/product_model.dart';
 import '../../../../widgets/my_app_bar.dart';
-import '../../../../widgets/my_back_header.dart';
 import '../../../../widgets/my_search_button.dart';
 import '../bloc/category_bloc.dart';
 
@@ -41,11 +44,33 @@ class _ProductManagerPageState extends State<ProductManagerPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColor.whiteColor,
-      appBar: const MyAppBar(
-        title: "Quản lý sản phẩm",
+      appBar: MyAppBar(
+        actions: [
+          Padding(
+            padding: const EdgeInsets.only(right: 16.0),
+            child: GestureDetector(
+              onTap: () => context.push('/product-flow/create'),
+              child: SvgPicture.asset(
+                AppString.addIcon,
+                width: 24,
+                height: 24,
+                colorFilter: const ColorFilter.mode(
+                  AppColor.primaryColor,
+                  BlendMode.srcIn,
+                ),
+              ),
+            ),
+          ),
+        ],
       ),
       body: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          Padding(
+            padding: AppPadding.pageHorizontalPadding,
+            child: Text("Quản lý sản phẩm".toUpperCase(),
+                style: AppTextStyle.headerStyle),
+          ),
           const SizedBox(height: 16),
           Padding(
             padding: AppPadding.pageHorizontalPadding,
@@ -55,19 +80,17 @@ class _ProductManagerPageState extends State<ProductManagerPage> {
                 return MySearchField(
                   hintText: 'Tìm kiếm sản phẩm...',
                   controller: _searchController,
-                  onChanged: (query) {
-                  },
+                  onChanged: (query) {},
                 );
               },
             ),
           ),
-          const SizedBox(height: 16),
           Expanded(
             child: ValueListenableBuilder<TextEditingValue>(
               valueListenable: _searchController,
               builder: (context, value, child) {
                 final searchQuery = value.text;
-                
+
                 return BlocConsumer<CategoryBloc, CategoryState>(
                   listener: (context, state) {
                     state.maybeWhen(
@@ -96,7 +119,8 @@ class _ProductManagerPageState extends State<ProductManagerPage> {
                     }
 
                     final products = state.products ?? [];
-                    final filteredProducts = _filterProducts(products, searchQuery);
+                    final filteredProducts =
+                        _filterProducts(products, searchQuery);
 
                     if (filteredProducts.isEmpty) {
                       return Center(
@@ -176,28 +200,72 @@ class _ProductManagementCard extends StatelessWidget {
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            ClipRRect(
-              borderRadius: BorderRadius.circular(8),
-              child: product.imageUrl != null && product.imageUrl!.isNotEmpty
-                  ? Image.network(
-                      product.imageUrl!,
-                      width: 80,
-                      height: 80,
-                      fit: BoxFit.cover,
-                      errorBuilder: (_, __, ___) => Container(
-                        width: 80,
-                        height: 80,
-                        color: AppColor.secondaryColor,
-                        child: const Icon(Icons.image_not_supported,
-                            color: Colors.grey),
+            Stack(
+              children: [
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(8),
+                  child: product.imageUrl != null &&
+                          product.imageUrl!.isNotEmpty
+                      ? Image.network(
+                          product.imageUrl!,
+                          width: 80,
+                          height: 80,
+                          fit: BoxFit.cover,
+                          errorBuilder: (_, __, ___) => Container(
+                            width: 80,
+                            height: 80,
+                            color: AppColor.secondaryColor,
+                            child: const Icon(Icons.image_not_supported,
+                                color: Colors.grey),
+                          ),
+                        )
+                      : Container(
+                          width: 80,
+                          height: 80,
+                          color: AppColor.secondaryColor,
+                          child: const Icon(Icons.image, color: Colors.grey),
+                        ),
+                ),
+                if (product.isActive == 0) ...[
+                  Positioned.fill(
+                    child: Container(
+                      decoration: BoxDecoration(
+                        color: Colors.black.withOpacity(0.3),
+                        borderRadius: BorderRadius.circular(8),
                       ),
-                    )
-                  : Container(
-                      width: 80,
-                      height: 80,
-                      color: AppColor.secondaryColor,
-                      child: const Icon(Icons.image, color: Colors.grey),
                     ),
+                  ),
+                  Positioned.fill(
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        const Icon(
+                          Icons.lock,
+                          color: AppColor.whiteColor,
+                          size: 32,
+                        ),
+                        const SizedBox(height: 6),
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 2, vertical: 2),
+                          decoration: BoxDecoration(
+                            color: Colors.grey.withOpacity(0.6),
+                            borderRadius: BorderRadius.circular(6),
+                          ),
+                          child: Text(
+                            "Vô hiệu hóa",
+                            style: AppTextStyle.montStyle.copyWith(
+                              fontSize: 12,
+                              color: Colors.white,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ],
             ),
             const SizedBox(width: 12),
             Expanded(
@@ -269,29 +337,23 @@ class _ProductManagementCard extends StatelessWidget {
             ),
             Column(
               children: [
-                IconButton(
-                  onPressed: () {
+                MyIconButton(
+                  iconUrl: AppString.pencilIcon,
+                  size: 24,
+                  onTap: () {
                     context.pushNamed(
                       'edit-product-page',
                       pathParameters: {'id': product.id.toString()},
                     );
                   },
-                  icon: const Icon(Icons.edit_outlined),
-                  color: AppColor.primaryColor,
-                  iconSize: 24,
-                  padding: EdgeInsets.zero,
-                  constraints: const BoxConstraints(),
                 ),
-                const SizedBox(height: 8),
-                IconButton(
-                  onPressed: () {
+                const SizedBox(height: 33),
+                MyIconButton(
+                  iconUrl: AppString.alertIcon,
+                  size: 24,
+                  onTap: () {
                     _showDeleteConfirmation(context, product);
                   },
-                  icon: const Icon(Icons.delete_outline),
-                  color: Colors.red,
-                  iconSize: 24,
-                  padding: EdgeInsets.zero,
-                  constraints: const BoxConstraints(),
                 ),
               ],
             ),
@@ -304,43 +366,78 @@ class _ProductManagementCard extends StatelessWidget {
   void _showDeleteConfirmation(BuildContext context, Product product) {
     showDialog(
       context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: Text(
-          "Xác nhận xóa",
-          style: AppTextStyle.montStyle.copyWith(
-            fontWeight: FontWeight.bold,
+      builder: (dialogContext) => Dialog(
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(20.0),
+          side: const BorderSide(
+            color: AppColor.primaryColor,
+            width: 1.0,
           ),
         ),
-        content: Text(
-          "Bạn có chắc chắn muốn xóa sản phẩm \"${product.name}\"?",
-          style: AppTextStyle.montStyle,
+        insetPadding: AppPadding.pageHorizontalPadding,
+        child: Container(
+          padding: AppPadding.pageHorizontalPadding,
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(20.0),
+            color: Colors.white,
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const SizedBox(height: 16),
+              Text(
+                product.isActive == 1
+                    ? "Vô hiệu hóa".toUpperCase()
+                    : "Mở khóa".toUpperCase(),
+                style: AppTextStyle.headerStyle,
+              ),
+              const SizedBox(height: 16),
+              product.isActive == 1
+                  ? Text(
+                      "Bạn có chắc muốn vô hiệu hóa sản phẩm ${product.name.toUpperCase()}?",
+                      style: AppTextStyle.contentStyle,
+                    )
+                  : Text(
+                      "Bạn có chắc muốn mở khóa sản phẩm ${product.name.toUpperCase()}?",
+                      style: AppTextStyle.contentStyle,
+                    ),
+              const SizedBox(height: 16),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Expanded(
+                    child: MyButton(
+                      label: "Hủy",
+                      buttonColor: AppColor.alertColor,
+                      onTap: () {
+                        Navigator.of(context).pop();
+                      },
+                    ),
+                  ),
+                  const SizedBox(width: 24.0),
+                  Expanded(
+                    child: MyButton(
+                      label: "Xác nhận",
+                      onTap: () {
+                        if (product.isActive == 1) {
+                          context.read<CategoryBloc>().add(
+                                CategoryEvent.deactivateProduct(product.id),
+                              );
+                        } else {
+                          context.read<CategoryBloc>().add(
+                                CategoryEvent.activateProduct(product.id),
+                              );
+                        }
+                        Navigator.of(context).pop();
+                      },
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 16.0),
+            ],
+          ),
         ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(dialogContext),
-            child: Text(
-              "Hủy",
-              style: AppTextStyle.montStyle.copyWith(
-                color: Colors.grey,
-              ),
-            ),
-          ),
-          TextButton(
-            onPressed: () {
-              Navigator.pop(dialogContext);
-              context.read<CategoryBloc>().add(
-                CategoryEvent.deleteProduct(product.id),
-              );
-            },
-            child: Text(
-              "Xóa",
-              style: AppTextStyle.montStyle.copyWith(
-                color: Colors.red,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-          ),
-        ],
       ),
     );
   }

@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:http/http.dart';
 import 'package:http/http.dart' as http;
 import 'package:tekka_flutter_project/core/configs/api/api_urls.dart';
+import 'package:tekka_flutter_project/core/constants/numbers.dart';
 import '../core/services/api_service.dart';
 import '../models/attribute/attribute_model.dart';
 import '../models/category/category_model.dart';
@@ -18,8 +19,8 @@ class CategoryUsecases {
 
   Future<List<Category>> getAllCategories() async {
     try {
-      final Response response = await ApiService().get(
-          ApiUrls().apiGetAllCategories());
+      final Response response =
+          await ApiService().get(ApiUrls().apiGetAllCategories());
       final Map<String, dynamic> responseData = json.decode(response.body);
       final List<dynamic> data = responseData['data'];
 
@@ -37,7 +38,7 @@ class CategoryUsecases {
   Future<int?> createCategory(Map<String, dynamic> body) async {
     try {
       final Response response =
-      await ApiService().post(ApiUrls().apiCreateCategory(), body);
+          await ApiService().post(ApiUrls().apiCreateCategory(), body);
       final Map<String, dynamic> data = json.decode(response.body);
 
       if (data["success"] == true) {
@@ -56,7 +57,7 @@ class CategoryUsecases {
   Future<bool> deleteCategory(int categoryId) async {
     try {
       final Response response =
-      await ApiService().delete(ApiUrls().apiDeleteCategory(categoryId));
+          await ApiService().delete(ApiUrls().apiDeleteCategory(categoryId));
 
       final Map<String, dynamic> data = json.decode(response.body);
       return data["success"] == true;
@@ -68,8 +69,8 @@ class CategoryUsecases {
 
   Future<List<Attribute>> getAllAttributes() async {
     try {
-      final Response response = await ApiService().get(
-          ApiUrls().apiGetAllAttributes());
+      final Response response =
+          await ApiService().get(ApiUrls().apiGetAllAttributes());
       final Map<String, dynamic> responseData = json.decode(response.body);
       final List<dynamic> data = responseData['data'];
 
@@ -106,8 +107,8 @@ class CategoryUsecases {
 
   Future<List<Product>> getAllProducts() async {
     try {
-      final Response response = await ApiService().get(
-          ApiUrls().apiGetAllProducts());
+      final Response response =
+          await ApiService().get(ApiUrls().apiGetAllProducts());
       final Map<String, dynamic> data = json.decode(response.body);
       if (data["success"] == true && data["data"] != null) {
         final List<dynamic> list = data["data"];
@@ -139,8 +140,8 @@ class CategoryUsecases {
         "category_id": categoryId,
         "image_url": image,
       };
-      final Response response = await ApiService().post(
-          ApiUrls().apiCreateProduct(), body);
+      final Response response =
+          await ApiService().post(ApiUrls().apiCreateProduct(), body);
       final data = json.decode(response.body);
       if (data["success"] == true && data["data"] != null) {
         return data["data"]["id"];
@@ -175,7 +176,6 @@ class CategoryUsecases {
       return false;
     }
   }
-
 
   Future<List<Attribute>> getAttributesByCategory(int categoryId) async {
     try {
@@ -457,6 +457,68 @@ class CategoryUsecases {
     } catch (e) {
       print("Error at updateVariantsBulk usecase: $e");
       return false;
+    }
+  }
+
+  Future<List<Product>> getAllProductsPagination({
+    int page = 1,
+    int limit = AppNumber.limitLoad,
+    String search = "",
+  }) async {
+    try {
+      final Response response =
+          await ApiService().get(ApiUrls().apiGetProductsPagination(
+        page: page,
+        limit: limit,
+        search: search,
+      ));
+      final Map<String, dynamic> data = json.decode(response.body);
+      if (data["success"] == true) {
+        final List<dynamic> list = data["data"];
+        return list.map((e) => Product.fromJson(e)).toList();
+      } else {
+        return [];
+      }
+    } catch (e) {
+      print("Error at get all products with pagination usecase: $e");
+      return [];
+    }
+  }
+
+  Future<bool> updateCategory({
+    required int id,
+    String? name,
+    bool? isActive,
+  }) async {
+    try {
+      final Map<String, dynamic> bodyRequest = {};
+      if (name != null) bodyRequest["name"] = name;
+      if (isActive != null) bodyRequest["is_active"] = isActive;
+      final Response response =
+          await ApiService().put(ApiUrls().apiUpdateCategory(id), bodyRequest);
+      final Map<String, dynamic> data = json.decode(response.body);
+      return data["success"];
+    } catch (e) {
+      print("Error at updateCategory usecase: $e");
+      rethrow;
+    }
+  }
+
+  Future<bool> updateActiveProduct({
+    required int id,
+    required int isActive,
+  }) async {
+    try {
+      final bodyRequest = {"is_active": isActive};
+      final Response response = await ApiService().put(
+        ApiUrls().apiUpdateProduct(id),
+        bodyRequest,
+      );
+      final Map<String, dynamic> data = json.decode(response.body);
+      return data["success"];
+    } catch (e) {
+      print("Error at updateActiveProduct usecase: $e");
+      rethrow;
     }
   }
 }
