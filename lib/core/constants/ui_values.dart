@@ -9,6 +9,7 @@ class AppColor {
   static const greyBorderColor = Color(0xffD9D9D9);
   static const greyIconColor = Color(0xff8F8F93);
   static const greyContentColor = Color(0xffD9D9D9);
+  static const lightGreyColor = Color(0xffF2F2F7);  
   static const disableColor = Color(0xffC8C8CB);
   static const alertColor = Color(0xffDC0E0E);
   static const orangeColor = Color(0xffFD7B06);

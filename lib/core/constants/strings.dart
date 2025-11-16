@@ -11,6 +11,8 @@ class AppString {
   static const String fireIcon = "assets/images/fire_icon.png";
   static const String homeIcon = "assets/svg/home_icon.svg";
   static const String logoApp = "assets/images/tekka_logo.png";
+  static const String mascotFull = "assets/images/panda_mascot_full.png";
+  static const String mascotHidden = "assets/images/panda_mascot_hidden.png";
   static const String notiIcon = "assets/svg/noti_icon.svg";
   static const String orderIcon = "assets/svg/order_icon.svg";
   static const String pencilIcon = "assets/images/pencil_icon.png";
@@ -24,4 +26,5 @@ class AppString {
   static const String arrowDownSvg = "assets/svg/chevron-down.svg";
   static const String addIcon = "assets/svg/add.svg";
   static const String successIcon = "assets/images/success.png";
+  static const String sendIcon = "assets/images/send_icon.png";
 }
