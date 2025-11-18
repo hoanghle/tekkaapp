@@ -2,13 +2,14 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:image_picker/image_picker.dart';
-import '../../../../core/constants/ui_values.dart';
-import '../../../../models/product/product_temp_info.dart';
-import '../../../../widgets/my_app_bar.dart';
-import '../../../../widgets/my_button.dart';
-import '../../../../widgets/my_dropdown_button.dart';
-import '../bloc/category_bloc.dart';
-import '../bloc/variant_bloc.dart';
+
+import '../../../../../core/constants/ui_values.dart';
+import '../../../../../models/product/product_temp_info.dart';
+import '../../../../../widgets/my_app_bar.dart';
+import '../../../../../widgets/my_button.dart';
+import '../../../../../widgets/my_dropdown_button.dart';
+import '../../bloc/product_bloc.dart';
+import '../../bloc/variant_bloc.dart';
 
 class AddProductVariantPage extends StatelessWidget {
   final ProductTempInfo tempInfo;
@@ -45,8 +46,8 @@ class _AddProductVariantPageContent extends StatelessWidget {
               SnackBar(content: Text(state.errorMessage!)),
             );
           } else if (state is VariantSuccess) {
-            context.read<CategoryBloc>().add(
-                  CategoryEvent.saveTempVariants(
+            context.read<ProductBloc>().add(
+              ProductEvent.saveTempVariants(
                       variants: state.generatedVariants),
                 );
 

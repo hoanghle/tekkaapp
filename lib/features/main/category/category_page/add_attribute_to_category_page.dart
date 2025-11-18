@@ -4,17 +4,15 @@ import 'package:go_router/go_router.dart';
 import 'package:tekka_flutter_project/core/constants/ui_values.dart';
 import 'package:tekka_flutter_project/widgets/my_select_button.dart';
 
+import '../../../../widgets/cart/confirm_dialog.dart';
 import '../../../../widgets/my_app_bar.dart';
 import '../../../../widgets/my_button.dart';
 import '../../../../widgets/my_search_button.dart';
 import '../bloc/category_bloc.dart';
 
 class AddAttributeToCategoryPage extends StatefulWidget {
-  final int categoryId;
-
   const AddAttributeToCategoryPage({
     super.key,
-    required this.categoryId,
   });
 
   @override
@@ -38,26 +36,74 @@ class _AddAttributeToCategoryPageState
   Widget build(BuildContext context) {
     final Size myScreen = MediaQuery.of(context).size;
 
-    return Scaffold(
-        resizeToAvoidBottomInset: false,
-        backgroundColor: AppColor.whiteColor,
-        appBar: const MyAppBar(
-          title: "Thêm thông số danh mục",
-        ),
-        body: BlocListener<CategoryBloc, CategoryState>(
+    return WillPopScope(
+      onWillPop: () async {
+        final shouldPop = await showConfirmDialog(
+          context: context,
+          title: 'XÁC NHẬN',
+          message: 'Các thuộc tính đã chọn sẽ không được lưu. Bạn có chắc muốn quay lại?',
+          cancelText: 'Ở lại',
+          confirmText: 'Quay lại',
+          confirmColor: Colors.red,
+        );
+        return shouldPop;
+      },
+      child: Scaffold(
+          resizeToAvoidBottomInset: false,
+          backgroundColor: AppColor.whiteColor,
+          appBar: MyAppBar(
+            customLeading: GestureDetector(
+              onTap: () async {
+                final shouldPop = await showConfirmDialog(
+                  context: context,
+                  title: 'XÁC NHẬN',
+                  message: 'Các thuộc tính đã chọn sẽ không được lưu. Bạn có chắc muốn quay lại?',
+                  cancelText: 'Ở lại',
+                  confirmText: 'Quay lại',
+                  confirmColor: AppColor.primaryColor,
+                );
+                if (shouldPop && context.mounted) {
+                  context.pop();
+                }
+              },
+              child: Image.asset('assets/images/arrow_left.png'),
+            ),
+          ),
+          body: BlocListener<CategoryBloc, CategoryState>(
           listenWhen: (previous, current) => current is Success || current is Error,
           listener: (context, state) {
             if (state is Success) {
-              context.goNamed('product-page');
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(
+                  content: Text(state.message),
+                  backgroundColor: Colors.green,
+                ),
+              );
+              // Navigate back to product page after showing success message
+              Future.delayed(const Duration(milliseconds: 500), () {
+                context.goNamed('product-page');
+              });
             }
             if (state is Error) {
               ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(content: Text(state.message)),
+                SnackBar(
+                  content: Text(state.message),
+                  backgroundColor: Colors.red,
+                ),
               );
             }
           },
           child: Column(
             children: [
+              Padding(
+                padding: AppPadding.pageHorizontalPadding,
+                child:               Text(
+                  'Thêm thông số kỹ thuật cho danh mục'.toUpperCase(),
+                  style: AppTextStyle.headerStyle.copyWith(
+                    color: AppColor.blackColor,
+                  ),
+                ),
+              ),
               const SizedBox(height: 24.0),
               Padding(
                 padding: AppPadding.pageHorizontalPadding,
@@ -128,16 +174,22 @@ class _AddAttributeToCategoryPageState
                   label: "Xác nhận",
                   width: myScreen.width * 0.45,
                   onTap: () {
-                    final state = context.read<CategoryBloc>().state;
+                    final bloc = context.read<CategoryBloc>();
+                    final state = bloc.state;
                     if (state is LoadedAttributes) {
-                      for (final id in state.selectedAttributeIds) {
-                        context.read<CategoryBloc>().add(
-                          CategoryEvent.addAttributeToCategory(
-                            categoryId: widget.categoryId,
-                            attributeId: id,
-                          ),
-                        );
-                      }
+                      print('>>> Page 2 Xác nhận button pressed');
+                      print('>>> tempCategoryName: "${state.tempCategoryName}"');
+                      print('>>> tempCategoryParentId: ${state.tempCategoryParentId}');
+                      print('>>> selectedAttributeIds: ${state.selectedAttributeIds}');
+                      
+                      bloc.add(
+                        CategoryEvent.createFullCategory(
+                          name: state.tempCategoryName ?? '',
+                          imageUrl: 'https://via.placeholder.com/150',
+                          parentId: state.tempCategoryParentId,
+                          attributeIds: state.selectedAttributeIds,
+                        ),
+                      );
                     }
                   },
                 ),
@@ -146,6 +198,7 @@ class _AddAttributeToCategoryPageState
             ],
           ),
         ),
+      ),
     );
   }
 }

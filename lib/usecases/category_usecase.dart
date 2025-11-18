@@ -54,6 +54,43 @@ class CategoryUsecases {
     }
   }
 
+  Future<int?> createFullCategory({
+    required String name,
+    String? imageUrl,
+    int? parentId,
+    required List<int> attributeIds,
+  }) async {
+    try {
+      final body = {
+        "name": name,
+        "image_url": imageUrl ?? "https://via.placeholder.com/150",
+        "parent_id": parentId,
+        "attribute_ids": attributeIds,
+      };
+
+      print('>>> createFullCategory request body: $body');
+
+      final Response response =
+          await ApiService().post(ApiUrls().apiCreateFullCategory(), body);
+      
+      print('>>> Response status: ${response.statusCode}');
+      print('>>> Response body: ${response.body}');
+      
+      final Map<String, dynamic> data = json.decode(response.body);
+
+      if (data["success"] == true) {
+        print("Create full category success: ${data["message"]}");
+        return data["data"]["id"];
+      } else {
+        print("Error creating full category: ${data["message"]}");
+        return null;
+      }
+    } catch (e) {
+      print("Error at createFullCategory usecase: $e");
+      return null;
+    }
+  }
+
   Future<bool> deleteCategory(int categoryId) async {
     try {
       final Response response =

@@ -1,17 +1,18 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import 'package:tekka_flutter_project/models/product/product_model.dart';
 import 'package:tekka_flutter_project/widgets/product-detail/description.dart';
 import 'package:tekka_flutter_project/widgets/product-detail/overview.dart';
 import 'package:tekka_flutter_project/widgets/product-detail/specifications.dart';
-import '../../../core/constants/ui_values.dart';
-import '../../../core/services/session_data.dart';
-import '../../../widgets/header_action_buttons.dart';
-import '../../../widgets/product-detail/bottom_action.dart';
-import '../../../widgets/product-detail/recommend.dart';
-import '../../../widgets/product-detail/variant_selection_sheet.dart';
-import '../cart/bloc/cart_bloc.dart';
-import 'bloc/category_bloc.dart';
+import '../../../../core/constants/ui_values.dart';
+import '../../../../core/services/session_data.dart';
+import '../../../../widgets/header_action_buttons.dart';
+import '../../../../widgets/product-detail/bottom_action.dart';
+import '../../../../widgets/product-detail/recommend.dart';
+import '../../../../widgets/product-detail/variant_selection_sheet.dart';
+import '../../cart/bloc/cart_bloc.dart';
+import '../bloc/product_bloc.dart';
 
 class ProductDetailPage extends StatefulWidget {
   final int id;
@@ -37,7 +38,7 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
         body: Stack(
           clipBehavior: Clip.none,
           children: [
-            BlocBuilder<CategoryBloc, CategoryState>(
+            BlocBuilder<ProductBloc, ProductState>(
               builder: (context, state) {
                 if (state is Loading) {
                   return const Center(child: CircularProgressIndicator());
@@ -126,7 +127,7 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
                               "sold": p.totalSold ?? 0,
                               "discount": p.discount ?? 0,
                               "onTap": () {
-                                context.read<CategoryBloc>().add(CategoryEvent.getProductById(p.id));
+                                context.read<ProductBloc>().add(ProductEvent.getProductById(p.id));
                               },
                             }).toList(),
                           ),
@@ -161,7 +162,7 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
           ],
         ),
       
-        bottomNavigationBar: BlocBuilder<CategoryBloc, CategoryState>(
+        bottomNavigationBar: BlocBuilder<ProductBloc, ProductState>(
           builder: (context, state) {
             if (state is! ProductDetail) {
               return const SizedBox.shrink();

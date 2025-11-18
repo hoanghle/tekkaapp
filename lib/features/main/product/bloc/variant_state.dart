@@ -1,5 +1,6 @@
 part of 'variant_bloc.dart';
 
+
 @freezed
 class VariantState with _$VariantState {
   const factory VariantState.initial() = VariantInitial;
@@ -35,7 +36,6 @@ class VariantState with _$VariantState {
     required String message,
   }) = VariantSuccess;
 
-  // Edit mode states
   const factory VariantState.editLoaded({
     required List<Variant> variants,
     String? errorMessage,

@@ -1,5 +1,6 @@
 part of 'variant_bloc.dart';
 
+
 @freezed
 class VariantEvent with _$VariantEvent {
   const factory VariantEvent.selectAttribute({
@@ -49,7 +50,6 @@ class VariantEvent with _$VariantEvent {
 
   const factory VariantEvent.resetState() = _ResetVariantState;
 
-  // Edit existing variants
   const factory VariantEvent.loadExistingVariants({
     required List<Variant> variants,
   }) = _LoadExistingVariants;

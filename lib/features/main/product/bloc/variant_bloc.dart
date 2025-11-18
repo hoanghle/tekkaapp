@@ -1,16 +1,17 @@
 import 'dart:io';
 
-import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:bloc/bloc.dart';
+import 'package:freezed_annotation/freezed_annotation.dart';
+
 import '../../../../models/product/attribute_value_input.dart';
 import '../../../../models/variant_option/variant_option_model.dart';
 import '../../../../models/variants/variant_model.dart';
 import '../../../../usecases/category_usecase.dart';
-import 'package:bloc/bloc.dart';
-import 'package:freezed_annotation/freezed_annotation.dart';
 
 part 'variant_event.dart';
 part 'variant_state.dart';
 part 'variant_bloc.freezed.dart';
+
 
 class VariantBloc extends Bloc<VariantEvent, VariantState> {
   final CategoryUsecases _usecases = CategoryUsecases();
@@ -26,7 +27,7 @@ class VariantBloc extends Bloc<VariantEvent, VariantState> {
     on<_UpdateVariantAmount>(_onUpdateVariantAmount);
     on<_SubmitVariants>(_onSubmitVariants);
     on<_ResetVariantState>(_onResetVariantState);
-    
+
     on<_LoadExistingVariants>(_onLoadExistingVariants);
     on<_UpdateExistingVariantPrice>(_onUpdateExistingVariantPrice);
     on<_UpdateExistingVariantAmount>(_onUpdateExistingVariantAmount);
@@ -36,9 +37,9 @@ class VariantBloc extends Bloc<VariantEvent, VariantState> {
   }
 
   Future<void> _onSelectAttribute(
-    _SelectAttribute event,
-    Emitter<VariantState> emit,
-  ) async {
+      _SelectAttribute event,
+      Emitter<VariantState> emit,
+      ) async {
     if (state is VariantInitial) {
       final newSlots = {event.slot: event.attributeId};
       final newNames = {event.slot: event.attributeName};
@@ -74,9 +75,9 @@ class VariantBloc extends Bloc<VariantEvent, VariantState> {
     ));
   }
   Future<void> _onAddAttributeValue(
-    _AddAttributeValue event,
-    Emitter<VariantState> emit,
-  ) async {
+      _AddAttributeValue event,
+      Emitter<VariantState> emit,
+      ) async {
     if (state is! VariantLoaded) return;
 
     final currentState = state as VariantLoaded;
@@ -99,9 +100,9 @@ class VariantBloc extends Bloc<VariantEvent, VariantState> {
 
 
   Future<void> _onUpdateAttributeValueText(
-    _UpdateAttributeValueText event,
-    Emitter<VariantState> emit,
-  ) async {
+      _UpdateAttributeValueText event,
+      Emitter<VariantState> emit,
+      ) async {
     if (state is! VariantLoaded) return;
 
     final currentState = state as VariantLoaded;
@@ -123,9 +124,9 @@ class VariantBloc extends Bloc<VariantEvent, VariantState> {
   }
 
   Future<void> _onUpdateAttributeValueImage(
-    _UpdateAttributeValueImage event,
-    Emitter<VariantState> emit,
-  ) async {
+      _UpdateAttributeValueImage event,
+      Emitter<VariantState> emit,
+      ) async {
     if (state is! VariantLoaded) return;
 
     final currentState = state as VariantLoaded;
@@ -146,9 +147,9 @@ class VariantBloc extends Bloc<VariantEvent, VariantState> {
     ));
   }
   Future<void> _onRemoveAttributeValue(
-    _RemoveAttributeValue event,
-    Emitter<VariantState> emit,
-  ) async {
+      _RemoveAttributeValue event,
+      Emitter<VariantState> emit,
+      ) async {
     if (state is! VariantLoaded) return;
 
     final currentState = state as VariantLoaded;
@@ -169,9 +170,9 @@ class VariantBloc extends Bloc<VariantEvent, VariantState> {
     ));
   }
   Future<void> _onGenerateVariants(
-    _GenerateVariants event,
-    Emitter<VariantState> emit,
-  ) async {
+      _GenerateVariants event,
+      Emitter<VariantState> emit,
+      ) async {
     if (state is! VariantLoaded) return;
 
     final currentState = state as VariantLoaded;
@@ -303,9 +304,9 @@ class VariantBloc extends Bloc<VariantEvent, VariantState> {
   }
 
   Future<void> _onUpdateVariantPrice(
-    _UpdateVariantPrice event,
-    Emitter<VariantState> emit,
-  ) async {
+      _UpdateVariantPrice event,
+      Emitter<VariantState> emit,
+      ) async {
     if (state is! VariantLoaded) return;
 
     final currentState = state as VariantLoaded;
@@ -325,9 +326,9 @@ class VariantBloc extends Bloc<VariantEvent, VariantState> {
   }
 
   Future<void> _onUpdateVariantAmount(
-    _UpdateVariantAmount event,
-    Emitter<VariantState> emit,
-  ) async {
+      _UpdateVariantAmount event,
+      Emitter<VariantState> emit,
+      ) async {
     if (state is! VariantLoaded) return;
 
     final currentState = state as VariantLoaded;
@@ -347,9 +348,9 @@ class VariantBloc extends Bloc<VariantEvent, VariantState> {
   }
 
   Future<void> _onSubmitVariants(
-    _SubmitVariants event,
-    Emitter<VariantState> emit,
-  ) async {
+      _SubmitVariants event,
+      Emitter<VariantState> emit,
+      ) async {
     if (state is! VariantLoaded) return;
 
     final currentState = state as VariantLoaded;
@@ -359,7 +360,7 @@ class VariantBloc extends Bloc<VariantEvent, VariantState> {
     final generatedVariants = currentState.generatedVariants;
 
     final hasInvalidVariant = generatedVariants.any(
-      (v) => (v.price ?? 0) <= 0 || (v.amount ?? 0) <= 0,
+          (v) => (v.price ?? 0) <= 0 || (v.amount ?? 0) <= 0,
     );
 
     if (hasInvalidVariant) {
@@ -397,23 +398,23 @@ class VariantBloc extends Bloc<VariantEvent, VariantState> {
   }
 
   Future<void> _onResetVariantState(
-    _ResetVariantState event,
-    Emitter<VariantState> emit,
-  ) async {
+      _ResetVariantState event,
+      Emitter<VariantState> emit,
+      ) async {
     emit(const VariantState.initial());
   }
 
   Future<void> _onLoadExistingVariants(
-    _LoadExistingVariants event,
-    Emitter<VariantState> emit,
-  ) async {
+      _LoadExistingVariants event,
+      Emitter<VariantState> emit,
+      ) async {
     emit(VariantState.editLoaded(variants: event.variants));
   }
 
   Future<void> _onUpdateExistingVariantPrice(
-    _UpdateExistingVariantPrice event,
-    Emitter<VariantState> emit,
-  ) async {
+      _UpdateExistingVariantPrice event,
+      Emitter<VariantState> emit,
+      ) async {
     if (state is! VariantEditLoaded) return;
 
     final currentState = state as VariantEditLoaded;
@@ -428,9 +429,9 @@ class VariantBloc extends Bloc<VariantEvent, VariantState> {
   }
 
   Future<void> _onUpdateExistingVariantAmount(
-    _UpdateExistingVariantAmount event,
-    Emitter<VariantState> emit,
-  ) async {
+      _UpdateExistingVariantAmount event,
+      Emitter<VariantState> emit,
+      ) async {
     if (state is! VariantEditLoaded) return;
 
     final currentState = state as VariantEditLoaded;
@@ -445,9 +446,9 @@ class VariantBloc extends Bloc<VariantEvent, VariantState> {
   }
 
   Future<void> _onUpdateExistingVariantOption(
-    _UpdateExistingVariantOption event,
-    Emitter<VariantState> emit,
-  ) async {
+      _UpdateExistingVariantOption event,
+      Emitter<VariantState> emit,
+      ) async {
     if (state is! VariantEditLoaded) return;
 
     final currentState = state as VariantEditLoaded;
@@ -468,9 +469,9 @@ class VariantBloc extends Bloc<VariantEvent, VariantState> {
   }
 
   Future<void> _onUpdateExistingVariantImage(
-    _UpdateExistingVariantImage event,
-    Emitter<VariantState> emit,
-  ) async {
+      _UpdateExistingVariantImage event,
+      Emitter<VariantState> emit,
+      ) async {
     if (state is! VariantEditLoaded) return;
 
     final currentState = state as VariantEditLoaded;
@@ -485,16 +486,16 @@ class VariantBloc extends Bloc<VariantEvent, VariantState> {
   }
 
   Future<void> _onSaveExistingVariants(
-    _SaveExistingVariants event,
-    Emitter<VariantState> emit,
-  ) async {
+      _SaveExistingVariants event,
+      Emitter<VariantState> emit,
+      ) async {
     if (state is! VariantEditLoaded) return;
 
     final currentState = state as VariantEditLoaded;
     final variants = currentState.variants;
 
     final hasInvalidVariant = variants.any(
-      (v) => (v.price ?? 0) <= 0 || (v.amount ?? 0) <= 0,
+          (v) => (v.price ?? 0) <= 0 || (v.amount ?? 0) <= 0,
     );
 
     if (hasInvalidVariant) {
@@ -548,3 +549,4 @@ class VariantBloc extends Bloc<VariantEvent, VariantState> {
     }
   }
 }
+

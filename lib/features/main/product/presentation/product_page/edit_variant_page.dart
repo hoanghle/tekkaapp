@@ -3,14 +3,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
-import '../../../../core/constants/ui_values.dart';
-import '../../../../models/product/product_model.dart';
-import '../../../../models/variants/variant_model.dart';
-import '../../../../widgets/my_app_bar.dart';
-import '../../../../widgets/my_back_header.dart';
-import '../../../../widgets/my_button.dart';
-import '../bloc/category_bloc.dart';
-import '../bloc/variant_bloc.dart';
+import '../../../../../core/constants/ui_values.dart';
+import '../../../../../models/product/product_model.dart';
+import '../../../../../models/variants/variant_model.dart';
+import '../../../../../widgets/my_app_bar.dart';
+import '../../../../../widgets/my_button.dart';
+import '../../bloc/variant_bloc.dart';
 
 class EditVariantPage extends StatelessWidget {
   final Product product;
