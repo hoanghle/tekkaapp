@@ -19,5 +19,9 @@ class AppString {
   static const String pencilIconSvg = "assets/svg/pencil.svg";
   static const String cartIcon = "assets/svg/cart.svg";
   static const String chevronLeft = "assets/svg/chevron-left.svg";
+  static const String chevronRight = "assets/svg/chevron-right.svg";
+  static const String arrowUpSvg = "assets/svg/chevron-up.svg";
+  static const String arrowDownSvg = "assets/svg/chevron-down.svg";
   static const String addIcon = "assets/svg/add.svg";
+  static const String successIcon = "assets/images/success.png";
 }

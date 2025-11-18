@@ -169,6 +169,7 @@ class _CartPageState extends State<CartPage> {
         onToggleSelected: () {
           context.read<CartBloc>().add(CartEvent.toggleSelect(item.id));
         },
+          isEditing: isEditing,
       ),
       ),
     );

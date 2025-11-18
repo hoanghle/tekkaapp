@@ -97,7 +97,8 @@ class _AddAttributeToCategoryPageState
             children: [
               Padding(
                 padding: AppPadding.pageHorizontalPadding,
-                child:               Text(
+                child:
+                Text(
                   'Thêm thông số kỹ thuật cho danh mục'.toUpperCase(),
                   style: AppTextStyle.headerStyle.copyWith(
                     color: AppColor.blackColor,

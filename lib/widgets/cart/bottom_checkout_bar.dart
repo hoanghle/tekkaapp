@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:tekka_flutter_project/core/constants/ui_values.dart';
 import 'package:tekka_flutter_project/models/cart/cart_item_model.dart';
@@ -77,13 +78,21 @@ class BottomCheckoutBar extends StatelessWidget {
             ),
             const SizedBox(width: 12),
             ElevatedButton(
-              onPressed: totalAfterDiscount > 0 ? () {} : null,
+              onPressed: totalAfterDiscount > 0
+                  ? () {
+                // Get selected items
+                final selectedItems = items
+                    .where((item) => selectedIds.contains(item.id))
+                    .toList();
+                context.pushNamed('checkout-page', extra: selectedItems);
+              }
+                  : null,
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppColor.primaryColor,
-                padding:
-                const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+                padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
                 shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(8)),
+                  borderRadius: BorderRadius.circular(8),
+                ),
               ),
               child: Text(
                 "Thanh toán (${selectedIds.length})",
@@ -93,6 +102,7 @@ class BottomCheckoutBar extends StatelessWidget {
                 ),
               ),
             ),
+
           ] else ...[
             ElevatedButton(
               onPressed: selectedIds.isNotEmpty

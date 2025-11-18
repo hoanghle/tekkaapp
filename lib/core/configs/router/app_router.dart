@@ -50,15 +50,25 @@ import '../../../features/main/product/presentation/product_page/edit_attribute_
 import '../../../features/main/product/presentation/product_page/edit_product_page.dart';
 import '../../../features/main/product/presentation/product_page/edit_variant_page.dart';
 import '../../../features/main/product/presentation/product_page/product_manager_page.dart';
+import '../../../features/main/order/order_page.dart';
+import '../../../features/main/order/checkout_page.dart';
+import '../../../features/main/order/order_success_page.dart';
+import '../../../features/main/order/select_address_page.dart';
+import '../../../features/main/order/select_voucher_page.dart';
+import '../../../models/address/user_address_model.dart';
 import '../../../models/product/product_model.dart';
 import '../../../models/product/product_temp_info.dart';
 import '../../../features/main/product/bloc/product_bloc.dart';
+import '../../../models/cart/cart_item_model.dart';
+import '../../../features/main/order/bloc/order_bloc.dart';
 
 final categoryBloc = CategoryBloc()
   ..add(const CategoryEvent.getAllCategories());
 
 final productBloc = ProductBloc()
   ..add(const ProductEvent.getAllCategories());
+
+final cartBloc = CartBloc();
 
 final GoRouter routers = GoRouter(
   routes: [
@@ -184,6 +194,50 @@ final GoRouter routers = GoRouter(
         return CartPage(userId: userId);
       },
     ),
+    GoRoute(
+      name: 'order-page',
+      path: '/order',
+      builder: (context, state) => const OrderPage(),
+    ),
+    GoRoute(
+      name: 'checkout-page',
+      path: '/checkout',
+      builder: (context, state) {
+        final selectedItems = state.extra as List<CartItem>;
+        return CheckoutPage(selectedItems: selectedItems);
+      },
+    ),
+    GoRoute(
+      name: 'order-success-page',
+      path: '/order-success',
+      builder: (context, state) => const OrderSuccessPage(),
+    ),
+    GoRoute(
+      name: 'select-address-page',
+      path: '/select-address',
+      builder: (context, state) {
+        final extra = state.extra as Map<String, dynamic>;
+        final addresses = extra['addresses'] as List<UserAddress>;
+        final selectedAddress = extra['selectedAddress'] as UserAddress?;
+        return SelectAddressPage(
+          addresses: addresses,
+          selectedAddress: selectedAddress,
+        );
+      },
+    ),
+    GoRoute(
+      name: 'select-voucher-page',
+      path: '/select-voucher',
+      builder: (context, state) {
+        final extra = state.extra as Map<String, dynamic>;
+        final selectedVoucher = extra['selectedVoucher'] as Voucher?;
+        final orderTotal = extra['orderTotal'] as double;
+        return SelectVoucherPage(
+          selectedVoucher: selectedVoucher,
+          orderTotal: orderTotal,
+        );
+      },
+    ),
     ShellRoute(
       builder: (context, state, child) {
         return BlocProvider.value(
@@ -230,9 +284,12 @@ final GoRouter routers = GoRouter(
             .currentConfiguration
             .uri
             .toString();
-        return Scaffold(
-          body: child,
-          bottomNavigationBar: MyBottomNavBar(currentLocation: location),
+        return BlocProvider.value(
+          value: cartBloc,
+          child: Scaffold(
+            body: child,
+            bottomNavigationBar: MyBottomNavBar(currentLocation: location),
+          ),
         );
       },
       routes: [

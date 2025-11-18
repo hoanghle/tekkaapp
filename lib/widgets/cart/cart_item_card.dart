@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:tekka_flutter_project/core/constants/ui_values.dart';
 import 'package:tekka_flutter_project/models/cart/cart_item_model.dart';
@@ -11,13 +12,15 @@ class CartItemCard extends StatelessWidget {
   final bool isSelected;
   final VoidCallback onToggleSelected;
   final bool isEditing;
-
+  final VoidCallback? onTap;
+  
   const CartItemCard({
     super.key,
     required this.item,
     required this.isSelected,
     required this.onToggleSelected,
     this.isEditing = false,
+    this.onTap,
   });
 
   @override
@@ -37,23 +40,32 @@ class CartItemCard extends StatelessWidget {
           ),
           const SizedBox(width: 10),
           Expanded(
-            child: Container(
-              padding: const EdgeInsets.all(8),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(12),
-                boxShadow: const [
-                  BoxShadow(color: Colors.black12, blurRadius: 4),
-                ],
-              ),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  _buildProductImage(),
-                  const SizedBox(width: 12),
-                  Expanded(child: _buildProductInfo(context, formatCurrency, priceAfterDiscount)),
-                ],
+            child: InkWell(
+              onTap: isEditing ? null : () {
+                context.pushNamed(
+                  'product-detail-page',
+                  pathParameters: {'id': item.productId.toString()},
+                );
+              },
+              borderRadius: BorderRadius.circular(12),
+              child: Container(
+                padding: const EdgeInsets.all(8),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(12),
+                  boxShadow: const [
+                    BoxShadow(color: Colors.black12, blurRadius: 4),
+                  ],
+                ),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    _buildProductImage(),
+                    const SizedBox(width: 12),
+                    Expanded(child: _buildProductInfo(context, formatCurrency, priceAfterDiscount)),
+                  ],
+                ),
               ),
             ),
           ),
