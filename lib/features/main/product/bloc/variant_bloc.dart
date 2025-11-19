@@ -594,7 +594,24 @@ class VariantBloc extends Bloc<VariantEvent, VariantState> {
     emit(VariantState.editSaving(variants: variants));
 
     try {
-      final variantsData = variants.map((v) {
+      final variantsWithUploadedImages = <Variant>[];
+      
+      for (var variant in variants) {
+        String? variantImageUrl = variant.imageUrl;
+        
+        if (variantImageUrl != null && 
+            variantImageUrl.isNotEmpty && 
+            File(variantImageUrl).existsSync()) {
+          final cloudinaryUrl = await _usecases.uploadImage(File(variantImageUrl));
+          if (cloudinaryUrl != null) {
+            variantImageUrl = cloudinaryUrl;
+          }
+        }
+        
+        variantsWithUploadedImages.add(variant.copyWith(imageUrl: variantImageUrl));
+      }
+      
+      final variantsData = variantsWithUploadedImages.map((v) {
         return {
           "id": v.id,
           "sku": v.sku,

@@ -301,7 +301,9 @@ class CategoryBloc extends Bloc<CategoryEvent, CategoryState> {
     emit(const CategoryState.loading(message: "Đang tải thuộc tính..."));
     
     try {
-      final attributes = await _usecases.getAllAttributes();
+      final attributes = event.parentId != null
+          ? await _usecases.getAttributesByCategory(event.parentId!)
+          : await _usecases.getAllAttributes();
 
       emit(CategoryState.loadedAttributes(
         attributes,

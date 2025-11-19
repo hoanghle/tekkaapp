@@ -126,7 +126,7 @@ class _AddAttributeToProductPageState extends State<AddAttributeToProductPage> {
                             }
                             final isSelected = selectedIds.contains(attr.id);
                             return Padding(
-                              padding: const EdgeInsets.only(bottom: 20),
+                              padding: const EdgeInsets.only(bottom: 10),
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [

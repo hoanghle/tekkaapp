@@ -30,61 +30,53 @@ class _CategoryManagementPageState extends State<CategoryManagementPage> {
               style: AppTextStyle.headerStyle,
             ),
             const SizedBox(height: 24),
-            BlocConsumer<CategoryManagementBloc, CategoryManagementState>(
-              listener: (context, state) {
-                if (state is Loaded && state.message != null) {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(content: Text(state.message!)),
-                  );
-                }
+            Expanded(
+              child: BlocConsumer<CategoryManagementBloc, CategoryManagementState>(
+                listener: (context, state) {
+                  if (state is Loaded && state.message != null) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(content: Text(state.message!)),
+                    );
+                  }
 
-                if (state is Error) {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(content: Text(state.errorMessage)),
+                  if (state is Error) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(content: Text(state.errorMessage)),
+                    );
+                  }
+                },
+                builder: (context, state) {
+                  if (state is Loading) {
+                    return const Center(child: CircularProgressIndicator());
+                  }
+                  return SingleChildScrollView(
+                    child: CategoryTree(
+                      categoryMap: state.categoryTree,
+                      onEditTap: (categoryId) {
+                        final String categoryName = state.categories
+                            .firstWhere((element) => element.id == categoryId)
+                            .name;
+                        _showEditCategoryDialog(context, categoryId, categoryName);
+                      },
+                      onDeleteTap: (categoryId) {
+                        final String categoryName = state.categories
+                            .firstWhere((element) => element.id == categoryId)
+                            .name;
+                        final int isActive = state.categories
+                            .firstWhere((element) => element.id == categoryId)
+                            .isActive;
+                        _showDeleteCategoryDialog(
+                          context,
+                          categoryId,
+                          categoryName,
+                          isActive,
+                        );
+                      },
+                    ),
                   );
-                }
-              },
-              builder: (context, state) {
-                if (state is Loading) {
-                  return const Center(child: CircularProgressIndicator());
-                }
-                return SingleChildScrollView(
-                  child: CategoryTree(
-                    categoryMap: state.categoryTree,
-                    onEditTap: (categoryId) {
-                      final String categoryName = state.categories
-                          .firstWhere((element) => element.id == categoryId)
-                          .name;
-                      _showEditCategoryDialog(
-                          context, categoryId, categoryName);
-                    },
-                    onDeleteTap: (categoryId) {
-                      final String categoryName = state.categories
-                          .firstWhere((element) => element.id == categoryId)
-                          .name;
-                      final int isActive = state.categories
-                          .firstWhere((element) => element.id == categoryId)
-                          .isActive;
-                      _showDeleteCategoryDialog(
-                        context,
-                        categoryId,
-                        categoryName,
-                        isActive,
-                      );
-                    },
-                  ),
-                );
-              },
-            )
-            // Container(
-            //   padding: const EdgeInsets.all(16.0),
-            //   width: double.infinity,
-            //   decoration: BoxDecoration(
-            //     color: AppColor.primaryColor.withOpacity(0.1),
-            //     borderRadius: BorderRadius.circular(8.0),
-            //   ),
-            //   child: CategoryTree(categoryMap: ),
-            // ),
+                },
+              ),
+            ),
           ],
         ),
       ),
@@ -116,55 +108,61 @@ class _CategoryManagementPageState extends State<CategoryManagementPage> {
                 borderRadius: BorderRadius.circular(20.0),
                 color: Colors.white,
               ),
-              child:
+              child: ConstrainedBox(
+                constraints: BoxConstraints(
+                  maxHeight: MediaQuery.of(context).size.height * 0.6,
+                ),
+                child:  SingleChildScrollView(
+                  child:
                   BlocBuilder<CategoryManagementBloc, CategoryManagementState>(
-                builder: (context, state) {
-                  return Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      const SizedBox(height: 16),
-                      Text(
-                        "Đổi tên".toUpperCase(),
-                        style: AppTextStyle.headerStyle,
-                      ),
-                      const SizedBox(height: 16),
-                      MyTextField(controller: _categoryController),
-                      const SizedBox(height: 16),
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
+                    builder: (context, state) {
+                      return Column(
+                        mainAxisSize: MainAxisSize.min,
                         children: [
-                          Expanded(
-                            child: MyButton(
-                              label: "Hủy",
-                              buttonColor: AppColor.alertColor,
-                              onTap: () {
-                                Navigator.of(context).pop();
-                              },
-                            ),
+                          const SizedBox(height: 16),
+                          Text(
+                            "Đổi tên".toUpperCase(),
+                            style: AppTextStyle.headerStyle,
                           ),
-                          const SizedBox(width: 24.0),
-                          Expanded(
-                            child: MyButton(
-                              label: "Xác nhận",
-                              onTap: () {
-                                context.read<CategoryManagementBloc>().add(
+                          const SizedBox(height: 16),
+                          MyTextField(controller: _categoryController),
+                          const SizedBox(height: 16),
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Expanded(
+                                child: MyButton(
+                                  label: "Hủy",
+                                  buttonColor: AppColor.alertColor,
+                                  onTap: () {
+                                    Navigator.of(context).pop();
+                                  },
+                                ),
+                              ),
+                              const SizedBox(width: 24.0),
+                              Expanded(
+                                child: MyButton(
+                                  label: "Xác nhận",
+                                  onTap: () {
+                                    context.read<CategoryManagementBloc>().add(
                                       CategoryManagementEvent.rename(
                                         id: categoryId,
                                         name: _categoryController.text,
                                       ),
                                     );
-                                Navigator.of(context).pop();
-                              },
-                            ),
+                                    Navigator.of(context).pop();
+                                  },
+                                ),
+                              ),
+                            ],
                           ),
+                          const SizedBox(height: 16.0),
                         ],
-                      ),
-                      const SizedBox(height: 16.0),
-                    ],
-                  );
-                },
-              ),
-            ),
+                      );
+                    },
+                  ),
+                ),
+              ),),
           ),
         );
       },
