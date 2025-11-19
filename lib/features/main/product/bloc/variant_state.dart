@@ -38,6 +38,8 @@ class VariantState with _$VariantState {
 
   const factory VariantState.editLoaded({
     required List<Variant> variants,
+    required List<Variant> initialVariants,
+    @Default(false) bool hasUnsavedChanges,
     String? errorMessage,
   }) = VariantEditLoaded;
 

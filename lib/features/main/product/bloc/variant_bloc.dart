@@ -493,7 +493,27 @@ class VariantBloc extends Bloc<VariantEvent, VariantState> {
       _LoadExistingVariants event,
       Emitter<VariantState> emit,
       ) async {
-    emit(VariantState.editLoaded(variants: event.variants));
+    emit(VariantState.editLoaded(
+      variants: event.variants,
+      initialVariants: event.variants,
+      hasUnsavedChanges: false,
+    ));
+  }
+
+  bool _hasVariantChanges(List<Variant> initial, List<Variant> current) {
+    if (initial.length != current.length) return true;
+    
+    for (int i = 0; i < current.length; i++) {
+      final initialVar = initial[i];
+      final currVar = current[i];
+      
+      if (initialVar.price != currVar.price ||
+          initialVar.amount != currVar.amount ||
+          initialVar.imageUrl != currVar.imageUrl) {
+        return true;
+      }
+    }
+    return false;
   }
 
   Future<void> _onUpdateExistingVariantPrice(
@@ -510,7 +530,12 @@ class VariantBloc extends Bloc<VariantEvent, VariantState> {
       return v;
     }).toList();
 
-    emit(VariantState.editLoaded(variants: updatedVariants));
+    final hasChanges = _hasVariantChanges(currentState.initialVariants, updatedVariants);
+    emit(VariantState.editLoaded(
+      variants: updatedVariants,
+      initialVariants: currentState.initialVariants,
+      hasUnsavedChanges: hasChanges,
+    ));
   }
 
   Future<void> _onUpdateExistingVariantAmount(
@@ -527,7 +552,12 @@ class VariantBloc extends Bloc<VariantEvent, VariantState> {
       return v;
     }).toList();
 
-    emit(VariantState.editLoaded(variants: updatedVariants));
+    final hasChanges = _hasVariantChanges(currentState.initialVariants, updatedVariants);
+    emit(VariantState.editLoaded(
+      variants: updatedVariants,
+      initialVariants: currentState.initialVariants,
+      hasUnsavedChanges: hasChanges,
+    ));
   }
 
   Future<void> _onUpdateExistingVariantOption(
@@ -550,7 +580,12 @@ class VariantBloc extends Bloc<VariantEvent, VariantState> {
       return v;
     }).toList();
 
-    emit(VariantState.editLoaded(variants: updatedVariants));
+    final hasChanges = _hasVariantChanges(currentState.initialVariants, updatedVariants);
+    emit(VariantState.editLoaded(
+      variants: updatedVariants,
+      initialVariants: currentState.initialVariants,
+      hasUnsavedChanges: hasChanges,
+    ));
   }
 
   Future<void> _onUpdateExistingVariantImage(
@@ -567,7 +602,12 @@ class VariantBloc extends Bloc<VariantEvent, VariantState> {
       return v;
     }).toList();
 
-    emit(VariantState.editLoaded(variants: updatedVariants));
+    final hasChanges = _hasVariantChanges(currentState.initialVariants, updatedVariants);
+    emit(VariantState.editLoaded(
+      variants: updatedVariants,
+      initialVariants: currentState.initialVariants,
+      hasUnsavedChanges: hasChanges,
+    ));
   }
 
   Future<void> _onSaveExistingVariants(
@@ -586,6 +626,8 @@ class VariantBloc extends Bloc<VariantEvent, VariantState> {
     if (hasInvalidVariant) {
       emit(VariantState.editLoaded(
         variants: variants,
+        initialVariants: currentState.initialVariants,
+        hasUnsavedChanges: currentState.hasUnsavedChanges,
         errorMessage: 'Vui lòng nhập giá và số lượng hợp lệ cho tất cả phân loại',
       ));
       return;
@@ -640,12 +682,16 @@ class VariantBloc extends Bloc<VariantEvent, VariantState> {
       } else {
         emit(VariantState.editLoaded(
           variants: variants,
+          initialVariants: currentState.initialVariants,
+          hasUnsavedChanges: currentState.hasUnsavedChanges,
           errorMessage: 'Cập nhật thất bại. Vui lòng thử lại.',
         ));
       }
     } catch (e) {
       emit(VariantState.editLoaded(
         variants: variants,
+        initialVariants: currentState.initialVariants,
+        hasUnsavedChanges: currentState.hasUnsavedChanges,
         errorMessage: 'Lỗi khi cập nhật: ${e.toString()}',
       ));
     }

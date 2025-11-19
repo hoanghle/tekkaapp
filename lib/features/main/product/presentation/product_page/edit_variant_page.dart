@@ -6,6 +6,7 @@ import 'package:image_picker/image_picker.dart';
 import '../../../../../core/constants/ui_values.dart';
 import '../../../../../models/product/product_model.dart';
 import '../../../../../models/variants/variant_model.dart';
+import '../../../../../widgets/cart/confirm_dialog.dart';
 import '../../../../../widgets/my_app_bar.dart';
 import '../../../../../widgets/my_button.dart';
 import '../../bloc/variant_bloc.dart';
@@ -44,52 +45,87 @@ class _EditVariantPageContent extends StatelessWidget {
     }
   }
 
+  Future<void> _handleBack(BuildContext context, bool hasChanges) async {
+    if (hasChanges) {
+      final shouldPop = await showConfirmDialog(
+        context: context,
+        title: 'XÁC NHẬN',
+        message: 'Bạn có thay đổi chưa lưu. Bạn có chắc chắn muốn thoát?',
+        confirmText: 'Thoát',
+        cancelText: 'Ở lại',
+      );
+      if (shouldPop && context.mounted) {
+        context.pop();
+      }
+    } else {
+      context.pop();
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final Size screen = MediaQuery.of(context).size;
 
-    return Scaffold(
-      backgroundColor: AppColor.whiteColor,
-      appBar: MyAppBar(
-        title: "Chỉnh sửa phân loại",
-      ),
-      body: SafeArea(
-        child: BlocConsumer<VariantBloc, VariantState>(
-          listener: (context, state) {
-            if (state is VariantEditLoaded && state.errorMessage != null) {
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(
-                  content: Text(state.errorMessage!),
-                  backgroundColor: Colors.red,
-                ),
-              );
-            } else if (state is VariantSuccess) {
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(
-                  content: Text(state.message),
-                  backgroundColor: Colors.green,
-                ),
-              );
-              context.pop();
-            }
-          },
-          builder: (context, state) {
-            final variants = state is VariantEditLoaded
+    return BlocConsumer<VariantBloc, VariantState>(
+      listener: (context, state) {
+        if (state is VariantEditLoaded && state.errorMessage != null) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(state.errorMessage!),
+              backgroundColor: Colors.red,
+            ),
+          );
+        } else if (state is VariantSuccess) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(state.message),
+              backgroundColor: Colors.green,
+            ),
+          );
+          context.pop();
+        }
+      },
+      builder: (context, state) {
+        final variants = state is VariantEditLoaded
+            ? state.variants
+            : state is VariantEditSaving
                 ? state.variants
-                : state is VariantEditSaving
-                    ? state.variants
-                    : <Variant>[];
+                : <Variant>[];
 
-            return Column(
+        final hasChanges = state is VariantEditLoaded 
+            ? state.hasUnsavedChanges 
+            : false;
+
+        return Scaffold(
+          backgroundColor: AppColor.whiteColor,
+          appBar: AppBar(
+            backgroundColor: AppColor.whiteColor,
+            elevation: 0,
+            leading: IconButton(
+              icon: const Icon(Icons.arrow_back, color: AppColor.blackColor),
+              onPressed: () => _handleBack(context, hasChanges),
+            ),
+            title: Text(
+              "Chỉnh sửa phân loại",
+              style: AppTextStyle.montStyle.copyWith(
+                fontSize: 18,
+                fontWeight: FontWeight.bold,
+                color: AppColor.blackColor,
+              ),
+            ),
+            centerTitle: true,
+          ),
+          body: SafeArea(
+            child: Column(
               children: [
                 const SizedBox(height: 20),
                 _buildVariantList(context, variants),
                 _buildSaveButton(context, state, screen),
               ],
-            );
-          },
-        ),
-      ),
+            ),
+          ),
+        );
+      },
     );
   }
   Widget _buildVariantList(BuildContext context, List<Variant> variants) {
