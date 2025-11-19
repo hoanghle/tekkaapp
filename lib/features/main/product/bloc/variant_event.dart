@@ -50,6 +50,11 @@ class VariantEvent with _$VariantEvent {
 
   const factory VariantEvent.resetState() = _ResetVariantState;
 
+  const factory VariantEvent.restoreTempVariants({
+    required List<dynamic> tempVariants,
+    required List<Map<String, dynamic>> tempAttributes,
+  }) = _RestoreTempVariants;
+
   const factory VariantEvent.loadExistingVariants({
     required List<Variant> variants,
   }) = _LoadExistingVariants;

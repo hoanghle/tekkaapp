@@ -19,7 +19,18 @@ class AddProductVariantPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      create: (context) => VariantBloc(),
+      create: (context) {
+        final bloc = VariantBloc();
+        // Restore state from tempVariants if exists
+        if (tempInfo.tempVariants.isNotEmpty) {
+          print('Restoring ${tempInfo.tempVariants.length} temp variants');
+          bloc.add(VariantEvent.restoreTempVariants(
+            tempVariants: tempInfo.tempVariants,
+            tempAttributes: tempInfo.tempAttributes,
+          ));
+        }
+        return bloc;
+      },
       child: _AddProductVariantPageContent(tempInfo: tempInfo),
     );
   }
@@ -268,7 +279,8 @@ class _AddProductVariantPageContent extends StatelessWidget {
                   Row(
                     children: [
                       Expanded(
-                        child: TextField(
+                        child: TextFormField(
+                          initialValue: value.text ?? '',
                           decoration: InputDecoration(
                             labelText: "Giá trị ${index + 1}",
                             border: const OutlineInputBorder(),
@@ -420,7 +432,10 @@ class _AddProductVariantPageContent extends StatelessWidget {
                   Row(
                     children: [
                       Expanded(
-                        child: TextField(
+                        child: TextFormField(
+                          initialValue: variant.price != null && variant.price! > 0 
+                              ? variant.price.toString() 
+                              : '',
                           decoration: const InputDecoration(
                             labelText: "Giá (VNĐ)",
                             border: OutlineInputBorder(),
@@ -439,7 +454,10 @@ class _AddProductVariantPageContent extends StatelessWidget {
                       ),
                       const SizedBox(width: 12),
                       Expanded(
-                        child: TextField(
+                        child: TextFormField(
+                          initialValue: variant.amount != null && variant.amount! > 0 
+                              ? variant.amount.toString() 
+                              : '',
                           decoration: const InputDecoration(
                             labelText: "Số lượng",
                             border: OutlineInputBorder(),

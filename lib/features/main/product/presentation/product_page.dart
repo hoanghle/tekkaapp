@@ -84,7 +84,7 @@ class _ProductPageState extends State<ProductPage> {
                           if (value == 'category') {
                             context.pushNamed('create-category-page');
                           } else if (value == 'product') {
-                            context.push('/product-flow/create');
+                            context.pushNamed('create-product-page');
                           }
                         },
                         itemBuilder: (_) => const [

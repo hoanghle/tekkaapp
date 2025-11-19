@@ -24,11 +24,25 @@ class AddAttributeToProductPage extends StatefulWidget {
 
 class _AddAttributeToProductPageState extends State<AddAttributeToProductPage> {
   final Map<int, TextEditingController> _controllers = {};
+  
   @override
   void initState() {
     super.initState();
+    
+    if (widget.tempInfo?.tempAttributes != null) {
+      for (var attr in widget.tempInfo!.tempAttributes) {
+        final attrId = attr['attribute_id'] as int;
+        final value = attr['value'] as String? ?? '';
+        _controllers[attrId] = TextEditingController(text: value);
+      }
+    }
+    
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final categoryId = widget.tempInfo?.categoryId ?? 0;
+      print('AddAttributeToProductPage: categoryId = $categoryId');
+      print('AddAttributeToProductPage: tempInfo = ${widget.tempInfo}');
+      print('AddAttributeToProductPage: existing tempAttributes = ${widget.tempInfo?.tempAttributes}');
+      
       context
           .read<ProductBloc>()
           .add(ProductEvent.getAttributesByCategory(categoryId));
@@ -79,8 +93,11 @@ class _AddAttributeToProductPageState extends State<AddAttributeToProductPage> {
                         physics: const BouncingScrollPhysics(),
                         child: Column(
                           children: attributes.map((attr) {
-                            _controllers.putIfAbsent(
-                                attr.id, () => TextEditingController());
+                            // Only create new controller if it doesn't exist
+                            // This preserves existing values from initState
+                            if (!_controllers.containsKey(attr.id)) {
+                              _controllers[attr.id] = TextEditingController();
+                            }
                             final isSelected = selectedIds.contains(attr.id);
                             return Padding(
                               padding: const EdgeInsets.only(bottom: 20),

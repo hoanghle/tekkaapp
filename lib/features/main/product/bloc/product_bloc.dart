@@ -25,7 +25,7 @@ class ProductBloc extends Bloc<ProductEvent, ProductState> {
 
   ProductBloc() : super(const ProductState.initial()) {
     on<_GetAllCategories>(_handleGetAllCategories);
-
+    on<_ParentChanged>(_handleParentChanged);
     on<_AttributeToggled>(_handleAttributeToggled);
     on<_GetAttributesByCategory>(_handleGetAttributesByCategory);
     on<_GetAllProducts>(_handleGetAllProducts);
@@ -54,6 +54,28 @@ class ProductBloc extends Bloc<ProductEvent, ProductState> {
     on<_SaveSelectedAttributes>(_handleSaveSelectedAttributes);
     on<_ActivateProduct>(_handleActivateProduct);
     on<_DeactivateProduct>(_handleDeactivateProduct);
+  }
+  FutureOr<void> _handleParentChanged(
+      _ParentChanged event,
+      Emitter<ProductState> emit,
+      ) async {
+    print('_handleParentChanged: parentId = ${event.parentId}');
+    final categories = state.categories ?? [];
+    final parentCats = state.parentCategories ?? [];
+    final subCats = state.subCategories ?? [];
+    final temp = state.tempProductInfo ?? const ProductTempInfo();
+    final updatedTemp = temp.copyWith(categoryId: event.parentId ?? 0);
+    print('Updated tempProductInfo.categoryId = ${updatedTemp.categoryId}');
+
+    emit(ProductState.loadedCategories(
+      categories: categories,
+      parentCategories: parentCats,
+      subCategories: subCats,
+      selectedParentId: event.parentId,
+      selectedChildId: event.parentId,
+      products: state.products ?? [],
+      tempProductInfo: updatedTemp,
+    ));
   }
   FutureOr<void> _handleGetAllCategories(
       _GetAllCategories event,
@@ -492,6 +514,7 @@ class ProductBloc extends Bloc<ProductEvent, ProductState> {
       Emitter<ProductState> emit,
       ) async {
     try {
+      print('_handleGetAttributesByCategory: categoryId = ${event.categoryId}');
       final savedCategories = state.categories ?? [];
       final savedParentCategories = state.parentCategories ?? [];
       final savedSubCategories = state.subCategories ?? [];
@@ -501,10 +524,27 @@ class ProductBloc extends Bloc<ProductEvent, ProductState> {
       emit(const ProductState.loading(message: "Đang tải thuộc tính..."));
       final attributes =
       await _usecases.getAttributesByCategory(event.categoryId);
+      
+      print('Fetched ${attributes.length} attributes for category ${event.categoryId}');
+      if (attributes.isNotEmpty) {
+        print('First attribute: ${attributes.first.name}');
+      }
+
+      // Pre-select attributes that were already chosen
+      final List<int> preSelectedIds = [];
+      if (savedTempProductInfo?.tempAttributes != null) {
+        for (var attr in savedTempProductInfo!.tempAttributes) {
+          final attrId = attr['attribute_id'] as int?;
+          if (attrId != null) {
+            preSelectedIds.add(attrId);
+          }
+        }
+      }
+      print('Pre-selected attribute IDs: $preSelectedIds');
 
       emit(ProductState.loadedAttributes(
         attributes,
-        selectedAttributeIds: [],
+        selectedAttributeIds: preSelectedIds,
         categories: savedCategories,
         parentCategories: savedParentCategories,
         subCategories: savedSubCategories,

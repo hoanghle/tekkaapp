@@ -28,6 +28,7 @@ class VariantBloc extends Bloc<VariantEvent, VariantState> {
     on<_SubmitVariants>(_onSubmitVariants);
     on<_ResetVariantState>(_onResetVariantState);
 
+    on<_RestoreTempVariants>(_onRestoreTempVariants);
     on<_LoadExistingVariants>(_onLoadExistingVariants);
     on<_UpdateExistingVariantPrice>(_onUpdateExistingVariantPrice);
     on<_UpdateExistingVariantAmount>(_onUpdateExistingVariantAmount);
@@ -81,6 +82,7 @@ class VariantBloc extends Bloc<VariantEvent, VariantState> {
     if (state is! VariantLoaded) return;
 
     final currentState = state as VariantLoaded;
+    print('_onAddAttributeValue: current generatedVariants count = ${currentState.generatedVariants.length}');
     final newInputs = Map<int, List<AttributeValueInput>>.from(currentState.attributeInputs);
 
     if (newInputs.containsKey(event.attributeId)) {
@@ -96,6 +98,7 @@ class VariantBloc extends Bloc<VariantEvent, VariantState> {
       attributeNames: currentState.attributeNames,
       generatedVariants: currentState.generatedVariants,
     ));
+    print('_onAddAttributeValue: after emit generatedVariants count = ${currentState.generatedVariants.length}');
   }
 
 
@@ -207,24 +210,73 @@ class VariantBloc extends Bloc<VariantEvent, VariantState> {
       }
     }
 
-    final variants = _generateVariantCombinations(
+    final newVariants = _generateVariantCombinations(
       attributeInputs: attributeInputs,
       attributeSlots: attributeSlots,
       productId: event.productId,
     );
 
-    for (var i = 0; i < variants.length; i++) {
-      final v = variants[i];
-      for (var opt in v.options ?? []) {
-        print('Attribute ID: ${opt.attributeId}, Value: ${opt.value}');
+    print('=== GENERATE VARIANTS DEBUG ===');
+    print('Existing variants count: ${generatedVariants.length}');
+    for (var v in generatedVariants) {
+      print('  Existing: ${v.options?.map((o) => '${o.attributeId}:${o.value}').join(", ")} - price: ${v.price}, amount: ${v.amount}');
+    }
+    print('New variants count: ${newVariants.length}');
+    for (var v in newVariants) {
+      print('  New: ${v.options?.map((o) => '${o.attributeId}:${o.value}').join(", ")} - price: ${v.price}, amount: ${v.amount}');
+    }
+
+    // Merge with existing variants - preserve price/amount if variant already exists
+    final mergedVariants = <Variant>[];
+    for (var newVariant in newVariants) {
+      // Check if this variant combination already exists (order-independent)
+      Variant? matchedExisting;
+      for (var existing in generatedVariants) {
+        if (existing.options == null || newVariant.options == null) continue;
+        if (existing.options!.length != newVariant.options!.length) continue;
+        
+        // Create sets of "attributeId:value" for comparison (order-independent)
+        final existingSet = existing.options!
+            .map((opt) => '${opt.attributeId}:${opt.value}')
+            .toSet();
+        final newSet = newVariant.options!
+            .map((opt) => '${opt.attributeId}:${opt.value}')
+            .toSet();
+        
+        // Check if sets are equal (same attributeId:value pairs regardless of order)
+        if (existingSet.length == newSet.length && 
+            existingSet.difference(newSet).isEmpty) {
+          matchedExisting = existing;
+          print('  → Matched existing variant: ${existing.options?.map((o) => '${o.attributeId}:${o.value}').join(", ")}');
+          break;
+        }
       }
+      
+      // If found existing variant with same options, preserve its price/amount
+      if (matchedExisting != null) {
+        final preserved = newVariant.copyWith(
+          price: matchedExisting.price,
+          amount: matchedExisting.amount,
+          imageUrl: matchedExisting.imageUrl ?? newVariant.imageUrl,
+        );
+        mergedVariants.add(preserved);
+        print('✓ Preserved: ${preserved.options?.map((o) => o.value).join("-")} - ${preserved.price}đ, ${preserved.amount} items');
+      } else {
+        mergedVariants.add(newVariant);
+        print('✓ New variant: ${newVariant.options?.map((o) => o.value).join("-")} - ${newVariant.price}đ, ${newVariant.amount} items');
+      }
+    }
+
+    for (var i = 0; i < mergedVariants.length; i++) {
+      final v = mergedVariants[i];
+      print('Variant ${i + 1}: ${v.options?.map((o) => o.value).join(" - ")} - ${v.price}đ - ${v.amount} items');
     }
 
     emit(VariantState.loaded(
       attributeInputs: attributeInputs,
       attributeSlots: attributeSlots,
       attributeNames: attributeNames,
-      generatedVariants: variants,
+      generatedVariants: mergedVariants,
     ));
   }
 
@@ -402,6 +454,89 @@ class VariantBloc extends Bloc<VariantEvent, VariantState> {
       Emitter<VariantState> emit,
       ) async {
     emit(const VariantState.initial());
+  }
+
+  Future<void> _onRestoreTempVariants(
+      _RestoreTempVariants event,
+      Emitter<VariantState> emit,
+      ) async {
+    try {
+      print('_onRestoreTempVariants: restoring ${event.tempVariants.length} variants');
+      
+      // Extract attribute info from tempAttributes
+      final Map<int, int> attributeSlots = {};
+      final Map<int, String> attributeNames = {};
+      final Map<int, List<AttributeValueInput>> attributeInputs = {};
+      
+      // Build attribute slots and names from tempAttributes
+      if (event.tempAttributes.isNotEmpty) {
+        int slot = 1;
+        for (var attr in event.tempAttributes) {
+          final attrId = attr['attribute_id'] as int;
+          final attrName = attr['name'] as String;
+          attributeSlots[slot] = attrId;
+          attributeNames[slot] = attrName;
+          slot++;
+          if (slot > 2) break; // Only support 2 attributes
+        }
+      }
+      
+      // Extract unique values for each attribute from tempVariants
+      for (var variant in event.tempVariants) {
+        if (variant.options != null) {
+          for (var option in variant.options!) {
+            final attrId = option.attributeId;
+            final value = option.value;
+            
+            if (!attributeInputs.containsKey(attrId)) {
+              attributeInputs[attrId] = [];
+            }
+            
+            // Check if this value already exists
+            final existingValues = attributeInputs[attrId]!;
+            final valueExists = existingValues.any((input) => input.text == value);
+            
+            if (!valueExists) {
+              attributeInputs[attrId]!.add(AttributeValueInput(
+                text: value,
+                image: variant.imageUrl != null && variant.imageUrl!.isNotEmpty 
+                    ? File(variant.imageUrl!) 
+                    : null,
+              ));
+            }
+          }
+        }
+      }
+      
+      print('Restored attributeSlots: $attributeSlots');
+      print('Restored attributeNames: $attributeNames');
+      print('Restored attributeInputs keys: ${attributeInputs.keys}');
+      
+      // Cast tempVariants to List<Variant>
+      final List<Variant> variants = event.tempVariants.cast<Variant>();
+      print('About to emit VariantState.loaded with ${variants.length} generatedVariants');
+      for (var v in variants) {
+        print('  Variant: ${v.options?.map((o) => o.value).join("-")} - ${v.price}đ, ${v.amount} items');
+      }
+      
+      emit(VariantState.loaded(
+        attributeInputs: attributeInputs,
+        attributeSlots: attributeSlots,
+        attributeNames: attributeNames,
+        generatedVariants: variants,
+      ));
+      
+      print('After emit, checking state...');
+      if (state is VariantLoaded) {
+        final loadedState = state as VariantLoaded;
+        print('State is VariantLoaded with ${loadedState.generatedVariants.length} variants');
+      } else {
+        print('State is NOT VariantLoaded, it is: ${state.runtimeType}');
+      }
+    } catch (e) {
+      print('Error in _onRestoreTempVariants: $e');
+      emit(const VariantState.initial());
+    }
   }
 
   Future<void> _onLoadExistingVariants(

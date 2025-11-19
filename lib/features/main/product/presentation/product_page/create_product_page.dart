@@ -177,11 +177,15 @@ class _CreateProductPageState extends State<CreateProductPage> {
                             const SizedBox(height: 15.0),
                             GestureDetector(
                               onTap: () {
-                                final temp = context
-                                    .read<ProductBloc>()
-                                    .state
-                                    .tempProductInfo;
-                                if (temp == null || temp.categoryId == 0) {
+                                final currentState = context.read<ProductBloc>().state;
+                                final temp = currentState.tempProductInfo;
+                                final categoryId = temp?.categoryId ?? currentState.selectedParentId ?? 0;
+                                
+                                print('Navigate to add attributes: categoryId = $categoryId');
+                                print('tempProductInfo.categoryId = ${temp?.categoryId}');
+                                print('selectedParentId = ${currentState.selectedParentId}');
+                                
+                                if (categoryId == 0) {
                                   ScaffoldMessenger.of(context).showSnackBar(
                                     const SnackBar(
                                         content: Text(
@@ -189,10 +193,16 @@ class _CreateProductPageState extends State<CreateProductPage> {
                                   );
                                   return;
                                 }
+                                
+                                // Create or update tempInfo with correct categoryId
+                                final updatedTemp = (temp ?? const ProductTempInfo()).copyWith(
+                                  categoryId: categoryId,
+                                );
+                                
                                 context.pushNamed(
                                   'add-attribute-to-product-page',
                                   extra: {
-                                    'tempInfo': temp,
+                                    'tempInfo': updatedTemp,
                                     'attributes': const [],
                                   },
                                 );
