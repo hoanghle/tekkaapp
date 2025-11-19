@@ -68,14 +68,9 @@ class CategoryUsecases {
         "attribute_ids": attributeIds,
       };
 
-      print('>>> createFullCategory request body: $body');
-
       final Response response =
           await ApiService().post(ApiUrls().apiCreateFullCategory(), body);
-      
-      print('>>> Response status: ${response.statusCode}');
-      print('>>> Response body: ${response.body}');
-      
+
       final Map<String, dynamic> data = json.decode(response.body);
 
       if (data["success"] == true) {
@@ -268,7 +263,6 @@ class CategoryUsecases {
     }
   }
 
-  // Bulk create variants
   Future<bool> createVariantsBulk({
     required int productId,
     required List<Map<String, dynamic>> variants,
@@ -358,7 +352,6 @@ class CategoryUsecases {
 
   Future<String?> uploadImage(File imageFile) async {
     try {
-      //final uri = Uri.parse('${ApiUrls.baseUrl}/api/upload/upload-image') ;
       final request = http.MultipartRequest('POST', ApiUrls().apiUploadImage());
 
       final file = await http.MultipartFile.fromPath('image', imageFile.path);

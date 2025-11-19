@@ -21,9 +21,7 @@ class AddProductVariantPage extends StatelessWidget {
     return BlocProvider(
       create: (context) {
         final bloc = VariantBloc();
-        // Restore state from tempVariants if exists
         if (tempInfo.tempVariants.isNotEmpty) {
-          print('Restoring ${tempInfo.tempVariants.length} temp variants');
           bloc.add(VariantEvent.restoreTempVariants(
             tempVariants: tempInfo.tempVariants,
             tempAttributes: tempInfo.tempAttributes,
@@ -111,8 +109,6 @@ class _AddProductVariantPageContent extends StatelessWidget {
                           ),
                   ),
                 ),
-
-                // ===== FOOTER =====
                 Padding(
                   padding: const EdgeInsets.all(16),
                   child: state is VariantLoading
@@ -421,7 +417,7 @@ class _AddProductVariantPageContent extends StatelessWidget {
                       ),
                       Text(
                         "SKU: ${variant.sku ?? ''}",
-                        style: TextStyle(
+                        style: AppTextStyle.montStyle.copyWith(
                           color: Colors.grey[600],
                           fontSize: 12,
                         ),

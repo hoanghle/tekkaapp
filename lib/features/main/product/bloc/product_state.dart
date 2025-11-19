@@ -84,16 +84,28 @@ class ProductState with _$ProductState {
         ProductTempInfo? tempProductInfo,
         @Default([]) List<Map<String, dynamic>> tempAttributes,
 
-        //giữ dữ liệu category khi qua page 2
         @Default([]) List<Category> categories,
         @Default([]) List<Category> parentCategories,
         @Default([]) List<Category> subCategories,
         @Default([]) List<Product> products,
 
-        //attr để tạo variant
         int? selectedAttr1,
         int? selectedAttr2,
       }) = LoadedAttributes;
+
+  const factory ProductState.confirmAttributeDeselect({
+    required int attributeId,
+    required String attributeName,
+    required int variantsCount,
+    required List<Attribute> attributes,
+    required List<int> selectedAttributeIds,
+    ProductTempInfo? tempProductInfo,
+    @Default([]) List<Map<String, dynamic>> tempAttributes,
+    @Default([]) List<Category> categories,
+    @Default([]) List<Category> parentCategories,
+    @Default([]) List<Category> subCategories,
+    @Default([]) List<Product> products,
+  }) = ConfirmAttributeDeselect;
 
   const ProductState._();
 

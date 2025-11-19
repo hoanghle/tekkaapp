@@ -47,11 +47,6 @@ class _CreateProductPageState extends State<CreateProductPage> {
       _discountController.text =
           temp.discount > 0 ? temp.discount.toString() : '';
       _descController.text = temp.description;
-
-      if (temp.imageUrl.isNotEmpty) {
-        print(
-            'Debug - File exists in initState: ${File(temp.imageUrl!).existsSync()}');
-      }
     }
   }
 
@@ -61,10 +56,6 @@ class _CreateProductPageState extends State<CreateProductPage> {
 
     final imagePath =
         context.read<ProductBloc>().state.tempProductInfo?.imageUrl;
-    print('Debug - Image path in build: $imagePath');
-    if (imagePath != null && imagePath.isNotEmpty) {
-      print('Debug - File exists: ${File(imagePath).existsSync()}');
-    }
 
     return Scaffold(
       backgroundColor: AppColor.whiteColor,
@@ -180,11 +171,6 @@ class _CreateProductPageState extends State<CreateProductPage> {
                                 final currentState = context.read<ProductBloc>().state;
                                 final temp = currentState.tempProductInfo;
                                 final categoryId = temp?.categoryId ?? currentState.selectedParentId ?? 0;
-                                
-                                print('Navigate to add attributes: categoryId = $categoryId');
-                                print('tempProductInfo.categoryId = ${temp?.categoryId}');
-                                print('selectedParentId = ${currentState.selectedParentId}');
-                                
                                 if (categoryId == 0) {
                                   ScaffoldMessenger.of(context).showSnackBar(
                                     const SnackBar(
@@ -193,12 +179,9 @@ class _CreateProductPageState extends State<CreateProductPage> {
                                   );
                                   return;
                                 }
-                                
-                                // Create or update tempInfo with correct categoryId
                                 final updatedTemp = (temp ?? const ProductTempInfo()).copyWith(
                                   categoryId: categoryId,
                                 );
-                                
                                 context.pushNamed(
                                   'add-attribute-to-product-page',
                                   extra: {
@@ -404,9 +387,6 @@ class _CreateProductPageState extends State<CreateProductPage> {
                                     tempInfo.tempVariants.isNotEmpty;
 
                                 if (hasVariants) {
-                                  print(
-                                      'Creating product with variants (${tempInfo.tempVariants.length} variants)');
-
                                   final variantTemps =
                                       tempInfo.tempVariants.map((v) {
                                     return ProductVariantTemp(
@@ -431,7 +411,6 @@ class _CreateProductPageState extends State<CreateProductPage> {
                                     variants: variantTemps,
                                   ));
                                 } else {
-                                  print('Creating product without variants');
                                   bloc.add(ProductEvent.createProduct(
                                     name: tempInfo.name,
                                     price: tempInfo.price,

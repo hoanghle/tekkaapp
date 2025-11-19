@@ -1,12 +1,10 @@
 import 'dart:async';
 import 'dart:io';
-
 import 'package:bloc/bloc.dart';
 import 'package:flutter/material.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:path_provider/path_provider.dart';
-
 import '../../../../models/attribute/attribute_model.dart';
 import '../../../../models/category/category_model.dart';
 import '../../../../models/product/product_model.dart';
@@ -27,6 +25,7 @@ class ProductBloc extends Bloc<ProductEvent, ProductState> {
     on<_GetAllCategories>(_handleGetAllCategories);
     on<_ParentChanged>(_handleParentChanged);
     on<_AttributeToggled>(_handleAttributeToggled);
+    on<_ConfirmDeselectAttribute>(_handleConfirmDeselectAttribute);
     on<_GetAttributesByCategory>(_handleGetAttributesByCategory);
     on<_GetAllProducts>(_handleGetAllProducts);
     on<_GetProductsByCategory>(_handleGetProductsByCategory);
@@ -56,16 +55,14 @@ class ProductBloc extends Bloc<ProductEvent, ProductState> {
     on<_DeactivateProduct>(_handleDeactivateProduct);
   }
   FutureOr<void> _handleParentChanged(
-      _ParentChanged event,
-      Emitter<ProductState> emit,
-      ) async {
-    print('_handleParentChanged: parentId = ${event.parentId}');
+    _ParentChanged event,
+    Emitter<ProductState> emit,
+  ) async {
     final categories = state.categories ?? [];
     final parentCats = state.parentCategories ?? [];
     final subCats = state.subCategories ?? [];
     final temp = state.tempProductInfo ?? const ProductTempInfo();
     final updatedTemp = temp.copyWith(categoryId: event.parentId ?? 0);
-    print('Updated tempProductInfo.categoryId = ${updatedTemp.categoryId}');
 
     emit(ProductState.loadedCategories(
       categories: categories,
@@ -77,15 +74,13 @@ class ProductBloc extends Bloc<ProductEvent, ProductState> {
       tempProductInfo: updatedTemp,
     ));
   }
-  FutureOr<void> _handleGetAllCategories(
-      _GetAllCategories event,
-      Emitter<ProductState> emit,
-      ) async {
-    print("_handleGetAllCategories");
 
+  FutureOr<void> _handleGetAllCategories(
+    _GetAllCategories event,
+    Emitter<ProductState> emit,
+  ) async {
     try {
       final categories = await _usecases.getAllCategories();
-      print("categories length: ${categories.length}");
 
       final parentCategories = categories
           .where((c) => c.parentId == null || c.parentId == 0)
@@ -108,15 +103,51 @@ class ProductBloc extends Bloc<ProductEvent, ProductState> {
       ));
     }
   }
+
   FutureOr<void> _handleAttributeToggled(
-      _AttributeToggled event,
-      Emitter<ProductState> emit,
-      ) async {
+    _AttributeToggled event,
+    Emitter<ProductState> emit,
+  ) async {
     if (state is LoadedAttributes) {
       final current = (state as LoadedAttributes);
       final ids = List<int>.from(current.selectedAttributeIds);
 
       if (ids.contains(event.attributeId)) {
+        final tempVariants = current.tempProductInfo?.tempVariants ?? [];
+
+        if (tempVariants.isNotEmpty) {
+          bool attributeUsedInVariants = false;
+          for (var variant in tempVariants) {
+            if (variant.options != null) {
+              for (var option in variant.options!) {
+                if (option.attributeId == event.attributeId) {
+                  attributeUsedInVariants = true;
+                  break;
+                }
+              }
+            }
+            if (attributeUsedInVariants) break;
+          }
+
+          if (attributeUsedInVariants) {
+            final attr =
+                current.attributes.firstWhere((a) => a.id == event.attributeId);
+            emit(ProductState.confirmAttributeDeselect(
+              attributeId: event.attributeId,
+              attributeName: attr.name,
+              variantsCount: tempVariants.length,
+              attributes: current.attributes,
+              selectedAttributeIds: current.selectedAttributeIds,
+              tempProductInfo: current.tempProductInfo,
+              tempAttributes: current.tempAttributes,
+              categories: current.categories,
+              parentCategories: current.parentCategories,
+              subCategories: current.subCategories,
+              products: current.products,
+            ));
+            return;
+          }
+        }
         ids.remove(event.attributeId);
       } else {
         ids.add(event.attributeId);
@@ -125,17 +156,38 @@ class ProductBloc extends Bloc<ProductEvent, ProductState> {
       emit(current.copyWith(selectedAttributeIds: ids));
     }
   }
+
+  FutureOr<void> _handleConfirmDeselectAttribute(
+    _ConfirmDeselectAttribute event,
+    Emitter<ProductState> emit,
+  ) async {
+    if (state is ConfirmAttributeDeselect) {
+      final current = (state as ConfirmAttributeDeselect);
+      final ids = List<int>.from(current.selectedAttributeIds);
+      ids.remove(event.attributeId);
+
+      emit(ProductState.loadedAttributes(
+        current.attributes,
+        selectedAttributeIds: ids,
+        tempProductInfo: current.tempProductInfo,
+        tempAttributes: current.tempAttributes,
+        categories: current.categories,
+        parentCategories: current.parentCategories,
+        subCategories: current.subCategories,
+        products: current.products,
+      ));
+    }
+  }
+
   FutureOr<void> _handleGetAllCategoriesAndProducts(
-      _GetAllCategoriesAndProducts event,
-      Emitter<ProductState> emit,
-      ) async {
+    _GetAllCategoriesAndProducts event,
+    Emitter<ProductState> emit,
+  ) async {
     emit(const ProductState.loading());
 
     try {
       final categories = await _usecases.getAllCategories();
       final products = await _usecases.getAllProducts();
-      print('Categories loaded: ${categories.length}');
-      print('Products loaded: ${products.length}');
 
       final parentCategories = categories
           .where((c) => c.parentId == null || c.parentId == 0)
@@ -151,16 +203,14 @@ class ProductBloc extends Bloc<ProductEvent, ProductState> {
         products: products,
       ));
     } catch (e) {
-      emit(
-          ProductState.error(message: "Lỗi khi tải danh mục và sản phẩm: $e"));
+      emit(ProductState.error(message: "Lỗi khi tải danh mục và sản phẩm: $e"));
     }
   }
-  FutureOr<void> _handleGetAllProducts(
-      _GetAllProducts event,
-      Emitter<ProductState> emit,
-      ) async {
-    print("_handleGetAllProducts called");
 
+  FutureOr<void> _handleGetAllProducts(
+    _GetAllProducts event,
+    Emitter<ProductState> emit,
+  ) async {
     final oldCategories = state.categories ?? [];
     final oldParentCats = state.parentCategories ?? [];
     final oldSubCats = state.subCategories ?? [];
@@ -180,9 +230,9 @@ class ProductBloc extends Bloc<ProductEvent, ProductState> {
   }
 
   FutureOr<void> _handleCreateProduct(
-      _CreateProduct event,
-      Emitter<ProductState> emit,
-      ) async {
+    _CreateProduct event,
+    Emitter<ProductState> emit,
+  ) async {
     String? nameError;
     String? priceError;
     String? amountError;
@@ -269,7 +319,6 @@ class ProductBloc extends Bloc<ProductEvent, ProductState> {
       image: imageUrl,
     );
     if (id != null) {
-      // Thêm attributes nếu có
       if (event.attributes.isNotEmpty) {
         emit(const ProductState.loading(message: "Đang thêm thuộc tính..."));
 
@@ -281,7 +330,7 @@ class ProductBloc extends Bloc<ProductEvent, ProductState> {
         if (!attributesSuccess) {
           emit(const ProductState.error(
               message:
-              "Tạo sản phẩm thành công nhưng thêm thuộc tính thất bại"));
+                  "Tạo sản phẩm thành công nhưng thêm thuộc tính thất bại"));
           return;
         }
       }
@@ -293,9 +342,9 @@ class ProductBloc extends Bloc<ProductEvent, ProductState> {
   }
 
   FutureOr<void> _handleAddAttributesToProduct(
-      _AddAttributesToProduct event,
-      Emitter<ProductState> emit,
-      ) async {
+    _AddAttributesToProduct event,
+    Emitter<ProductState> emit,
+  ) async {
     emit(const ProductState.loading());
     final success = await _usecases.addAttributesToProduct(
       productId: event.productId,
@@ -310,9 +359,9 @@ class ProductBloc extends Bloc<ProductEvent, ProductState> {
   }
 
   FutureOr<void> _handleSaveTempInfo(
-      _SaveTempInfo event,
-      Emitter<ProductState> emit,
-      ) async {
+    _SaveTempInfo event,
+    Emitter<ProductState> emit,
+  ) async {
     final currentTempInfo = state.tempProductInfo;
 
     emit(const ProductState.loading(message: "Đang upload ảnh..."));
@@ -359,8 +408,7 @@ class ProductBloc extends Bloc<ProductEvent, ProductState> {
     }
     if (currentTempInfo?.tempVariants != null &&
         currentTempInfo!.tempVariants.isNotEmpty) {
-      emit(
-          const ProductState.loading(message: "Đang upload ảnh phân loại..."));
+      emit(const ProductState.loading(message: "Đang upload ảnh phân loại..."));
 
       final Map<String, String> uploadedImagesCache = {};
       final variantsWithUploadedImages = <Variant>[];
@@ -410,7 +458,7 @@ class ProductBloc extends Bloc<ProductEvent, ProductState> {
       emit(const ProductState.loading(message: "Đang tạo phân loại..."));
 
       final variantsJson =
-      variantsWithUploadedImages.map((v) => v.toJson()).toList();
+          variantsWithUploadedImages.map((v) => v.toJson()).toList();
 
       final variantsSuccess = await _usecases.createVariantsBulk(
         productId: productId,
@@ -430,9 +478,9 @@ class ProductBloc extends Bloc<ProductEvent, ProductState> {
   }
 
   FutureOr<void> _handleSaveTempVariants(
-      _SaveTempVariants event,
-      Emitter<ProductState> emit,
-      ) async {
+    _SaveTempVariants event,
+    Emitter<ProductState> emit,
+  ) async {
     final currentTempInfo = state.tempProductInfo;
 
     if (currentTempInfo == null) {
@@ -460,15 +508,17 @@ class ProductBloc extends Bloc<ProductEvent, ProductState> {
         searchQuery: s.searchQuery,
         tempAttributes: s.tempAttributes,
       ),
+      confirmAttributeDeselect: (s) =>
+          s.copyWith(tempProductInfo: updatedTempInfo),
     );
 
     emit(newState);
   }
 
   FutureOr<void> _handleUploadImage(
-      _UploadImage event,
-      Emitter<ProductState> emit,
-      ) async {
+    _UploadImage event,
+    Emitter<ProductState> emit,
+  ) async {
     final currentTemp = state.tempProductInfo ?? ProductTempInfo();
 
     final updatedTemp = currentTemp.copyWith(
@@ -487,11 +537,35 @@ class ProductBloc extends Bloc<ProductEvent, ProductState> {
   }
 
   FutureOr<void> _handleSaveSelectedAttributes(
-      _SaveSelectedAttributes event,
-      Emitter<ProductState> emit,
-      ) async {
+    _SaveSelectedAttributes event,
+    Emitter<ProductState> emit,
+  ) async {
     final currentTemp = state.tempProductInfo ?? const ProductTempInfo();
-    final updatedTemp = currentTemp.copyWith(tempAttributes: event.attributes);
+
+    final currentVariants = currentTemp.tempVariants ?? [];
+    final selectedAttributeIds =
+        event.attributes.map((attr) => attr['attribute_id'] as int).toSet();
+
+    bool shouldClearVariants = false;
+    if (currentVariants.isNotEmpty) {
+      for (var variant in currentVariants) {
+        if (variant.options != null) {
+          for (var option in variant.options!) {
+            if (option.attributeId != null &&
+                !selectedAttributeIds.contains(option.attributeId)) {
+              shouldClearVariants = true;
+              break;
+            }
+          }
+        }
+        if (shouldClearVariants) break;
+      }
+    }
+
+    final updatedTemp = currentTemp.copyWith(
+      tempAttributes: event.attributes,
+      tempVariants: shouldClearVariants ? [] : currentTemp.tempVariants,
+    );
 
     final categories = state.categories ?? [];
     final parentCategories = state.parentCategories ?? [];
@@ -510,11 +584,10 @@ class ProductBloc extends Bloc<ProductEvent, ProductState> {
   }
 
   FutureOr<void> _handleGetAttributesByCategory(
-      _GetAttributesByCategory event,
-      Emitter<ProductState> emit,
-      ) async {
+    _GetAttributesByCategory event,
+    Emitter<ProductState> emit,
+  ) async {
     try {
-      print('_handleGetAttributesByCategory: categoryId = ${event.categoryId}');
       final savedCategories = state.categories ?? [];
       final savedParentCategories = state.parentCategories ?? [];
       final savedSubCategories = state.subCategories ?? [];
@@ -523,14 +596,8 @@ class ProductBloc extends Bloc<ProductEvent, ProductState> {
 
       emit(const ProductState.loading(message: "Đang tải thuộc tính..."));
       final attributes =
-      await _usecases.getAttributesByCategory(event.categoryId);
-      
-      print('Fetched ${attributes.length} attributes for category ${event.categoryId}');
-      if (attributes.isNotEmpty) {
-        print('First attribute: ${attributes.first.name}');
-      }
+          await _usecases.getAttributesByCategory(event.categoryId);
 
-      // Pre-select attributes that were already chosen
       final List<int> preSelectedIds = [];
       if (savedTempProductInfo?.tempAttributes != null) {
         for (var attr in savedTempProductInfo!.tempAttributes) {
@@ -540,7 +607,6 @@ class ProductBloc extends Bloc<ProductEvent, ProductState> {
           }
         }
       }
-      print('Pre-selected attribute IDs: $preSelectedIds');
 
       emit(ProductState.loadedAttributes(
         attributes,
@@ -558,11 +624,9 @@ class ProductBloc extends Bloc<ProductEvent, ProductState> {
   }
 
   Future<void> _handleCreateFullProduct(
-      _CreateFullProduct event,
-      Emitter<ProductState> emit,
-      ) async {
-    print('_handleCreateFullProduct');
-
+    _CreateFullProduct event,
+    Emitter<ProductState> emit,
+  ) async {
     emit(const ProductState.loading(message: "Đang upload ảnh..."));
 
     String imageUrl = event.tempInfo.imageUrl ?? "";
@@ -622,9 +686,9 @@ class ProductBloc extends Bloc<ProductEvent, ProductState> {
   }
 
   Future<void> _handlePickImage(
-      _PickImage event,
-      Emitter<ProductState> emit,
-      ) async {
+    _PickImage event,
+    Emitter<ProductState> emit,
+  ) async {
     final picker = ImagePicker();
     final picked = await picker.pickImage(source: ImageSource.gallery);
     if (picked == null) return;
@@ -651,9 +715,9 @@ class ProductBloc extends Bloc<ProductEvent, ProductState> {
   }
 
   FutureOr<void> _handleAddVariantTemp(
-      _AddVariantTemp event,
-      Emitter<ProductState> emit,
-      ) async {
+    _AddVariantTemp event,
+    Emitter<ProductState> emit,
+  ) async {
     final newList = [...state.variantTemps, event.variant];
 
     state.maybeMap(
@@ -673,9 +737,9 @@ class ProductBloc extends Bloc<ProductEvent, ProductState> {
   }
 
   FutureOr<void> _handleRemoveVariantTemp(
-      _RemoveVariantTemp event,
-      Emitter<ProductState> emit,
-      ) async {
+    _RemoveVariantTemp event,
+    Emitter<ProductState> emit,
+  ) async {
     final newList = List<ProductVariantTemp>.from(state.variantTemps);
     if (event.index >= 0 && event.index < newList.length)
       newList.removeAt(event.index);
@@ -697,9 +761,9 @@ class ProductBloc extends Bloc<ProductEvent, ProductState> {
   }
 
   FutureOr<void> _handleCreateVariant(
-      _CreateVariant event,
-      Emitter<ProductState> emit,
-      ) async {
+    _CreateVariant event,
+    Emitter<ProductState> emit,
+  ) async {
     emit(const ProductState.loading(message: "Đang tạo biến thể..."));
 
     try {
@@ -722,9 +786,9 @@ class ProductBloc extends Bloc<ProductEvent, ProductState> {
   }
 
   Future<void> _handleCreateFullProductWithVariants(
-      _CreateFullProductWithVariants event,
-      Emitter<ProductState> emit,
-      ) async {
+    _CreateFullProductWithVariants event,
+    Emitter<ProductState> emit,
+  ) async {
     emit(const ProductState.loading(message: "Đang upload ảnh"));
 
     String imageUrl = event.tempInfo.imageUrl ?? "";
@@ -771,12 +835,10 @@ class ProductBloc extends Bloc<ProductEvent, ProductState> {
         String? variantImageUrl = v.imageUrl;
         if (variantImageUrl != null && File(variantImageUrl).existsSync()) {
           final uploadedUrl =
-          await _usecases.uploadImage(File(variantImageUrl));
+              await _usecases.uploadImage(File(variantImageUrl));
           if (uploadedUrl != null) {
             variantImageUrl = uploadedUrl;
-            print('Variant image uploaded: $variantImageUrl');
           } else {
-            print('Variant image upload failed');
             variantImageUrl = null;
           }
         }
@@ -788,9 +850,9 @@ class ProductBloc extends Bloc<ProductEvent, ProductState> {
           "image_url": variantImageUrl,
           "options": v.options
               .map((o) => {
-            "attribute_id": o.attributeId,
-            "value": o.value,
-          })
+                    "attribute_id": o.attributeId,
+                    "value": o.value,
+                  })
               .toList(),
         });
       }
@@ -812,20 +874,20 @@ class ProductBloc extends Bloc<ProductEvent, ProductState> {
   }
 
   FutureOr<void> _handleCompleteAddAttributes(
-      _CompleteAddAttributes event,
-      Emitter<ProductState> emit,
-      ) async {
+    _CompleteAddAttributes event,
+    Emitter<ProductState> emit,
+  ) async {
     final currentState = state;
     if (currentState is! LoadedAttributes) return;
 
     final selectedIds = currentState.selectedAttributeIds;
     final attributes = event.controllers.entries
         .where((e) =>
-    selectedIds.contains(e.key) && e.value.text.trim().isNotEmpty)
+            selectedIds.contains(e.key) && e.value.text.trim().isNotEmpty)
         .map((e) => {
-      "attribute_id": e.key,
-      "value": e.value.text.trim(),
-    })
+              "attribute_id": e.key,
+              "value": e.value.text.trim(),
+            })
         .toList();
 
     if (attributes.isEmpty) {
@@ -844,9 +906,9 @@ class ProductBloc extends Bloc<ProductEvent, ProductState> {
   }
 
   Future<void> _handleSubmitFullProduct(
-      _SubmitFullProduct event,
-      Emitter<ProductState> emit,
-      ) async {
+    _SubmitFullProduct event,
+    Emitter<ProductState> emit,
+  ) async {
     final temp = state.tempProductInfo;
     if (temp == null) {
       emit(const ProductState.error(message: "Thiếu thông tin sản phẩm"));
@@ -888,7 +950,7 @@ class ProductBloc extends Bloc<ProductEvent, ProductState> {
       if (variants.any((v) => v.options.isEmpty)) {
         emit(const ProductState.error(
             message:
-            "Vui lòng thêm giá trị cho tất cả các thuộc tính bắt buộc trong biến thể"));
+                "Vui lòng thêm giá trị cho tất cả các thuộc tính bắt buộc trong biến thể"));
         return;
       }
 
@@ -922,9 +984,9 @@ class ProductBloc extends Bloc<ProductEvent, ProductState> {
   }
 
   FutureOr<void> _handleGetProductsByCategory(
-      _GetProductsByCategory event,
-      Emitter<ProductState> emit,
-      ) async {
+    _GetProductsByCategory event,
+    Emitter<ProductState> emit,
+  ) async {
     final oldCategories = state.categories ?? [];
     final oldParentCats = state.parentCategories ?? [];
     final oldSubCats = state.subCategories ?? [];
@@ -937,7 +999,7 @@ class ProductBloc extends Bloc<ProductEvent, ProductState> {
 
       if (isChildCategory) {
         final childCategory =
-        oldSubCats.firstWhere((c) => c.id == event.categoryId);
+            oldSubCats.firstWhere((c) => c.id == event.categoryId);
         emit(ProductState.loadedCategories(
           categories: oldCategories,
           parentCategories: oldParentCats,
@@ -967,9 +1029,9 @@ class ProductBloc extends Bloc<ProductEvent, ProductState> {
   }
 
   Future<void> _handleGetProductById(
-      _GetProductById event,
-      Emitter<ProductState> emit,
-      ) async {
+    _GetProductById event,
+    Emitter<ProductState> emit,
+  ) async {
     final savedTempInfo = state.tempProductInfo;
 
     emit(const ProductState.loading(message: "Đang tải sản phẩm..."));
@@ -1008,7 +1070,7 @@ class ProductBloc extends Bloc<ProductEvent, ProductState> {
       if (product.categoryId != null) {
         try {
           final allProducts =
-          await _usecases.getProductsByCategory(product.categoryId!);
+              await _usecases.getProductsByCategory(product.categoryId!);
           relatedProducts =
               allProducts.where((p) => p.id != product.id).take(10).toList();
         } catch (e) {
@@ -1028,9 +1090,9 @@ class ProductBloc extends Bloc<ProductEvent, ProductState> {
   }
 
   Future<void> _handleSearchProducts(
-      _SearchProducts event,
-      Emitter<ProductState> emit,
-      ) async {
+    _SearchProducts event,
+    Emitter<ProductState> emit,
+  ) async {
     final currentTempInfo = state.tempProductInfo;
     final savedCategories = state.categories ?? [];
     final savedParentCategories = state.parentCategories ?? [];
@@ -1064,13 +1126,12 @@ class ProductBloc extends Bloc<ProductEvent, ProductState> {
   }
 
   Future<void> _handleGenerateVariantsAuto(
-      _GenerateVariantsAuto event,
-      Emitter<ProductState> emit,
-      ) async {
+    _GenerateVariantsAuto event,
+    Emitter<ProductState> emit,
+  ) async {
     try {
       final variants = <ProductVariantTemp>[];
 
-      // variant với 1 attr
       if (event.attr2Id == null || event.attr2Values.isEmpty) {
         for (final v1 in event.attr1Values) {
           variants.add(ProductVariantTemp(
@@ -1084,7 +1145,6 @@ class ProductBloc extends Bloc<ProductEvent, ProductState> {
           ));
         }
       } else {
-        // variant với 2 attr
         for (final v1 in event.attr1Values) {
           for (final v2 in event.attr2Values) {
             variants.add(ProductVariantTemp(
@@ -1113,9 +1173,9 @@ class ProductBloc extends Bloc<ProductEvent, ProductState> {
   }
 
   FutureOr<void> _handleUpdateProduct(
-      _UpdateProduct event,
-      Emitter<ProductState> emit,
-      ) async {
+    _UpdateProduct event,
+    Emitter<ProductState> emit,
+  ) async {
     emit(const ProductState.loading(message: "Đang cập nhật sản phẩm..."));
 
     try {
@@ -1155,9 +1215,9 @@ class ProductBloc extends Bloc<ProductEvent, ProductState> {
   }
 
   FutureOr<void> _handleUpdateProductAttributes(
-      _UpdateProductAttributes event,
-      Emitter<ProductState> emit,
-      ) async {
+    _UpdateProductAttributes event,
+    Emitter<ProductState> emit,
+  ) async {
     try {
       final success = await _usecases.updateProductAttributes(
         productId: event.productId,
@@ -1175,9 +1235,9 @@ class ProductBloc extends Bloc<ProductEvent, ProductState> {
   }
 
   FutureOr<void> _handleUpdateVariantsBulk(
-      _UpdateVariantsBulk event,
-      Emitter<ProductState> emit,
-      ) async {
+    _UpdateVariantsBulk event,
+    Emitter<ProductState> emit,
+  ) async {
     emit(const ProductState.loading(message: "Đang cập nhật phân loại..."));
 
     try {
@@ -1192,8 +1252,7 @@ class ProductBloc extends Bloc<ProductEvent, ProductState> {
           products: [],
         ));
       } else {
-        emit(
-            const ProductState.error(message: "Cập nhật phân loại thất bại!"));
+        emit(const ProductState.error(message: "Cập nhật phân loại thất bại!"));
       }
     } catch (e) {
       emit(ProductState.error(message: "Lỗi khi cập nhật phân loại: $e"));
@@ -1201,9 +1260,9 @@ class ProductBloc extends Bloc<ProductEvent, ProductState> {
   }
 
   FutureOr<void> _handleDeleteProduct(
-      _DeleteProduct event,
-      Emitter<ProductState> emit,
-      ) async {
+    _DeleteProduct event,
+    Emitter<ProductState> emit,
+  ) async {
     emit(const ProductState.loading());
 
     try {
@@ -1225,9 +1284,9 @@ class ProductBloc extends Bloc<ProductEvent, ProductState> {
   }
 
   FutureOr<void> _handleActivateProduct(
-      _ActivateProduct event,
-      Emitter<ProductState> emit,
-      ) async {
+    _ActivateProduct event,
+    Emitter<ProductState> emit,
+  ) async {
     emit(const ProductState.loading());
 
     try {
@@ -1252,9 +1311,9 @@ class ProductBloc extends Bloc<ProductEvent, ProductState> {
   }
 
   FutureOr<void> _handleDeactivateProduct(
-      _DeactivateProduct event,
-      Emitter<ProductState> emit,
-      ) async {
+    _DeactivateProduct event,
+    Emitter<ProductState> emit,
+  ) async {
     emit(const ProductState.loading());
 
     try {

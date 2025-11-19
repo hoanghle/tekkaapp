@@ -14,6 +14,8 @@ class ProductEvent with _$ProductEvent {
   }) = _CreateProduct;
   const factory ProductEvent.attributeToggled(int attributeId) =
   _AttributeToggled;
+  const factory ProductEvent.confirmDeselectAttribute(int attributeId) =
+  _ConfirmDeselectAttribute;
   const factory ProductEvent.parentChanged(int? parentId) = _ParentChanged;
   const factory ProductEvent.getAttributesByCategory(int categoryId) =
   _GetAttributesByCategory;
@@ -101,7 +103,7 @@ class ProductEvent with _$ProductEvent {
   _GetProductsByCategory;
   const factory ProductEvent.uploadImage(File image) = _UploadImage;
   const factory ProductEvent.pickImage() = _PickImage;
-  //cập nhật isActive
+  //isActive
   const factory ProductEvent.toggleProductStatus({
     required int id,
     required bool isActive,

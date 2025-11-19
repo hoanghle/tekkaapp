@@ -43,8 +43,6 @@ class CategoryBloc extends Bloc<CategoryEvent, CategoryState> {
     try {
       final categories = await _usecases.getAllCategories();
       final products = await _usecases.getAllProducts();
-      print('Categories loaded: ${categories.length}');
-      print('Products loaded: ${products.length}');
 
       final parentCategories = categories
           .where((c) => c.parentId == null || c.parentId == 0)
@@ -69,12 +67,9 @@ class CategoryBloc extends Bloc<CategoryEvent, CategoryState> {
     _GetAllCategories event,
     Emitter<CategoryState> emit,
   ) async {
-    print("_handleGetAllCategories");
 
     try {
       final categories = await _usecases.getAllCategories();
-      print("categories length: ${categories.length}");
-
       final parentCategories = categories
           .where((c) => c.parentId == null || c.parentId == 0)
           .toList();
@@ -83,7 +78,6 @@ class CategoryBloc extends Bloc<CategoryEvent, CategoryState> {
           .where((c) => c.parentId != null && c.parentId != 0)
           .toList();
 
-      // If current state is LoadedAttributes, preserve it with updated categories
       if (state is LoadedAttributes) {
         final currentState = state as LoadedAttributes;
         emit(currentState.copyWith(
@@ -177,8 +171,6 @@ class CategoryBloc extends Bloc<CategoryEvent, CategoryState> {
     _GetAllAttributes event,
     Emitter<CategoryState> emit,
   ) async {
-    // Preserve existing category-related lists so other pages (e.g., Page 1)
-    // still have dropdown data when navigating back from Page 2
     final savedCategories = state.categories ?? [];
     final savedParentCategories = state.parentCategories ?? [];
     final savedSubCategories = state.subCategories ?? [];
@@ -280,7 +272,6 @@ class CategoryBloc extends Bloc<CategoryEvent, CategoryState> {
         tempProductInfo: savedTempProductInfo,
       ));
     } catch (e) {
-      print('Error in _handleGetAttributesByCategory: $e');
       emit(CategoryState.error(message: "Lỗi tải thuộc tính: $e"));
     }
   }
@@ -289,11 +280,6 @@ class CategoryBloc extends Bloc<CategoryEvent, CategoryState> {
     _SaveTempCategoryInfo event,
     Emitter<CategoryState> emit,
   ) async {
-    print('>>> _handleSaveTempCategoryInfo called');
-    print('>>> Current state categories: ${state.categories?.length ?? 0}');
-    print('>>> Current state parentCategories: ${state.parentCategories?.length ?? 0}');
-    
-    // Validate name
     if (event.name.trim().isEmpty) {
       emit(CategoryState.initial(
         nameError: "Tên danh mục không được để trống",
@@ -307,24 +293,16 @@ class CategoryBloc extends Bloc<CategoryEvent, CategoryState> {
       return;
     }
 
-    // Save current categories before loading
     final savedCategories = state.categories ?? [];
     final savedParentCategories = state.parentCategories ?? [];
     final savedSubCategories = state.subCategories ?? [];
     final savedProducts = state.products ?? [];
-    
-    print('>>> Saved categories count: ${savedCategories.length}');
-    print('>>> Saved parentCategories count: ${savedParentCategories.length}');
 
-    // Load all attributes and navigate to page 2
     emit(const CategoryState.loading(message: "Đang tải thuộc tính..."));
     
     try {
       final attributes = await _usecases.getAllAttributes();
-      
-      print('>>> Emitting LoadedAttributes with ${savedCategories.length} categories');
-      print('>>> Emitting LoadedAttributes with ${savedParentCategories.length} parentCategories');
-      
+
       emit(CategoryState.loadedAttributes(
         attributes,
         selectedAttributeIds: [],
@@ -336,9 +314,7 @@ class CategoryBloc extends Bloc<CategoryEvent, CategoryState> {
         tempCategoryParentId: event.parentId,
       ));
       
-      print('>>> LoadedAttributes emitted successfully');
     } catch (e) {
-      print('Error loading attributes: $e');
       emit(CategoryState.error(message: "Lỗi tải thuộc tính: $e"));
     }
   }
@@ -347,11 +323,6 @@ class CategoryBloc extends Bloc<CategoryEvent, CategoryState> {
     _CreateFullCategory event,
     Emitter<CategoryState> emit,
   ) async {
-    print('>>> _handleCreateFullCategory called');
-    print('>>> name: "${event.name}"');
-    print('>>> parentId: ${event.parentId}');
-    print('>>> attributeIds: ${event.attributeIds}');
-    
     emit(const CategoryState.loading(message: "Đang tạo danh mục..."));
 
     try {
@@ -368,7 +339,6 @@ class CategoryBloc extends Bloc<CategoryEvent, CategoryState> {
         emit(const CategoryState.error(message: "Tạo danh mục thất bại"));
       }
     } catch (e) {
-      print('Error creating full category: $e');
       emit(CategoryState.error(message: "Lỗi tạo danh mục: $e"));
     }
   }
