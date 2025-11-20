@@ -42,14 +42,42 @@ class CategoryUsecases {
       final Map<String, dynamic> data = json.decode(response.body);
 
       if (data["success"] == true) {
-        print("Create category success: ${data["message"]}");
         return data["data"]["id"];
       } else {
-        print("Error creating category: ${data["message"]}");
         return null;
       }
     } catch (e) {
       print("Error at create category usecase: $e");
+      return null;
+    }
+  }
+
+  Future<int?> createFullCategory({
+    required String name,
+    String? imageUrl,
+    int? parentId,
+    required List<int> attributeIds,
+  }) async {
+    try {
+      final body = {
+        "name": name,
+        "image_url": imageUrl ?? "https://via.placeholder.com/150",
+        "parent_id": parentId,
+        "attribute_ids": attributeIds,
+      };
+
+      final Response response =
+          await ApiService().post(ApiUrls().apiCreateFullCategory(), body);
+
+      final Map<String, dynamic> data = json.decode(response.body);
+
+      if (data["success"] == true) {
+        return data["data"]["id"];
+      } else {
+        return null;
+      }
+    } catch (e) {
+      print("Error at createFullCategory usecase: $e");
       return null;
     }
   }
@@ -93,10 +121,8 @@ class CategoryUsecases {
       );
       final Map<String, dynamic> data = json.decode(response.body);
       if (data["success"] == true) {
-        print("Add attributes success: ${data["message"]}");
         return true;
       } else {
-        print("Add attributes failed: ${data["message"]}");
         return false;
       }
     } catch (e) {
@@ -169,7 +195,6 @@ class CategoryUsecases {
         body,
       );
       final data = json.decode(res.body);
-      print("addAttributesToProduct response: $data");
       return data["success"] == true;
     } catch (e) {
       print("Error addAttributesToProduct: $e");
@@ -231,7 +256,6 @@ class CategoryUsecases {
     }
   }
 
-  // Bulk create variants
   Future<bool> createVariantsBulk({
     required int productId,
     required List<Map<String, dynamic>> variants,
@@ -321,7 +345,6 @@ class CategoryUsecases {
 
   Future<String?> uploadImage(File imageFile) async {
     try {
-      //final uri = Uri.parse('${ApiUrls.baseUrl}/api/upload/upload-image') ;
       final request = http.MultipartRequest('POST', ApiUrls().apiUploadImage());
 
       final file = await http.MultipartFile.fromPath('image', imageFile.path);

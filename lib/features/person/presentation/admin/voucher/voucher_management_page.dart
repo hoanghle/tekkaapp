@@ -116,23 +116,28 @@ class _VoucherManagementPageState extends State<VoucherManagementPage> {
           ),
           child: BlocBuilder<AdminVoucherBloc, AdminVoucherState>(
             builder: (context, state) {
-              return Center(
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 16.0),
-                  child: MyButton(
-                    width: double.infinity,
-                    label: "Tạo voucher mới",
-                    onTap: () {
-                      final res = {
-                        'bloc': context.read<AdminVoucherBloc>(),
-                        'voucher': null
-                      };
-                      context.pushNamed('create-voucher-page', extra: res);
-                    },
-                    height: 40,
+              return Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 16.0),
+                    child: MyButton(
+                      width: double.infinity,
+                      label: "Tạo voucher mới",
+                      onTap: () {
+                        final res = {
+                          'bloc': context.read<AdminVoucherBloc>(),
+                          'voucher': null
+                        };
+                        context.pushNamed('create-voucher-page', extra: res);
+                      },
+                      height: 40,
+                    ),
                   ),
-                ),
+                  const SizedBox(height: 10), // ← nhích lên bằng cách thêm khoảng dưới
+                ],
               );
+
             },
           ),
         ),

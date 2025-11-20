@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:tekka_flutter_project/core/configs/router/app_router.dart';
 import 'package:tekka_flutter_project/core/constants/ui_values.dart';
 
@@ -13,13 +14,16 @@ class MyApp extends StatelessWidget {
   // This widget is the root of your application.
   @override
   Widget build(BuildContext context) {
-    return MaterialApp.router(
-      title: 'Flutter Demo',
-      theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: AppColor.primaryColor),
-        useMaterial3: true,
+    return BlocProvider.value(
+      value: categoryBloc,
+      child: MaterialApp.router(
+        title: 'Flutter Demo',
+        theme: ThemeData(
+          colorScheme: ColorScheme.fromSeed(seedColor: AppColor.primaryColor),
+          useMaterial3: true,
+        ),
+        routerConfig: routers,
       ),
-      routerConfig: routers,
     );
   }
 }

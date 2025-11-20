@@ -5,12 +5,12 @@ import 'package:flutter_svg/svg.dart';
 import 'package:go_router/go_router.dart';
 import 'package:tekka_flutter_project/core/services/session_data.dart';
 import 'package:tekka_flutter_project/models/role/user_role.dart';
-import '../../../core/constants/strings.dart';
-import '../../../core/constants/ui_values.dart';
-import '../../../models/category/category_model.dart';
-import '../../../widgets/my_search_button.dart';
-import '../../../widgets/product_card.dart';
-import 'bloc/category_bloc.dart';
+import '../../../../core/constants/strings.dart';
+import '../../../../core/constants/ui_values.dart';
+import '../../../../models/category/category_model.dart';
+import '../../../../widgets/my_search_button.dart';
+import '../../../../widgets/product_card.dart';
+import '../bloc/product_bloc.dart';
 
 class ProductPage extends StatefulWidget {
   const ProductPage({super.key});
@@ -28,8 +28,8 @@ class _ProductPageState extends State<ProductPage> {
   void initState() {
     super.initState();
     context
-        .read<CategoryBloc>()
-        .add(const CategoryEvent.getAllCategoriesAndProducts());
+        .read<ProductBloc>()
+        .add(const ProductEvent.getAllCategoriesAndProducts());
   }
 
   @override
@@ -45,7 +45,7 @@ class _ProductPageState extends State<ProductPage> {
     final Size myScreen = MediaQuery.of(context).size;
     return Scaffold(
       backgroundColor: AppColor.whiteColor,
-      body: BlocBuilder<CategoryBloc, CategoryState>(
+      body: BlocBuilder<ProductBloc, ProductState>(
         buildWhen: (previous, current) {
           return current is! Loading;
         },
@@ -84,7 +84,7 @@ class _ProductPageState extends State<ProductPage> {
                           if (value == 'category') {
                             context.pushNamed('create-category-page');
                           } else if (value == 'product') {
-                            context.push('/product-flow/create');
+                            context.pushNamed('create-product-page');
                           }
                         },
                         itemBuilder: (_) => const [
@@ -173,11 +173,11 @@ class _ProductPageState extends State<ProductPage> {
                           onTap: () {
                             if (category.id == -1) {
                               context
-                                  .read<CategoryBloc>()
-                                  .add(const CategoryEvent.getAllProducts());
+                                  .read<ProductBloc>()
+                                  .add(const ProductEvent.getAllProducts());
                             } else {
-                              context.read<CategoryBloc>().add(
-                                  CategoryEvent.getProductsByCategory(
+                              context.read<ProductBloc>().add(
+                                  ProductEvent.getProductsByCategory(
                                       category.id));
                             }
                           },
@@ -263,8 +263,8 @@ class _ProductPageState extends State<ProductPage> {
                               }).toList(),
                               onChanged: (value) {
                                 if (value != null) {
-                                  context.read<CategoryBloc>().add(
-                                      CategoryEvent.getProductsByCategory(
+                                  context.read<ProductBloc>().add(
+                                      ProductEvent.getProductsByCategory(
                                           value));
                                 }
                               },
@@ -295,7 +295,7 @@ class _ProductPageState extends State<ProductPage> {
                       if (_debounce?.isActive ?? false) _debounce!.cancel();
 
                       _debounce = Timer(const Duration(milliseconds: 500), () {
-                        final bloc = context.read<CategoryBloc>();
+                        final bloc = context.read<ProductBloc>();
                         final currentState = bloc.state;
                         final currentSelectedChildId =
                             currentState.selectedChildId;
@@ -307,17 +307,17 @@ class _ProductPageState extends State<ProductPage> {
                               currentSelectedChildId ?? currentSelectedParentId;
                           if (currentCategoryId != null) {
                             bloc.add(
-                              CategoryEvent.getProductsByCategory(
+                              ProductEvent.getProductsByCategory(
                                   currentCategoryId),
                             );
                           } else {
                             bloc.add(
-                              const CategoryEvent.getAllProducts(),
+                              const ProductEvent.getAllProducts(),
                             );
                           }
                         } else {
                           bloc.add(
-                            CategoryEvent.searchProducts(
+                            ProductEvent.searchProducts(
                               query: query.trim(),
                               categoryId: currentSelectedChildId ??
                                   currentSelectedParentId ??
@@ -386,7 +386,7 @@ class _ProductPageState extends State<ProductPage> {
                           },
                         );
                       }),
-                      BlocBuilder<CategoryBloc, CategoryState>(
+                      BlocBuilder<ProductBloc, ProductState>(
                         buildWhen: (previous, current) =>
                             current is Loading || previous is Loading,
                         builder: (context, state) {

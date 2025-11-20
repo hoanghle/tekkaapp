@@ -2,13 +2,14 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:image_picker/image_picker.dart';
-import '../../../../core/constants/ui_values.dart';
-import '../../../../models/product/product_temp_info.dart';
-import '../../../../widgets/my_app_bar.dart';
-import '../../../../widgets/my_button.dart';
-import '../../../../widgets/my_dropdown_button.dart';
-import '../bloc/category_bloc.dart';
-import '../bloc/variant_bloc.dart';
+
+import '../../../../../core/constants/ui_values.dart';
+import '../../../../../models/product/product_temp_info.dart';
+import '../../../../../widgets/my_app_bar.dart';
+import '../../../../../widgets/my_button.dart';
+import '../../../../../widgets/my_dropdown_button.dart';
+import '../../bloc/product_bloc.dart';
+import '../../bloc/variant_bloc.dart';
 
 class AddProductVariantPage extends StatelessWidget {
   final ProductTempInfo tempInfo;
@@ -18,7 +19,16 @@ class AddProductVariantPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      create: (context) => VariantBloc(),
+      create: (context) {
+        final bloc = VariantBloc();
+        if (tempInfo.tempVariants.isNotEmpty) {
+          bloc.add(VariantEvent.restoreTempVariants(
+            tempVariants: tempInfo.tempVariants,
+            tempAttributes: tempInfo.tempAttributes,
+          ));
+        }
+        return bloc;
+      },
       child: _AddProductVariantPageContent(tempInfo: tempInfo),
     );
   }
@@ -45,8 +55,8 @@ class _AddProductVariantPageContent extends StatelessWidget {
               SnackBar(content: Text(state.errorMessage!)),
             );
           } else if (state is VariantSuccess) {
-            context.read<CategoryBloc>().add(
-                  CategoryEvent.saveTempVariants(
+            context.read<ProductBloc>().add(
+              ProductEvent.saveTempVariants(
                       variants: state.generatedVariants),
                 );
 
@@ -99,8 +109,6 @@ class _AddProductVariantPageContent extends StatelessWidget {
                           ),
                   ),
                 ),
-
-                // ===== FOOTER =====
                 Padding(
                   padding: const EdgeInsets.all(16),
                   child: state is VariantLoading
@@ -267,7 +275,8 @@ class _AddProductVariantPageContent extends StatelessWidget {
                   Row(
                     children: [
                       Expanded(
-                        child: TextField(
+                        child: TextFormField(
+                          initialValue: value.text ?? '',
                           decoration: InputDecoration(
                             labelText: "Giá trị ${index + 1}",
                             border: const OutlineInputBorder(),
@@ -283,27 +292,6 @@ class _AddProductVariantPageContent extends StatelessWidget {
                           },
                         ),
                       ),
-                      if (slot == 1) ...[
-                        const SizedBox(width: 8),
-                        IconButton(
-                          icon: const Icon(Icons.add_photo_alternate,
-                              color: AppColor.primaryColor),
-                          onPressed: () async {
-                            final picker = ImagePicker();
-                            final image = await picker.pickImage(
-                                source: ImageSource.gallery);
-                            if (image != null) {
-                              context.read<VariantBloc>().add(
-                                    VariantEvent.updateAttributeValueImage(
-                                      attributeId: selectedAttrId,
-                                      valueIndex: index,
-                                      image: File(image.path),
-                                    ),
-                                  );
-                            }
-                          },
-                        ),
-                      ],
                       IconButton(
                         icon:
                             const Icon(Icons.delete_outline, color: Colors.red),
@@ -318,39 +306,6 @@ class _AddProductVariantPageContent extends StatelessWidget {
                       ),
                     ],
                   ),
-                  if (slot == 1 && value.image != null) ...[
-                    const SizedBox(height: 8),
-                    Stack(
-                      children: [
-                        ClipRRect(
-                          borderRadius: BorderRadius.circular(8),
-                          child: Image.file(
-                            value.image!,
-                            width: 100,
-                            height: 100,
-                            fit: BoxFit.cover,
-                          ),
-                        ),
-                        Positioned(
-                          right: 0,
-                          top: 0,
-                          child: IconButton(
-                            icon: const Icon(Icons.close,
-                                color: Colors.red, size: 20),
-                            onPressed: () {
-                              context.read<VariantBloc>().add(
-                                    VariantEvent.updateAttributeValueImage(
-                                      attributeId: selectedAttrId,
-                                      valueIndex: index,
-                                      image: null,
-                                    ),
-                                  );
-                            },
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
                 ],
               ),
             );
@@ -380,18 +335,45 @@ class _AddProductVariantPageContent extends StatelessWidget {
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            if (variant.imageUrl != null && variant.imageUrl!.isNotEmpty) ...[
-              ClipRRect(
-                borderRadius: BorderRadius.circular(8),
-                child: Image.file(
-                  File(variant.imageUrl!),
-                  width: 80,
-                  height: 80,
-                  fit: BoxFit.cover,
+            GestureDetector(
+              onTap: () async {
+                final picker = ImagePicker();
+                final image = await picker.pickImage(source: ImageSource.gallery);
+                if (image != null) {
+                  context.read<VariantBloc>().add(
+                    VariantEvent.updateVariantImage(
+                      variantIndex: index,
+                      image: File(image.path),
+                    ),
+                  );
+                }
+              },
+              child: Container(
+                width: 80,
+                height: 80,
+                decoration: BoxDecoration(
+                  color: Colors.grey[200],
+                  borderRadius: BorderRadius.circular(8),
+                  border: Border.all(color: AppColor.primaryColor, width: 1),
                 ),
+                child: variant.imageUrl != null && variant.imageUrl!.isNotEmpty
+                    ? ClipRRect(
+                        borderRadius: BorderRadius.circular(8),
+                        child: Image.file(
+                          File(variant.imageUrl!),
+                          width: 80,
+                          height: 80,
+                          fit: BoxFit.cover,
+                        ),
+                      )
+                    : const Icon(
+                        Icons.add_photo_alternate,
+                        size: 32,
+                        color: AppColor.primaryColor,
+                      ),
               ),
-              const SizedBox(width: 12),
-            ],
+            ),
+            const SizedBox(width: 12),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -408,7 +390,7 @@ class _AddProductVariantPageContent extends StatelessWidget {
                       ),
                       Text(
                         "SKU: ${variant.sku ?? ''}",
-                        style: TextStyle(
+                        style: AppTextStyle.montStyle.copyWith(
                           color: Colors.grey[600],
                           fontSize: 12,
                         ),
@@ -419,7 +401,10 @@ class _AddProductVariantPageContent extends StatelessWidget {
                   Row(
                     children: [
                       Expanded(
-                        child: TextField(
+                        child: TextFormField(
+                          initialValue: variant.price != null && variant.price! > 0 
+                              ? variant.price.toString() 
+                              : '',
                           decoration: const InputDecoration(
                             labelText: "Giá (VNĐ)",
                             border: OutlineInputBorder(),
@@ -438,7 +423,10 @@ class _AddProductVariantPageContent extends StatelessWidget {
                       ),
                       const SizedBox(width: 12),
                       Expanded(
-                        child: TextField(
+                        child: TextFormField(
+                          initialValue: variant.amount != null && variant.amount! > 0 
+                              ? variant.amount.toString() 
+                              : '',
                           decoration: const InputDecoration(
                             labelText: "Số lượng",
                             border: OutlineInputBorder(),

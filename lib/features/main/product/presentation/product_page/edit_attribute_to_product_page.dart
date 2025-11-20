@@ -2,15 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:tekka_flutter_project/widgets/my_area_text_field.dart';
-import '../../../../core/constants/ui_values.dart';
-import '../../../../models/attribute/attribute_model.dart';
-import '../../../../models/product/product_model.dart';
-import '../../../../widgets/my_app_bar.dart';
-import '../../../../widgets/my_back_header.dart';
-import '../../../../widgets/my_button.dart';
-import '../../../../widgets/my_select_button.dart';
-import '../../../../widgets/my_text_field.dart';
-import '../bloc/category_bloc.dart';
+import '../../../../../core/constants/ui_values.dart';
+import '../../../../../models/attribute/attribute_model.dart';
+import '../../../../../models/product/product_model.dart';
+import '../../../../../widgets/my_app_bar.dart';
+import '../../../../../widgets/my_button.dart';
+import '../../../../../widgets/my_select_button.dart';
+import '../../bloc/product_bloc.dart';
 
 class EditAttributeToProductPage extends StatefulWidget {
   final Product product;
@@ -34,7 +32,7 @@ class _EditAttributeToProductPageState
   }
 
   void _loadData() async {
-    final bloc = context.read<CategoryBloc>();
+    final bloc = context.read<ProductBloc>();
 
     if (widget.product.attributes != null) {
       for (var attr in widget.product.attributes!) {
@@ -61,13 +59,13 @@ class _EditAttributeToProductPageState
         widget.product.attributes?.map((a) => a.attributeId ?? 0).toList() ??
             [];
     bloc.add(
-        CategoryEvent.getAttributesByCategory(widget.product.categoryId ?? 0));
+        ProductEvent.getAttributesByCategory(widget.product.categoryId ?? 0));
 
     await Future.delayed(const Duration(milliseconds: 500));
 
     if (selectedIds.isNotEmpty) {
       for (var id in selectedIds) {
-        bloc.add(CategoryEvent.attributeToggled(id));
+        bloc.add(ProductEvent.attributeToggled(id));
         await Future.delayed(const Duration(milliseconds: 50));
       }
     }
@@ -87,12 +85,10 @@ class _EditAttributeToProductPageState
     final Size screen = MediaQuery.of(context).size;
     return Scaffold(
       backgroundColor: AppColor.whiteColor,
-      appBar: const MyAppBar(
-        title: "Chỉnh sửa sản phẩm",
-      ),
+      appBar: const MyAppBar(),
       resizeToAvoidBottomInset: false,
       body: SafeArea(
-        child: BlocBuilder<CategoryBloc, CategoryState>(
+        child: BlocBuilder<ProductBloc, ProductState>(
           builder: (context, state) {
             List<Attribute> allAttributes = [];
             List<int> selectedIds = [];
@@ -107,7 +103,13 @@ class _EditAttributeToProductPageState
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const SizedBox(height: 24),
+                  Text (
+                    "CHỉnh sửa thuộc tính".toUpperCase(),
+                    style: AppTextStyle.headerStyle.copyWith(
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+
                   if (state is! LoadedAttributes)
                     const Expanded(
                       child: Center(child: CircularProgressIndicator()),
@@ -147,8 +149,8 @@ class _EditAttributeToProductPageState
                                           );
                                           return;
                                         }
-                                        context.read<CategoryBloc>().add(
-                                              CategoryEvent.attributeToggled(
+                                        context.read<ProductBloc>().add(
+                                              ProductEvent.attributeToggled(
                                                   attr.id),
                                             );
                                       },
@@ -210,8 +212,8 @@ class _EditAttributeToProductPageState
                             );
                             return;
                           }
-                          final bloc = context.read<CategoryBloc>();
-                          bloc.add(CategoryEvent.updateProductAttributes(
+                          final bloc = context.read<ProductBloc>();
+                          bloc.add(ProductEvent.updateProductAttributes(
                             productId: widget.product.id,
                             attributes: attributesData,
                           ));

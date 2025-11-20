@@ -2,13 +2,15 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:tekka_flutter_project/widgets/my_area_text_field.dart';
-import '../../../../core/constants/ui_values.dart';
-import '../../../../models/attribute/attribute_model.dart';
-import '../../../../models/product/product_temp_info.dart';
-import '../../../../widgets/my_app_bar.dart';
-import '../../../../widgets/my_button.dart';
-import '../../../../widgets/my_select_button.dart';
-import '../bloc/category_bloc.dart';
+
+import '../../../../../core/constants/ui_values.dart';
+import '../../../../../models/attribute/attribute_model.dart';
+import '../../../../../models/product/product_temp_info.dart';
+import '../../../../../widgets/cart/confirm_dialog.dart';
+import '../../../../../widgets/my_app_bar.dart';
+import '../../../../../widgets/my_button.dart';
+import '../../../../../widgets/my_select_button.dart';
+import '../../bloc/product_bloc.dart';
 
 class AddAttributeToProductPage extends StatefulWidget {
   final ProductTempInfo? tempInfo;
@@ -23,14 +25,24 @@ class AddAttributeToProductPage extends StatefulWidget {
 
 class _AddAttributeToProductPageState extends State<AddAttributeToProductPage> {
   final Map<int, TextEditingController> _controllers = {};
+  
   @override
   void initState() {
     super.initState();
+    
+    if (widget.tempInfo?.tempAttributes != null) {
+      for (var attr in widget.tempInfo!.tempAttributes) {
+        final attrId = attr['attribute_id'] as int;
+        final value = attr['value'] as String? ?? '';
+        _controllers[attrId] = TextEditingController(text: value);
+      }
+    }
+    
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final categoryId = widget.tempInfo?.categoryId ?? 0;
       context
-          .read<CategoryBloc>()
-          .add(CategoryEvent.getAttributesByCategory(categoryId));
+          .read<ProductBloc>()
+          .add(ProductEvent.getAttributesByCategory(categoryId));
     });
   }
 
@@ -50,9 +62,37 @@ class _AddAttributeToProductPageState extends State<AddAttributeToProductPage> {
       resizeToAvoidBottomInset: false,
       appBar: const MyAppBar(),
       body: SafeArea(
-        child: BlocListener<CategoryBloc, CategoryState>(
-          listener: (context, state) {},
-          child: BlocBuilder<CategoryBloc, CategoryState>(
+        child: BlocListener<ProductBloc, ProductState>(
+          listener: (context, state) async {
+            if (state is ConfirmAttributeDeselect) {
+              final confirmed = await showConfirmDialog(
+                context: context,
+                title: 'XÁC NHẬN BỎ CHỌN',
+                message: 'Thuộc tính này đang được dùng để tạo ${state.variantsCount} phân loại. Nếu bỏ chọn, các phân loại sẽ bị xóa khi lưu thay đổi.',
+                confirmText: 'Tiếp tục',
+                cancelText: 'Hủy',
+              );
+              if (confirmed && context.mounted) {
+                context.read<ProductBloc>().add(
+                  ProductEvent.confirmDeselectAttribute(state.attributeId),
+                );
+              } else if (context.mounted) {
+                context.read<ProductBloc>().emit(
+                  ProductState.loadedAttributes(
+                    state.attributes,
+                    selectedAttributeIds: state.selectedAttributeIds,
+                    tempProductInfo: state.tempProductInfo,
+                    tempAttributes: state.tempAttributes,
+                    categories: state.categories,
+                    parentCategories: state.parentCategories,
+                    subCategories: state.subCategories,
+                    products: state.products,
+                  ),
+                );
+              }
+            }
+          },
+          child: BlocBuilder<ProductBloc, ProductState>(
             builder: (context, state) {
               if (state is Loading) {
                 return const Center(child: CircularProgressIndicator());
@@ -60,6 +100,9 @@ class _AddAttributeToProductPageState extends State<AddAttributeToProductPage> {
               List<Attribute> attributes = [];
               List<int> selectedIds = [];
               if (state is LoadedAttributes) {
+                attributes = state.attributes;
+                selectedIds = state.selectedAttributeIds;
+              } else if (state is ConfirmAttributeDeselect) {
                 attributes = state.attributes;
                 selectedIds = state.selectedAttributeIds;
               }
@@ -78,11 +121,12 @@ class _AddAttributeToProductPageState extends State<AddAttributeToProductPage> {
                         physics: const BouncingScrollPhysics(),
                         child: Column(
                           children: attributes.map((attr) {
-                            _controllers.putIfAbsent(
-                                attr.id, () => TextEditingController());
+                            if (!_controllers.containsKey(attr.id)) {
+                              _controllers[attr.id] = TextEditingController();
+                            }
                             final isSelected = selectedIds.contains(attr.id);
                             return Padding(
-                              padding: const EdgeInsets.only(bottom: 20),
+                              padding: const EdgeInsets.only(bottom: 10),
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
@@ -90,8 +134,8 @@ class _AddAttributeToProductPageState extends State<AddAttributeToProductPage> {
                                     label: attr.name,
                                     isSelected: isSelected,
                                     onTap: () {
-                                      context.read<CategoryBloc>().add(
-                                          CategoryEvent.attributeToggled(
+                                      context.read<ProductBloc>().add(
+                                          ProductEvent.attributeToggled(
                                               attr.id));
                                     },
                                   ),
@@ -117,7 +161,7 @@ class _AddAttributeToProductPageState extends State<AddAttributeToProductPage> {
                           width: screen.width * 0.45,
                           label: "Hoàn tất",
                           onTap: () {
-                            final bloc = context.read<CategoryBloc>();
+                            final bloc = context.read<ProductBloc>();
                             final state = bloc.state;
                             List<int> selectedIds = [];
                             if (state is LoadedAttributes) {
@@ -145,7 +189,7 @@ class _AddAttributeToProductPageState extends State<AddAttributeToProductPage> {
                               );
                               return;
                             }
-                            bloc.add(CategoryEvent.saveSelectedAttributes(
+                            bloc.add(ProductEvent.saveSelectedAttributes(
                                 attributesData));
                             context.pop();
                           },

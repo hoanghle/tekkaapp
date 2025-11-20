@@ -1,7 +1,6 @@
 import 'dart:io';
 
 /// Model tạm để quản lý input của user khi tạo variant
-/// (Không dùng freezed vì cần mutable để update UI)
 class AttributeValueInput {
   String text;
   File? image;

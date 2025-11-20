@@ -1,5 +1,6 @@
 part of 'variant_bloc.dart';
 
+
 @freezed
 class VariantEvent with _$VariantEvent {
   const factory VariantEvent.selectAttribute({
@@ -43,13 +44,22 @@ class VariantEvent with _$VariantEvent {
     required int amount,
   }) = _UpdateVariantAmount;
 
+  const factory VariantEvent.updateVariantImage({
+    required int variantIndex,
+    required File? image,
+  }) = _UpdateVariantImage;
+
   const factory VariantEvent.submitVariants({
     required int productId,
   }) = _SubmitVariants;
 
   const factory VariantEvent.resetState() = _ResetVariantState;
 
-  // Edit existing variants
+  const factory VariantEvent.restoreTempVariants({
+    required List<dynamic> tempVariants,
+    required List<Map<String, dynamic>> tempAttributes,
+  }) = _RestoreTempVariants;
+
   const factory VariantEvent.loadExistingVariants({
     required List<Variant> variants,
   }) = _LoadExistingVariants;
@@ -78,4 +88,8 @@ class VariantEvent with _$VariantEvent {
   const factory VariantEvent.saveExistingVariants({
     required int productId,
   }) = _SaveExistingVariants;
+
+  const factory VariantEvent.toggleVariantList({
+    required bool show,
+  }) = _ToggleVariantList;
 }
