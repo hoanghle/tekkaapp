@@ -1,16 +1,15 @@
 import 'dart:io';
-
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:freezed_annotation/freezed_annotation.dart';
 import '../../../../models/product/attribute_value_input.dart';
 import '../../../../models/variant_option/variant_option_model.dart';
 import '../../../../models/variants/variant_model.dart';
 import '../../../../usecases/category_usecase.dart';
-import 'package:bloc/bloc.dart';
-import 'package:freezed_annotation/freezed_annotation.dart';
 
 part 'variant_event.dart';
 part 'variant_state.dart';
 part 'variant_bloc.freezed.dart';
+
 
 class VariantBloc extends Bloc<VariantEvent, VariantState> {
   final CategoryUsecases _usecases = CategoryUsecases();
@@ -24,21 +23,41 @@ class VariantBloc extends Bloc<VariantEvent, VariantState> {
     on<_GenerateVariants>(_onGenerateVariants);
     on<_UpdateVariantPrice>(_onUpdateVariantPrice);
     on<_UpdateVariantAmount>(_onUpdateVariantAmount);
+    on<_UpdateVariantImage>(_onUpdateVariantImage);
     on<_SubmitVariants>(_onSubmitVariants);
     on<_ResetVariantState>(_onResetVariantState);
-    
+
+    on<_RestoreTempVariants>(_onRestoreTempVariants);
     on<_LoadExistingVariants>(_onLoadExistingVariants);
     on<_UpdateExistingVariantPrice>(_onUpdateExistingVariantPrice);
     on<_UpdateExistingVariantAmount>(_onUpdateExistingVariantAmount);
     on<_UpdateExistingVariantOption>(_onUpdateExistingVariantOption);
     on<_UpdateExistingVariantImage>(_onUpdateExistingVariantImage);
     on<_SaveExistingVariants>(_onSaveExistingVariants);
+    on<_ToggleVariantList>(_onToggleVariantList);
+  }
+
+  Future<void> _onToggleVariantList(
+      _ToggleVariantList event,
+      Emitter<VariantState> emit,
+      ) async {
+    if (state is! VariantLoaded) return;
+
+    final currentState = state as VariantLoaded;
+    emit(VariantState.loaded(
+      attributeInputs: currentState.attributeInputs,
+      attributeSlots: currentState.attributeSlots,
+      attributeNames: currentState.attributeNames,
+      generatedVariants: currentState.generatedVariants,
+      errorMessage: currentState.errorMessage,
+      showVariantList: event.show,
+    ));
   }
 
   Future<void> _onSelectAttribute(
-    _SelectAttribute event,
-    Emitter<VariantState> emit,
-  ) async {
+      _SelectAttribute event,
+      Emitter<VariantState> emit,
+      ) async {
     if (state is VariantInitial) {
       final newSlots = {event.slot: event.attributeId};
       final newNames = {event.slot: event.attributeName};
@@ -74,9 +93,9 @@ class VariantBloc extends Bloc<VariantEvent, VariantState> {
     ));
   }
   Future<void> _onAddAttributeValue(
-    _AddAttributeValue event,
-    Emitter<VariantState> emit,
-  ) async {
+      _AddAttributeValue event,
+      Emitter<VariantState> emit,
+      ) async {
     if (state is! VariantLoaded) return;
 
     final currentState = state as VariantLoaded;
@@ -94,38 +113,75 @@ class VariantBloc extends Bloc<VariantEvent, VariantState> {
       attributeSlots: currentState.attributeSlots,
       attributeNames: currentState.attributeNames,
       generatedVariants: currentState.generatedVariants,
+      showVariantList: currentState.showVariantList,
     ));
   }
 
 
   Future<void> _onUpdateAttributeValueText(
-    _UpdateAttributeValueText event,
-    Emitter<VariantState> emit,
-  ) async {
+      _UpdateAttributeValueText event,
+      Emitter<VariantState> emit,
+      ) async {
     if (state is! VariantLoaded) return;
 
     final currentState = state as VariantLoaded;
     final newInputs = Map<int, List<AttributeValueInput>>.from(currentState.attributeInputs);
 
+    String? oldValue;
     if (newInputs.containsKey(event.attributeId) &&
         event.valueIndex < newInputs[event.attributeId]!.length) {
+      oldValue = newInputs[event.attributeId]![event.valueIndex].text;
       final values = List<AttributeValueInput>.from(newInputs[event.attributeId]!);
       values[event.valueIndex] = values[event.valueIndex].copyWith(text: event.text);
       newInputs[event.attributeId] = values;
+    }
+
+    List<Variant> updatedVariants;
+    
+    final hasVariantsWithOldValue = currentState.generatedVariants.any((variant) =>
+        variant.options?.any((option) =>
+            option.attributeId == event.attributeId && option.value == oldValue) ?? false);
+    
+    if ((oldValue == null || oldValue.isEmpty) && !hasVariantsWithOldValue && event.text.isNotEmpty) {
+      updatedVariants = List<Variant>.from(currentState.generatedVariants);
+      
+      final newVariants = _generateVariantsForNewValue(
+        attributeId: event.attributeId,
+        newValue: event.text,
+        attributeInputs: newInputs,
+        attributeSlots: currentState.attributeSlots,
+        productId: currentState.generatedVariants.firstOrNull?.productId ?? 0,
+      );
+      
+      updatedVariants.addAll(newVariants);
+    } else {
+      updatedVariants = currentState.generatedVariants.map((variant) {
+        if (variant.options == null) return variant;
+        
+        final updatedOptions = variant.options!.map((option) {
+          if (option.attributeId == event.attributeId && option.value == oldValue) {
+            return option.copyWith(value: event.text);
+          }
+          return option;
+        }).toList();
+        
+        return variant.copyWith(options: updatedOptions);
+      }).toList();
     }
 
     emit(VariantState.loaded(
       attributeInputs: newInputs,
       attributeSlots: currentState.attributeSlots,
       attributeNames: currentState.attributeNames,
-      generatedVariants: currentState.generatedVariants,
+      generatedVariants: updatedVariants,
+      showVariantList: currentState.showVariantList,
     ));
   }
 
   Future<void> _onUpdateAttributeValueImage(
-    _UpdateAttributeValueImage event,
-    Emitter<VariantState> emit,
-  ) async {
+      _UpdateAttributeValueImage event,
+      Emitter<VariantState> emit,
+      ) async {
     if (state is! VariantLoaded) return;
 
     final currentState = state as VariantLoaded;
@@ -146,32 +202,44 @@ class VariantBloc extends Bloc<VariantEvent, VariantState> {
     ));
   }
   Future<void> _onRemoveAttributeValue(
-    _RemoveAttributeValue event,
-    Emitter<VariantState> emit,
-  ) async {
+      _RemoveAttributeValue event,
+      Emitter<VariantState> emit,
+      ) async {
     if (state is! VariantLoaded) return;
 
     final currentState = state as VariantLoaded;
     final newInputs = Map<int, List<AttributeValueInput>>.from(currentState.attributeInputs);
 
+    String? removedValue;
     if (newInputs.containsKey(event.attributeId) &&
         event.valueIndex < newInputs[event.attributeId]!.length) {
       final values = List<AttributeValueInput>.from(newInputs[event.attributeId]!);
+      removedValue = values[event.valueIndex].text;
       values.removeAt(event.valueIndex);
       newInputs[event.attributeId] = values;
     }
+
+    final updatedVariants = currentState.generatedVariants.where((variant) {
+      if (variant.options == null) return true;
+      
+      final hasRemovedValue = variant.options!.any((option) =>
+          option.attributeId == event.attributeId && option.value == removedValue);
+      
+      return !hasRemovedValue;
+    }).toList();
 
     emit(VariantState.loaded(
       attributeInputs: newInputs,
       attributeSlots: currentState.attributeSlots,
       attributeNames: currentState.attributeNames,
-      generatedVariants: currentState.generatedVariants,
+      generatedVariants: updatedVariants,
+      showVariantList: currentState.showVariantList,
     ));
   }
   Future<void> _onGenerateVariants(
-    _GenerateVariants event,
-    Emitter<VariantState> emit,
-  ) async {
+      _GenerateVariants event,
+      Emitter<VariantState> emit,
+      ) async {
     if (state is! VariantLoaded) return;
 
     final currentState = state as VariantLoaded;
@@ -206,24 +274,55 @@ class VariantBloc extends Bloc<VariantEvent, VariantState> {
       }
     }
 
-    final variants = _generateVariantCombinations(
+    final newVariants = _generateVariantCombinations(
       attributeInputs: attributeInputs,
       attributeSlots: attributeSlots,
       productId: event.productId,
     );
 
-    for (var i = 0; i < variants.length; i++) {
-      final v = variants[i];
-      for (var opt in v.options ?? []) {
-        print('Attribute ID: ${opt.attributeId}, Value: ${opt.value}');
+    final mergedVariants = <Variant>[];
+    for (var newVariant in newVariants) {
+      Variant? matchedExisting;
+      for (var existing in generatedVariants) {
+        if (existing.options == null || newVariant.options == null) continue;
+        if (existing.options!.length != newVariant.options!.length) continue;
+        
+        final existingSet = existing.options!
+            .map((opt) => '${opt.attributeId}:${opt.value}')
+            .toSet();
+        final newSet = newVariant.options!
+            .map((opt) => '${opt.attributeId}:${opt.value}')
+            .toSet();
+        
+        if (existingSet.length == newSet.length &&
+            existingSet.difference(newSet).isEmpty) {
+          matchedExisting = existing;
+          break;
+        }
       }
+      
+      if (matchedExisting != null) {
+        final preserved = newVariant.copyWith(
+          id: matchedExisting.id,
+          price: matchedExisting.price,
+          amount: matchedExisting.amount,
+          imageUrl: matchedExisting.imageUrl ?? newVariant.imageUrl,
+        );
+        mergedVariants.add(preserved);
+      } else {
+        mergedVariants.add(newVariant);
+      }
+    }
+
+    for (var i = 0; i < mergedVariants.length; i++) {
+      final v = mergedVariants[i];
     }
 
     emit(VariantState.loaded(
       attributeInputs: attributeInputs,
       attributeSlots: attributeSlots,
       attributeNames: attributeNames,
-      generatedVariants: variants,
+      generatedVariants: mergedVariants,
     ));
   }
 
@@ -248,10 +347,8 @@ class VariantBloc extends Bloc<VariantEvent, VariantState> {
         productId: productId,
       );
     }
-
     return [];
   }
-
   List<Variant> _generateSingleAttributeVariants({
     required Map<int, List<AttributeValueInput>> attributeInputs,
     required Map<int, int> attributeSlots,
@@ -271,6 +368,63 @@ class VariantBloc extends Bloc<VariantEvent, VariantState> {
         options: [
           VariantOption(attributeId: attrId, value: value.text),
         ],
+      );
+    }).toList();
+  }
+
+  List<Variant> _generateVariantsForNewValue({
+    required int attributeId,
+    required String newValue,
+    required Map<int, List<AttributeValueInput>> attributeInputs,
+    required Map<int, int> attributeSlots,
+    required int productId,
+  }) {
+    int? targetSlot;
+    for (var entry in attributeSlots.entries) {
+      if (entry.value == attributeId) {
+        targetSlot = entry.key;
+        break;
+      }
+    }
+    
+    if (targetSlot == null) return [];
+    
+    final otherSlot = targetSlot == 1 ? 2 : 1;
+    final otherAttrId = attributeSlots[otherSlot];
+    
+    if (otherAttrId == null) {
+      return [
+        Variant(
+          sku: "",
+          productId: productId,
+          price: 0,
+          amount: 0,
+          options: [
+            VariantOption(attributeId: attributeId, value: newValue),
+          ],
+        ),
+      ];
+    }
+    
+    final otherValues = attributeInputs[otherAttrId] ?? [];
+    
+    return otherValues.map((otherValue) {
+      final options = targetSlot == 1
+          ? [
+              VariantOption(attributeId: attributeId, value: newValue),
+              VariantOption(attributeId: otherAttrId, value: otherValue.text),
+            ]
+          : [
+              VariantOption(attributeId: otherAttrId, value: otherValue.text),
+              VariantOption(attributeId: attributeId, value: newValue),
+            ];
+      
+      return Variant(
+        sku: "",
+        productId: productId,
+        price: 0,
+        amount: 0,
+        options: options,
       );
     }).toList();
   }
@@ -303,9 +457,9 @@ class VariantBloc extends Bloc<VariantEvent, VariantState> {
   }
 
   Future<void> _onUpdateVariantPrice(
-    _UpdateVariantPrice event,
-    Emitter<VariantState> emit,
-  ) async {
+      _UpdateVariantPrice event,
+      Emitter<VariantState> emit,
+      ) async {
     if (state is! VariantLoaded) return;
 
     final currentState = state as VariantLoaded;
@@ -321,13 +475,14 @@ class VariantBloc extends Bloc<VariantEvent, VariantState> {
       attributeSlots: currentState.attributeSlots,
       attributeNames: currentState.attributeNames,
       generatedVariants: newVariants,
+      showVariantList: currentState.showVariantList,
     ));
   }
 
   Future<void> _onUpdateVariantAmount(
-    _UpdateVariantAmount event,
-    Emitter<VariantState> emit,
-  ) async {
+      _UpdateVariantAmount event,
+      Emitter<VariantState> emit,
+      ) async {
     if (state is! VariantLoaded) return;
 
     final currentState = state as VariantLoaded;
@@ -343,13 +498,37 @@ class VariantBloc extends Bloc<VariantEvent, VariantState> {
       attributeSlots: currentState.attributeSlots,
       attributeNames: currentState.attributeNames,
       generatedVariants: newVariants,
+      showVariantList: currentState.showVariantList,
+    ));
+  }
+
+  Future<void> _onUpdateVariantImage(
+      _UpdateVariantImage event,
+      Emitter<VariantState> emit,
+      ) async {
+    if (state is! VariantLoaded) return;
+
+    final currentState = state as VariantLoaded;
+    if (event.variantIndex >= currentState.generatedVariants.length) return;
+
+    final newVariants = List<Variant>.from(currentState.generatedVariants);
+    newVariants[event.variantIndex] = newVariants[event.variantIndex].copyWith(
+      imageUrl: event.image?.path,
+    );
+
+    emit(VariantState.loaded(
+      attributeInputs: currentState.attributeInputs,
+      attributeSlots: currentState.attributeSlots,
+      attributeNames: currentState.attributeNames,
+      generatedVariants: newVariants,
+      showVariantList: currentState.showVariantList,
     ));
   }
 
   Future<void> _onSubmitVariants(
-    _SubmitVariants event,
-    Emitter<VariantState> emit,
-  ) async {
+      _SubmitVariants event,
+      Emitter<VariantState> emit,
+      ) async {
     if (state is! VariantLoaded) return;
 
     final currentState = state as VariantLoaded;
@@ -359,7 +538,7 @@ class VariantBloc extends Bloc<VariantEvent, VariantState> {
     final generatedVariants = currentState.generatedVariants;
 
     final hasInvalidVariant = generatedVariants.any(
-      (v) => (v.price ?? 0) <= 0 || (v.amount ?? 0) <= 0,
+          (v) => (v.price ?? 0) <= 0 || (v.amount ?? 0) <= 0,
     );
 
     if (hasInvalidVariant) {
@@ -380,13 +559,6 @@ class VariantBloc extends Bloc<VariantEvent, VariantState> {
       generatedVariants: generatedVariants,
     ));
 
-    for (var i = 0; i < generatedVariants.length; i++) {
-      final v = generatedVariants[i];
-      print(
-        'Variant ${i + 1}: ${v.options?.map((o) => o.value).join(" - ")} - ${v.price}đ - ${v.amount} items',
-      );
-    }
-
     emit(VariantState.success(
       attributeInputs: attributeInputs,
       attributeSlots: attributeSlots,
@@ -397,23 +569,112 @@ class VariantBloc extends Bloc<VariantEvent, VariantState> {
   }
 
   Future<void> _onResetVariantState(
-    _ResetVariantState event,
-    Emitter<VariantState> emit,
-  ) async {
+      _ResetVariantState event,
+      Emitter<VariantState> emit,
+      ) async {
     emit(const VariantState.initial());
   }
 
+  Future<void> _onRestoreTempVariants(
+      _RestoreTempVariants event,
+      Emitter<VariantState> emit,
+      ) async {
+    try {
+      final Map<int, int> attributeSlots = {};
+      final Map<int, String> attributeNames = {};
+      final Map<int, List<AttributeValueInput>> attributeInputs = {};
+      
+      if (event.tempAttributes.isNotEmpty) {
+        int slot = 1;
+        for (var attr in event.tempAttributes) {
+          final attrId = attr['attribute_id'] as int;
+          final attrName = attr['name'] as String;
+          attributeSlots[slot] = attrId;
+          attributeNames[slot] = attrName;
+          slot++;
+          if (slot > 2) break;
+        }
+      }
+
+      for (var variant in event.tempVariants) {
+        if (variant.options != null) {
+          for (var option in variant.options!) {
+            final attrId = option.attributeId;
+            final value = option.value;
+
+            if (!attributeInputs.containsKey(attrId)) {
+              attributeInputs[attrId] = [];
+            }
+            
+            final existingValues = attributeInputs[attrId]!;
+            final valueExists = existingValues.any((input) => input.text == value);
+            
+            if (!valueExists) {
+              File? imageFile;
+              if (variant.imageUrl != null && 
+                  variant.imageUrl!.isNotEmpty &&
+                  !variant.imageUrl!.startsWith('http')) {
+                imageFile = File(variant.imageUrl!);
+              }
+              
+              attributeInputs[attrId]!.add(AttributeValueInput(
+                text: value,
+                image: imageFile,
+              ));
+            }
+          }
+        }
+      }
+
+      final List<Variant> variants = event.tempVariants.cast<Variant>();
+      
+      emit(VariantState.loaded(
+        attributeInputs: attributeInputs,
+        attributeSlots: attributeSlots,
+        attributeNames: attributeNames,
+        generatedVariants: variants,
+      ));
+      
+      if (state is VariantLoaded) {
+        final loadedState = state as VariantLoaded;
+      } else {
+      }
+    } catch (e) {
+      emit(const VariantState.initial());
+    }
+  }
+
   Future<void> _onLoadExistingVariants(
-    _LoadExistingVariants event,
-    Emitter<VariantState> emit,
-  ) async {
-    emit(VariantState.editLoaded(variants: event.variants));
+      _LoadExistingVariants event,
+      Emitter<VariantState> emit,
+      ) async {
+    emit(VariantState.editLoaded(
+      variants: event.variants,
+      initialVariants: event.variants,
+      hasUnsavedChanges: false,
+    ));
+  }
+
+  bool _hasVariantChanges(List<Variant> initial, List<Variant> current) {
+    if (initial.length != current.length) return true;
+    
+    for (int i = 0; i < current.length; i++) {
+      final initialVar = initial[i];
+      final currVar = current[i];
+      
+      if (initialVar.price != currVar.price ||
+          initialVar.amount != currVar.amount ||
+          initialVar.imageUrl != currVar.imageUrl) {
+        return true;
+      }
+    }
+    return false;
   }
 
   Future<void> _onUpdateExistingVariantPrice(
-    _UpdateExistingVariantPrice event,
-    Emitter<VariantState> emit,
-  ) async {
+      _UpdateExistingVariantPrice event,
+      Emitter<VariantState> emit,
+      ) async {
     if (state is! VariantEditLoaded) return;
 
     final currentState = state as VariantEditLoaded;
@@ -424,13 +685,18 @@ class VariantBloc extends Bloc<VariantEvent, VariantState> {
       return v;
     }).toList();
 
-    emit(VariantState.editLoaded(variants: updatedVariants));
+    final hasChanges = _hasVariantChanges(currentState.initialVariants, updatedVariants);
+    emit(VariantState.editLoaded(
+      variants: updatedVariants,
+      initialVariants: currentState.initialVariants,
+      hasUnsavedChanges: hasChanges,
+    ));
   }
 
   Future<void> _onUpdateExistingVariantAmount(
-    _UpdateExistingVariantAmount event,
-    Emitter<VariantState> emit,
-  ) async {
+      _UpdateExistingVariantAmount event,
+      Emitter<VariantState> emit,
+      ) async {
     if (state is! VariantEditLoaded) return;
 
     final currentState = state as VariantEditLoaded;
@@ -441,13 +707,18 @@ class VariantBloc extends Bloc<VariantEvent, VariantState> {
       return v;
     }).toList();
 
-    emit(VariantState.editLoaded(variants: updatedVariants));
+    final hasChanges = _hasVariantChanges(currentState.initialVariants, updatedVariants);
+    emit(VariantState.editLoaded(
+      variants: updatedVariants,
+      initialVariants: currentState.initialVariants,
+      hasUnsavedChanges: hasChanges,
+    ));
   }
 
   Future<void> _onUpdateExistingVariantOption(
-    _UpdateExistingVariantOption event,
-    Emitter<VariantState> emit,
-  ) async {
+      _UpdateExistingVariantOption event,
+      Emitter<VariantState> emit,
+      ) async {
     if (state is! VariantEditLoaded) return;
 
     final currentState = state as VariantEditLoaded;
@@ -464,13 +735,18 @@ class VariantBloc extends Bloc<VariantEvent, VariantState> {
       return v;
     }).toList();
 
-    emit(VariantState.editLoaded(variants: updatedVariants));
+    final hasChanges = _hasVariantChanges(currentState.initialVariants, updatedVariants);
+    emit(VariantState.editLoaded(
+      variants: updatedVariants,
+      initialVariants: currentState.initialVariants,
+      hasUnsavedChanges: hasChanges,
+    ));
   }
 
   Future<void> _onUpdateExistingVariantImage(
-    _UpdateExistingVariantImage event,
-    Emitter<VariantState> emit,
-  ) async {
+      _UpdateExistingVariantImage event,
+      Emitter<VariantState> emit,
+      ) async {
     if (state is! VariantEditLoaded) return;
 
     final currentState = state as VariantEditLoaded;
@@ -481,34 +757,88 @@ class VariantBloc extends Bloc<VariantEvent, VariantState> {
       return v;
     }).toList();
 
-    emit(VariantState.editLoaded(variants: updatedVariants));
+    final hasChanges = _hasVariantChanges(currentState.initialVariants, updatedVariants);
+    emit(VariantState.editLoaded(
+      variants: updatedVariants,
+      initialVariants: currentState.initialVariants,
+      hasUnsavedChanges: hasChanges,
+    ));
   }
 
   Future<void> _onSaveExistingVariants(
-    _SaveExistingVariants event,
-    Emitter<VariantState> emit,
-  ) async {
-    if (state is! VariantEditLoaded) return;
-
-    final currentState = state as VariantEditLoaded;
-    final variants = currentState.variants;
-
-    final hasInvalidVariant = variants.any(
-      (v) => (v.price ?? 0) <= 0 || (v.amount ?? 0) <= 0,
-    );
-
-    if (hasInvalidVariant) {
-      emit(VariantState.editLoaded(
-        variants: variants,
-        errorMessage: 'Vui lòng nhập giá và số lượng hợp lệ cho tất cả phân loại',
-      ));
+      _SaveExistingVariants event,
+      Emitter<VariantState> emit,
+      ) async {
+    List<Variant> variants;
+    Map<int, List<AttributeValueInput>> attributeInputs = {};
+    Map<int, int> attributeSlots = {};
+    Map<int, String> attributeNames = {};
+    
+    if (state is VariantLoaded) {
+      final currentState = state as VariantLoaded;
+      variants = List<Variant>.from(currentState.generatedVariants);
+      attributeInputs = currentState.attributeInputs;
+      attributeSlots = currentState.attributeSlots;
+      attributeNames = currentState.attributeNames;
+    } else if (state is VariantEditLoaded) {
+      final currentState = state as VariantEditLoaded;
+      variants = currentState.variants;
+    } else {
       return;
     }
 
-    emit(VariantState.editSaving(variants: variants));
+    final hasInvalidVariant = variants.any(
+          (v) => (v.price ?? 0) <= 0 || (v.amount ?? 0) <= 0,
+    );
+
+    if (hasInvalidVariant) {
+      if (state is VariantLoaded) {
+        final currentState = state as VariantLoaded;
+        emit(VariantState.loaded(
+          attributeInputs: currentState.attributeInputs,
+          attributeSlots: currentState.attributeSlots,
+          attributeNames: currentState.attributeNames,
+          generatedVariants: variants,
+          errorMessage: 'Vui lòng nhập giá và số lượng hợp lệ cho tất cả phân loại',
+        ));
+      } else {
+        final currentState = state as VariantEditLoaded;
+        emit(VariantState.editLoaded(
+          variants: variants,
+          initialVariants: currentState.initialVariants,
+          hasUnsavedChanges: currentState.hasUnsavedChanges,
+          errorMessage: 'Vui lòng nhập giá và số lượng hợp lệ cho tất cả phân loại',
+        ));
+      }
+      return;
+    }
+
+    emit(VariantState.loading(
+      attributeInputs: attributeInputs,
+      attributeSlots: attributeSlots,
+      attributeNames: attributeNames,
+      generatedVariants: variants,
+    ));
 
     try {
-      final variantsData = variants.map((v) {
+      final variantsWithUploadedImages = <Variant>[];
+      
+      for (var variant in variants) {
+        String? variantImageUrl = variant.imageUrl;
+        
+        if (variantImageUrl != null && 
+            variantImageUrl.isNotEmpty && 
+            File(variantImageUrl).existsSync()) {
+          final cloudinaryUrl = await _usecases.uploadImage(File(variantImageUrl));
+          if (cloudinaryUrl != null) {
+            variantImageUrl = cloudinaryUrl;
+          }
+        }
+        
+        variantsWithUploadedImages.add(variant.copyWith(imageUrl: variantImageUrl));
+      }
+      
+      final variantsData = variantsWithUploadedImages.map((v) {
         return {
           "id": v.id,
           "sku": v.sku,
@@ -535,16 +865,15 @@ class VariantBloc extends Bloc<VariantEvent, VariantState> {
           message: 'Đã cập nhật ${variants.length} phân loại!',
         ));
       } else {
-        emit(VariantState.editLoaded(
-          variants: variants,
+        emit(VariantState.error(
           errorMessage: 'Cập nhật thất bại. Vui lòng thử lại.',
         ));
       }
     } catch (e) {
-      emit(VariantState.editLoaded(
-        variants: variants,
+      emit(VariantState.error(
         errorMessage: 'Lỗi khi cập nhật: ${e.toString()}',
       ));
     }
   }
 }
+

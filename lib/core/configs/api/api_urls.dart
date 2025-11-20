@@ -22,6 +22,7 @@ class ApiUrls {
 
   //category
   Uri apiCreateCategory() => Uri.parse("$baseUrl/api/category/create-category");
+  Uri apiCreateFullCategory() => Uri.parse("$baseUrl/api/category/create-full-category");
   Uri apiGetAllCategories() => Uri.parse("$baseUrl/api/category/get-all-categories");
   Uri apiDeleteCategory(int id) => Uri.parse("$baseUrl/api/category/delete-category/$id");
   Uri apiGetAllAttributes() => Uri.parse("$baseUrl/api/attribute/get-all-attributes");

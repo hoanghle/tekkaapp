@@ -32,8 +32,7 @@ class MySelectButton extends StatelessWidget {
                   color: isSelected ? AppColor.primaryColor : Colors.blue,
                   width: 2,
                 ),
-                color:
-                isSelected ? AppColor.primaryColor : Colors.transparent,
+                color: isSelected ? AppColor.primaryColor : Colors.transparent,
               ),
               child: isSelected
                   ? const Icon(Icons.check, color: Colors.white, size: 16)
@@ -48,6 +47,8 @@ class MySelectButton extends StatelessWidget {
                   color: AppColor.blackColor,
                   fontWeight: FontWeight.w500,
                 ),
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
               ),
             ),
           ],

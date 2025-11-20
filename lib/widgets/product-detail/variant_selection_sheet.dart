@@ -68,7 +68,7 @@ class _VariantSelectionSheetState extends State<VariantSelectionSheet> {
                   },
                   child: Container(
                     margin: const EdgeInsets.only(bottom: 12),
-                    padding: const EdgeInsets.all(12),
+                    padding: const EdgeInsets.all(8),
                     decoration: BoxDecoration(
                       border: Border.all(
                         color: isSelected ? AppColor.primaryColor : Colors.grey.shade300,
@@ -84,12 +84,12 @@ class _VariantSelectionSheetState extends State<VariantSelectionSheet> {
                             borderRadius: BorderRadius.circular(8),
                             child: Image.network(
                               variant.imageUrl!,
-                              width: 60,
-                              height: 60,
+                              width: 65,
+                              height: 65,
                               fit: BoxFit.cover,
                               errorBuilder: (_, __, ___) => Container(
-                                width: 60,
-                                height: 60,
+                                width: 65,
+                                height: 65,
                                 color: Colors.grey.shade200,
                                 child: const Icon(Icons.image_not_supported),
                               ),
@@ -140,7 +140,6 @@ class _VariantSelectionSheetState extends State<VariantSelectionSheet> {
               },
             ),
           ),
-          const SizedBox(height: 16),
           Row(
             children: [
               Text(
@@ -211,6 +210,7 @@ class _VariantSelectionSheetState extends State<VariantSelectionSheet> {
               ),
             ),
           ),
+          const SizedBox(height: 8),
         ],
       ),
     );

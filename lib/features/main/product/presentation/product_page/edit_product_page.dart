@@ -2,76 +2,100 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
-import 'package:image_picker/image_picker.dart';
 import 'package:tekka_flutter_project/widgets/my_area_text_field.dart';
+import '../../../../../core/constants/ui_values.dart';
+import '../../../../../models/product/product_model.dart';
+import '../../../../../models/product/product_temp_info.dart';
+import '../../../../../widgets/my_app_bar.dart';
+import '../../../../../widgets/my_button.dart';
+import '../../../../../widgets/my_dropdown_button.dart';
+import '../../../../../widgets/my_text_field.dart';
+import '../../bloc/product_bloc.dart';
+import 'edit_product_variant_page.dart';
 
-import '../../../../core/constants/ui_values.dart';
-import '../../../../models/product/product_temp_info.dart';
-import '../../../../models/variant_option/product_variant_temp_model.dart';
-import '../../../../models/variant_option/variant_option_temp_model.dart';
-import '../../../../widgets/my_app_bar.dart';
-import '../../../../widgets/my_button.dart';
-import '../../../../widgets/my_dropdown_button.dart';
-import '../../../../widgets/my_text_field.dart';
-import '../bloc/category_bloc.dart';
+class EditProductPage extends StatefulWidget {
+  final int productId;
 
-class CreateProductPage extends StatefulWidget {
-  const CreateProductPage({Key? key}) : super(key: key);
+  const EditProductPage({Key? key, required this.productId}) : super(key: key);
 
   @override
-  State<CreateProductPage> createState() => _CreateProductPageState();
+  State<EditProductPage> createState() => _EditProductPageState();
 }
 
-class _CreateProductPageState extends State<CreateProductPage> {
+class _EditProductPageState extends State<EditProductPage> {
   final TextEditingController _nameController = TextEditingController();
   final TextEditingController _priceController = TextEditingController();
   final TextEditingController _amountController = TextEditingController();
   final TextEditingController _discountController = TextEditingController();
   final TextEditingController _descController = TextEditingController();
 
-  final ImagePicker _picker = ImagePicker();
+  final ValueNotifier<int?> _selectedCategoryId = ValueNotifier<int?>(null);
+
+  List<dynamic> _cachedSubCategories = [];
+  Product? _cachedProduct;
+  bool _isInitialLoad = true;
 
   @override
   void initState() {
     super.initState();
-    final bloc = context.read<CategoryBloc>();
+    _loadProductData();
+  }
 
-    bloc.add(const CategoryEvent.getAllCategories());
-
-    final temp = bloc.state.tempProductInfo;
-    if (temp != null && temp.name.isNotEmpty) {
-      _nameController.text = temp.name;
-      _priceController.text = temp.price > 0 ? temp.price.toString() : '';
-      _amountController.text = temp.amount > 0 ? temp.amount.toString() : '';
-      _discountController.text =
-          temp.discount > 0 ? temp.discount.toString() : '';
-      _descController.text = temp.description;
-
-      if (temp.imageUrl.isNotEmpty) {
-        print(
-            'Debug - File exists in initState: ${File(temp.imageUrl!).existsSync()}');
-      }
+  void _loadProductData() async {
+    final bloc = context.read<ProductBloc>();
+    bloc.add(const ProductEvent.getAllCategories());
+    await Future.delayed(const Duration(milliseconds: 500));
+    if (mounted) {
+      bloc.add(ProductEvent.getProductById(widget.productId));
     }
+  }
+
+  void _reloadProduct() {
+    if (mounted) {
+      context.read<ProductBloc>().add(
+            ProductEvent.getProductById(widget.productId),
+          );
+    }
+  }
+
+  @override
+  void dispose() {
+    _nameController.dispose();
+    _priceController.dispose();
+    _amountController.dispose();
+    _discountController.dispose();
+    _descController.dispose();
+    _selectedCategoryId.dispose();
+    super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
     final Size myScreen = MediaQuery.of(context).size;
 
-    final imagePath =
-        context.read<CategoryBloc>().state.tempProductInfo?.imageUrl;
-    print('Debug - Image path in build: $imagePath');
-    if (imagePath != null && imagePath.isNotEmpty) {
-      print('Debug - File exists: ${File(imagePath).existsSync()}');
-    }
-
     return Scaffold(
       backgroundColor: AppColor.whiteColor,
       appBar: const MyAppBar(),
-      body: BlocConsumer<CategoryBloc, CategoryState>(
+      body: BlocConsumer<ProductBloc, ProductState>(
         listener: (context, state) {
           state.maybeWhen(
             orElse: () {},
+            loadedCategories: (categories, parentCategories, subCats,
+                selectedParentId, selectedChildId, products, tempProductInfo) {
+              _cachedSubCategories = subCats;
+            },
+            productDetail: (product, specs, tempProductInfo, relatedProducts) {
+              _cachedProduct = product;
+              if (_isInitialLoad) {
+                _nameController.text = product.name;
+                _priceController.text = product.price.toString();
+                _amountController.text = product.amount.toString();
+                _discountController.text = product.discount.toString();
+                _descController.text = product.description ?? '';
+                _selectedCategoryId.value = product.categoryId;
+                _isInitialLoad = false;
+              }
+            },
             error: (message, tempProductInfo) {
               ScaffoldMessenger.of(context).showSnackBar(
                 SnackBar(
@@ -81,25 +105,18 @@ class _CreateProductPageState extends State<CreateProductPage> {
               );
             },
             success: (message, tempProductInfo, products) {
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(
-                  content: Text(message),
-                  backgroundColor: Colors.green,
-                  duration: const Duration(seconds: 2),
-                ),
-              );
-              if (tempProductInfo?.productId != null &&
-                  tempProductInfo!.tempVariants.isEmpty) {
-                context.pushNamed(
-                  'add-product-variant-page',
-                  extra: tempProductInfo,
+              if (message.contains("Cập nhật")) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(
+                    content: Text(message),
+                    backgroundColor: Colors.green,
+                    duration: const Duration(seconds: 2),
+                  ),
                 );
-              } else {
+
                 Future.delayed(const Duration(seconds: 1), () {
-                  if (context.mounted && Navigator.of(context).canPop()) {
-                    Navigator.of(context).pop();
-                  } else {
-                    context.go('/');
+                  if (context.mounted) {
+                    context.pop();
                   }
                 });
               }
@@ -107,26 +124,36 @@ class _CreateProductPageState extends State<CreateProductPage> {
           );
         },
         builder: (context, state) {
-          final bloc = context.read<CategoryBloc>();
-          final categories = state.categories ?? [];
-          final subCats = state.subCategories ?? [];
-          final selectedCategoryId =
-              state.tempProductInfo?.categoryId ?? state.selectedParentId;
-          final validCategoryIds = subCats.map((c) => c.id).toList();
-          final safeSelectedId = validCategoryIds.contains(selectedCategoryId)
-              ? selectedCategoryId
-              : null;
-          final attrCount = state.tempProductInfo?.tempAttributes.length ?? 0;
+          final bloc = context.read<ProductBloc>();
 
-          return Stack(
-            children: [
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+          final subCategories = state.subCategories ?? _cachedSubCategories;
+
+          final currentProduct = state.whenOrNull(
+                productDetail:
+                    (product, specs, tempProductInfo, relatedProducts) =>
+                        product,
+              ) ??
+              _cachedProduct;
+
+          return ValueListenableBuilder<int?>(
+            valueListenable: _selectedCategoryId,
+            builder: (context, selectedCategoryId, child) {
+              final validCategoryIds = subCategories.map((c) => c.id).toList();
+              final safeSelectedId =
+                  validCategoryIds.contains(selectedCategoryId)
+                      ? selectedCategoryId
+                      : null;
+
+              final attrCount = currentProduct?.attributes?.length ?? 0;
+
+              final isLoading = state is Loading || currentProduct == null;
+
+              if (isLoading) {
+                return const Center(child: CircularProgressIndicator());
+              }
+
+              return Column(
                 children: [
-                  Padding(
-                    padding: AppPadding.pageHorizontalPadding,
-                    child: Text("Thêm sản phẩm".toUpperCase(), style: AppTextStyle.headerStyle),
-                  ),
                   Expanded(
                     child: Padding(
                       padding: AppPadding.pageHorizontalPadding,
@@ -135,52 +162,42 @@ class _CreateProductPageState extends State<CreateProductPage> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.center,
                           children: [
-                            const SizedBox(height: 20.0),
+                            Align(
+                              alignment: Alignment.centerLeft,
+                              child: Text(
+                                "CHỈNH SỬA SẢN PHẨM",
+                                style: AppTextStyle.headerStyle.copyWith(
+                                  color: AppColor.blackColor,
+                                ),
+                              ),
+                            ),
+                            const SizedBox(height: 15.0),
                             MyTextField(
                               controller: _nameController,
                               label: "Nhập tên sản phẩm",
                               keyBoardType: TextInputType.text,
-                              errorText: state.nameError,
                             ),
                             const SizedBox(height: 15.0),
                             MyDropdownButton(
                               label: "Chọn danh mục sản phẩm",
                               value: safeSelectedId,
-                              items: (state.subCategories ?? [])
+                              items: subCategories
                                   .map(
                                     (cat) => DropdownMenuItem<int>(
                                       value: cat.id,
-                                      child: Text(
-                                        cat.name,
-                                        style: AppTextStyle.contentStyle,
-                                      ),
+                                      child: Text(cat.name),
                                     ),
                                   )
                                   .toList(),
                               onChanged: (value) {
-                                bloc.add(CategoryEvent.parentChanged(value));
+                                _selectedCategoryId.value = value;
                               },
                             ),
-                            if (state.categoryError != null)
-                              Padding(
-                                padding:
-                                    const EdgeInsets.only(left: 12, top: 4),
-                                child: Text(
-                                  state.categoryError!,
-                                  style: const TextStyle(
-                                    color: Colors.red,
-                                    fontSize: 12,
-                                  ),
-                                ),
-                              ),
                             const SizedBox(height: 15.0),
                             GestureDetector(
                               onTap: () {
-                                final temp = context
-                                    .read<CategoryBloc>()
-                                    .state
-                                    .tempProductInfo;
-                                if (temp == null || temp.categoryId == 0) {
+                                if (currentProduct?.categoryId == null ||
+                                    currentProduct!.categoryId == 0) {
                                   ScaffoldMessenger.of(context).showSnackBar(
                                     const SnackBar(
                                         content: Text(
@@ -188,13 +205,15 @@ class _CreateProductPageState extends State<CreateProductPage> {
                                   );
                                   return;
                                 }
-                                context.pushNamed(
-                                  'add-attribute-to-product-page',
-                                  extra: {
-                                    'tempInfo': temp,
-                                    'attributes': const [],
-                                  },
-                                );
+
+                                context
+                                    .pushNamed(
+                                  'edit-attribute-to-product-page',
+                                  extra: currentProduct,
+                                )
+                                    .then((_) {
+                                  _reloadProduct();
+                                });
                               },
                               child: Container(
                                 width: double.infinity,
@@ -224,32 +243,75 @@ class _CreateProductPageState extends State<CreateProductPage> {
                                 ),
                               ),
                             ),
-                            const SizedBox(
-                              height: 10.0,
-                            ),
+                            const SizedBox(height: 10.0),
                             Row(
                               mainAxisAlignment: MainAxisAlignment.end,
                               children: [
                                 GestureDetector(
                                     onTap: () {
-                                      final state =
-                                          context.read<CategoryBloc>().state;
-                                      final temp = state.tempProductInfo;
-                                      if (temp == null ||
-                                          temp.tempAttributes.isEmpty) {
+                                      if (currentProduct == null) {
                                         ScaffoldMessenger.of(context)
                                             .showSnackBar(
                                           const SnackBar(
                                             content: Text(
-                                                "Bạn chưa chọn thuộc tính"),
+                                                "Không tìm thấy thông tin sản phẩm"),
                                           ),
                                         );
                                         return;
                                       }
-                                      context.pushNamed(
-                                        'add-product-variant-page',
-                                        extra: temp,
+                                      List<Map<String, dynamic>> tempAttributes = [];
+
+                                      if (currentProduct.variants != null && currentProduct.variants!.isNotEmpty) {
+                                        final Map<int, String> attrMap = {};
+                                        for (var variant in currentProduct.variants!) {
+                                          if (variant.options != null) {
+                                            for (var option in variant.options!) {
+                                              if (option.attributeId != null && option.attribute?.name != null) {
+                                                attrMap[option.attributeId!] = option.attribute!.name!;
+                                              }
+                                            }
+                                          }
+                                        }
+                                        tempAttributes = attrMap.entries
+                                            .map((e) => {
+                                                  'attribute_id': e.key,
+                                                  'name': e.value,
+                                                })
+                                            .toList();
+                                      } else if (currentProduct.attributes != null && currentProduct.attributes!.isNotEmpty) {
+                                        // Fallback to product.attributes if no variants
+                                        tempAttributes = currentProduct.attributes!
+                                            .map((attr) => {
+                                                  'attribute_id': attr.attributeId ?? 0,
+                                                  'name': attr.attribute?.name ?? '',
+                                                })
+                                            .toList();
+                                      }
+
+                                      final tempInfo = ProductTempInfo(
+                                        productId: currentProduct.id,
+                                        name: currentProduct.name ?? '',
+                                        price: currentProduct.price ?? 0,
+                                        amount: currentProduct.amount ?? 0,
+                                        discount: currentProduct.discount ?? 0,
+                                        description: currentProduct.description ?? '',
+                                        categoryId: currentProduct.categoryId ?? 0,
+                                        imageUrl: currentProduct.imageUrl ?? '',
+                                        tempAttributes: tempAttributes,
+                                        tempVariants: currentProduct.variants ?? [],
                                       );
+
+                                      Navigator.push(
+                                        context,
+                                        MaterialPageRoute(
+                                          builder: (context) => EditProductVariantPage(
+                                            tempInfo: tempInfo,
+                                            productId: currentProduct.id,
+                                          ),
+                                        ),
+                                      ).then((_) {
+                                        _reloadProduct();
+                                      });
                                     },
                                     child: Row(
                                       children: [
@@ -259,7 +321,7 @@ class _CreateProductPageState extends State<CreateProductPage> {
                                           size: AppValue.defaultFontSize,
                                         ),
                                         Text(
-                                          "Tạo phân loại (nếu có)",
+                                          "Sửa phân loại",
                                           style: AppTextStyle.montStyle
                                               .copyWith(
                                                   fontSize:
@@ -280,21 +342,18 @@ class _CreateProductPageState extends State<CreateProductPage> {
                               controller: _priceController,
                               label: "Nhập giá sản phẩm",
                               keyBoardType: TextInputType.number,
-                              errorText: state.priceError,
                             ),
                             const SizedBox(height: 15.0),
                             MyTextField(
                               controller: _amountController,
                               label: "Nhập số lượng sản phẩm",
                               keyBoardType: TextInputType.number,
-                              errorText: state.amountError,
                             ),
                             const SizedBox(height: 20.0),
                             MyTextField(
                               controller: _discountController,
-                              label: "Nhập % giảm giá sản phẩm",
+                              label: "Nhập giảm giá sản phẩm",
                               keyBoardType: TextInputType.number,
-                              errorText: state.discountError,
                             ),
                             const SizedBox(height: 15.0),
                             MyAreaTextField(
@@ -308,8 +367,8 @@ class _CreateProductPageState extends State<CreateProductPage> {
                               children: [
                                 GestureDetector(
                                   onTap: () => context
-                                      .read<CategoryBloc>()
-                                      .add(const CategoryEvent.pickImage()),
+                                      .read<ProductBloc>()
+                                      .add(const ProductEvent.pickImage()),
                                   child: Row(
                                     children: [
                                       const Icon(
@@ -319,7 +378,7 @@ class _CreateProductPageState extends State<CreateProductPage> {
                                       ),
                                       const SizedBox(width: 6),
                                       Text(
-                                        "Thêm hình ảnh",
+                                        "Thay đổi hình ảnh",
                                         style: AppTextStyle.montStyle.copyWith(
                                           color: AppColor.primaryColor,
                                           decoration: TextDecoration.underline,
@@ -333,14 +392,16 @@ class _CreateProductPageState extends State<CreateProductPage> {
                                 ),
                                 const SizedBox(height: 12),
                                 if (state.tempProductInfo?.imageUrl != null &&
-                                    File(state.tempProductInfo!.imageUrl)
+                                    state.tempProductInfo!.imageUrl!
+                                        .isNotEmpty &&
+                                    File(state.tempProductInfo!.imageUrl!)
                                         .existsSync())
                                   AspectRatio(
                                     aspectRatio: 1,
                                     child: ClipRRect(
                                       borderRadius: BorderRadius.circular(8),
                                       child: Image.file(
-                                        File(state.tempProductInfo!.imageUrl),
+                                        File(state.tempProductInfo!.imageUrl!),
                                         height: 120,
                                         width: double.infinity,
                                         fit: BoxFit.cover,
@@ -350,15 +411,24 @@ class _CreateProductPageState extends State<CreateProductPage> {
                                                     Icons.image_not_supported),
                                       ),
                                     ),
-                                  ),
-                                if (state.imageError != null)
-                                  Padding(
-                                    padding: const EdgeInsets.only(top: 8),
-                                    child: Text(
-                                      state.imageError!,
-                                      style: const TextStyle(
-                                        color: Colors.red,
-                                        fontSize: 12,
+                                  )
+                                else if (currentProduct?.imageUrl != null &&
+                                    currentProduct!.imageUrl!.isNotEmpty)
+                                  AspectRatio(
+                                    aspectRatio: 1,
+                                    child: ClipRRect(
+                                      borderRadius: BorderRadius.circular(8),
+                                      child: Image.network(
+                                        currentProduct!.imageUrl!,
+                                        height: 120,
+                                        width: double.infinity,
+                                        fit: BoxFit.cover,
+                                        errorBuilder: (_, __, ___) => Container(
+                                          height: 120,
+                                          color: AppColor.secondaryColor,
+                                          child: const Icon(
+                                              Icons.image_not_supported),
+                                        ),
                                       ),
                                     ),
                                   ),
@@ -367,9 +437,15 @@ class _CreateProductPageState extends State<CreateProductPage> {
                             const SizedBox(height: 20.0),
                             MyButton(
                               width: myScreen.width * 0.45,
-                              label: "Tạo sản phẩm",
+                              label: "Cập nhật",
                               onTap: () {
-                                final tempInfo = ProductTempInfo(
+                                final imageUrl =
+                                    state.tempProductInfo?.imageUrl ??
+                                        currentProduct?.imageUrl ??
+                                        "";
+
+                                bloc.add(ProductEvent.updateProduct(
+                                  id: widget.productId,
                                   name: _nameController.text.trim(),
                                   price:
                                       int.tryParse(_priceController.text) ?? 0,
@@ -379,59 +455,11 @@ class _CreateProductPageState extends State<CreateProductPage> {
                                       int.tryParse(_discountController.text) ??
                                           0,
                                   description: _descController.text.trim(),
-                                  categoryId: selectedCategoryId ?? 0,
-                                  imageUrl:
-                                      state.tempProductInfo?.imageUrl ?? "",
-                                  tempAttributes:
-                                      state.tempProductInfo?.tempAttributes ??
-                                          [],
-                                  tempVariants:
-                                      state.tempProductInfo?.tempVariants ?? [],
-                                );
-
-                                final hasVariants =
-                                    tempInfo.tempVariants.isNotEmpty;
-
-                                if (hasVariants) {
-                                  print(
-                                      'Creating product with variants (${tempInfo.tempVariants.length} variants)');
-
-                                  final variantTemps =
-                                      tempInfo.tempVariants.map((v) {
-                                    return ProductVariantTemp(
-                                      productId: 0,
-                                      sku: v.sku ?? '',
-                                      price: v.price ?? 0,
-                                      amount: v.amount ?? 0,
-                                      imageUrl: v.imageUrl,
-                                      options: (v.options ?? []).map((opt) {
-                                        return VariantOptionTemp(
-                                          attributeId: opt.attributeId ?? 0,
-                                          value: opt.value ?? '',
-                                        );
-                                      }).toList(),
-                                    );
-                                  }).toList();
-
-                                  bloc.add(CategoryEvent
-                                      .createFullProductWithVariants(
-                                    tempInfo: tempInfo,
-                                    attributes: tempInfo.tempAttributes,
-                                    variants: variantTemps,
-                                  ));
-                                } else {
-                                  print('Creating product without variants');
-                                  bloc.add(CategoryEvent.createProduct(
-                                    name: tempInfo.name,
-                                    price: tempInfo.price,
-                                    amount: tempInfo.amount,
-                                    discount: tempInfo.discount,
-                                    description: tempInfo.description,
-                                    categoryId: tempInfo.categoryId,
-                                    image: tempInfo.imageUrl,
-                                    attributes: tempInfo.tempAttributes,
-                                  ));
-                                }
+                                  categoryId: selectedCategoryId ??
+                                      currentProduct?.categoryId ??
+                                      0,
+                                  image: imageUrl,
+                                ));
                               },
                             ),
                             const SizedBox(height: 24.0),
@@ -441,32 +469,8 @@ class _CreateProductPageState extends State<CreateProductPage> {
                     ),
                   ),
                 ],
-              ),
-              if (state is Loading)
-                Container(
-                  color: Colors.black.withOpacity(0.5),
-                  child: Center(
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        const CircularProgressIndicator(
-                          valueColor:
-                              AlwaysStoppedAnimation<Color>(Colors.white),
-                        ),
-                        const SizedBox(height: 16),
-                        Text(
-                          state.message ?? 'Đang xử lý...',
-                          style: const TextStyle(
-                            color: Colors.white,
-                            fontSize: 16,
-                            fontWeight: FontWeight.w500,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-            ],
+              );
+            },
           );
         },
       ),

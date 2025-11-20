@@ -10,9 +10,11 @@ class CategoryState with _$CategoryState {
     @Default([]) List<Category> parentCategories,
     @Default([]) List<Category> subCategories,
     @Default([]) List<Product> products,
-    @Default([]) List<ProductVariantTemp> variantTemps,
     ProductTempInfo? tempProductInfo,
     @Default(0) int selectedAttributesCount,
+    // Temporary category creation data
+    String? tempCategoryName,
+    int? tempCategoryParentId,
   }) = Initial;
 
   const factory CategoryState.loading({
@@ -30,52 +32,16 @@ class CategoryState with _$CategoryState {
     ProductTempInfo? tempProductInfo,
   }) = LoadedCategories;
 
-  const factory CategoryState.loadedProducts({
-    required List<Product> products,
-    ProductTempInfo? tempProductInfo,
-    @Default([]) List<Category> categories,
-    @Default([]) List<Category> parentCategories,
-    @Default([]) List<Category> subCategories,
-    int? selectedParentId,
-    int? selectedChildId,
-  }) = LoadedProducts;
-
-  const factory CategoryState.productDetail({
-    required Product product,
-    @Default({}) Map<String, String> specs,
-    ProductTempInfo? tempProductInfo,
-    @Default([]) List<Product> relatedProducts,
-  }) = ProductDetail;
-
   const factory CategoryState.success({
     required String message,
     ProductTempInfo? tempProductInfo,
     @Default([]) List<Product> products,
   }) = Success;
 
-  const factory CategoryState.createdCategory({
-    required String message,
-    required int categoryId,
-    int? parentId,
-  }) = CreatedCategory;
-
   const factory CategoryState.error({
     required String message,
     ProductTempInfo? tempProductInfo,
   }) = Error;
-
-  const factory CategoryState.validationError({
-    String? nameError,
-    String? priceError,
-    String? amountError,
-    String? categoryError,
-    String? imageError,
-    String? discountError,
-    ProductTempInfo? tempProductInfo,
-    @Default([]) List<Category> categories,
-    @Default([]) List<Category> parentCategories,
-    @Default([]) List<Category> subCategories,
-  }) = ValidationError;
 
   const factory CategoryState.loadedAttributes(
     List<Attribute> attributes, {
@@ -93,79 +59,66 @@ class CategoryState with _$CategoryState {
     //attr để tạo variant
     int? selectedAttr1,
     int? selectedAttr2,
+
+    String? tempCategoryName,
+    int? tempCategoryParentId,
   }) = LoadedAttributes;
 
   const CategoryState._();
 
   String? get nameError => mapOrNull(
         initial: (v) => v.nameError,
-        validationError: (v) => v.nameError,
       );
-  String? get priceError => mapOrNull(validationError: (v) => v.priceError);
-  String? get amountError => mapOrNull(validationError: (v) => v.amountError);
-  String? get categoryError =>
-      mapOrNull(validationError: (v) => v.categoryError);
-  String? get imageError => mapOrNull(validationError: (v) => v.imageError);
-  String? get discountError => mapOrNull(
-    validationError: (ValidationError v) => v.discountError,
-  );
   String? get name => mapOrNull(initial: (v) => v.name);
 
   int? get selectedParentId => mapOrNull(
         initial: (state) => state.selectedParentId,
         loadedCategories: (state) => state.selectedParentId,
-        loadedProducts: (state) => state.selectedParentId,
       );
 
   int? get selectedChildId => mapOrNull(
-      loadedCategories: (state) => state.selectedChildId,
-      loadedProducts: (state) => state.selectedChildId);
+      loadedCategories: (state) => state.selectedChildId);
 
   List<Category>? get categories => mapOrNull(
     initial: (state) => state.categories,
     loadedCategories: (state) => state.categories,
-    loadedProducts: (state) => state.categories,
     loadedAttributes: (state) => state.categories,
-    validationError: (state) => state.categories,
   );
 
   List<Category>? get parentCategories => mapOrNull(
     initial: (state) => state.parentCategories,
     loadedCategories: (state) => state.parentCategories,
-    loadedProducts: (state) => state.parentCategories,
     loadedAttributes: (state) => state.parentCategories,
-    validationError: (state) => state.parentCategories,
   );
 
   List<Category>? get subCategories => mapOrNull(
     initial: (state) => state.subCategories,
     loadedCategories: (state) => state.subCategories,
-    loadedProducts: (state) => state.subCategories,
     loadedAttributes: (state) => state.subCategories,
-    validationError: (state) => state.subCategories,
   );
 
   List<Product>? get products => mapOrNull(
     initial: (state) => state.products,
-    loadedProducts: (state) => state.products,
     loadedAttributes: (state) => state.products,
     success: (state) => state.products,
     loadedCategories: (state) => state.products,
   );
 
-
-  List<ProductVariantTemp> get variantTemps =>
-      mapOrNull(
-        initial: (state) => state.variantTemps,
-      ) ?? [];
-
   ProductTempInfo? get tempProductInfo => mapOrNull(
     initial: (state) => state.tempProductInfo,
     loadedCategories: (state) => state.tempProductInfo,
     loadedAttributes: (state) => state.tempProductInfo,
-    loadedProducts: (state) => state.tempProductInfo,
-    productDetail: (state) => state.tempProductInfo,
     success: (state) => state.tempProductInfo,
     error: (state) => state.tempProductInfo,
+  );
+
+  String? get tempCategoryName => mapOrNull(
+    initial: (state) => state.tempCategoryName,
+    loadedAttributes: (state) => state.tempCategoryName,
+  );
+
+  int? get tempCategoryParentId => mapOrNull(
+    initial: (state) => state.tempCategoryParentId,
+    loadedAttributes: (state) => state.tempCategoryParentId,
   );
 }

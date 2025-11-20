@@ -20,6 +20,50 @@ class _CreateCategoryPageState extends State<CreateCategoryPage> {
   final TextEditingController _nameController = TextEditingController();
 
   @override
+  void initState() {
+    super.initState();
+    print('>>> CreateCategoryPage initState called');
+    // Load categories when entering page and restore text from Bloc state
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      print('>>> CreateCategoryPage postFrameCallback');
+      final bloc = context.read<CategoryBloc>();
+      final state = bloc.state;
+      print('>>> Current state type: ${state.runtimeType}');
+      print('>>> tempCategoryName: ${state.tempCategoryName}');
+      print('>>> tempCategoryParentId: ${state.tempCategoryParentId}');
+      print('>>> parentCategories count: ${state.parentCategories?.length ?? 0}');
+      
+      // Restore category name from temp state if returning from page 2
+      if (state.tempCategoryName != null && state.tempCategoryName!.isNotEmpty) {
+        print('>>> Restoring name: ${state.tempCategoryName}');
+        _nameController.text = state.tempCategoryName!;
+      }
+      
+      // Restore selected parent category if returning from page 2
+      if (state is LoadedAttributes && state.tempCategoryParentId != null) {
+        print('>>> Restoring parentId: ${state.tempCategoryParentId}');
+        bloc.add(CategoryEvent.parentChanged(state.tempCategoryParentId));
+      }
+      
+      // Always load categories if empty
+      final categories = state.parentCategories ?? [];
+      print('>>> Categories empty? ${categories.isEmpty}');
+      if (categories.isEmpty) {
+        print('>>> Dispatching getAllCategories');
+        bloc.add(const CategoryEvent.getAllCategories());
+      } else {
+        print('>>> Categories already loaded, count: ${categories.length}');
+      }
+    });
+  }
+
+  @override
+  void dispose() {
+    _nameController.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     final Size myScreen = MediaQuery.of(context).size;
     return Scaffold(
@@ -28,15 +72,12 @@ class _CreateCategoryPageState extends State<CreateCategoryPage> {
       appBar: const MyAppBar(),
       body: BlocListener<CategoryBloc, CategoryState>(
         listenWhen: (previous, current) =>
-            current is CreatedCategory || current is Error,
+            (previous is! LoadedAttributes && current is LoadedAttributes) ||
+            current is Error,
         listener: (context, state) {
-          if (state is CreatedCategory) {
-            final parentId = state.parentId ?? 0;
-            context.goNamed(
-              'add-attribute-to-category-page',
-              pathParameters: {'id': state.categoryId.toString()},
-              queryParameters: {'parentId': parentId.toString()},
-            );
+          if (state is LoadedAttributes) {
+            // Navigate to page 2 after attributes are loaded
+            context.push('/category/add-attribute');
           }
           if (state is Error) {
             ScaffoldMessenger.of(context).showSnackBar(
@@ -50,12 +91,30 @@ class _CreateCategoryPageState extends State<CreateCategoryPage> {
               padding: AppPadding.pageHorizontalPadding,
               child: BlocBuilder<CategoryBloc, CategoryState>(
                 builder: (context, state) {
+                  final count = state.categories?.length ?? 0;
+                  print(">>> BUILD CreateCategoryPage – categories count: $count");
+                  
+                  // Restore text from tempCategoryName when returning from page 2
+                  if (state is LoadedAttributes && state.tempCategoryName != null) {
+                    if (_nameController.text != state.tempCategoryName) {
+                      _nameController.text = state.tempCategoryName!;
+                      print(">>> Restored name in build: ${state.tempCategoryName}");
+                    }
+                  }
+                  
                   if (state is Loading) {
                     return const Center(child: CircularProgressIndicator());
                   }
 
                   final parentCats = state.parentCategories ?? [];
-                  final selectedParentId = state.selectedParentId;
+                  // Use tempCategoryParentId if available (when returning from page 2)
+                  final selectedParentId = state is LoadedAttributes && state.tempCategoryParentId != null
+                      ? state.tempCategoryParentId
+                      : state.selectedParentId;
+                  
+                  if (state is LoadedAttributes && state.tempCategoryParentId != null) {
+                    print(">>> Using tempCategoryParentId: ${state.tempCategoryParentId}");
+                  }
 
                   return Column(
                     mainAxisAlignment: MainAxisAlignment.start,
@@ -104,10 +163,11 @@ class _CreateCategoryPageState extends State<CreateCategoryPage> {
                       Center(
                         child: MyButton(
                           width: myScreen.width * 0.45,
-                          label: "Thêm",
+                          label: "Tiếp theo",
                           onTap: () {
+                            // Save temp data and load attributes; navigate on LoadedAttributes
                             context.read<CategoryBloc>().add(
-                                  CategoryEvent.createCategory(
+                                  CategoryEvent.saveTempCategoryInfo(
                                     name: _nameController.text,
                                     parentId: selectedParentId,
                                   ),

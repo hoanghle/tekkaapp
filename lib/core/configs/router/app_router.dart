@@ -10,7 +10,7 @@ import 'package:tekka_flutter_project/features/authentication/login/login_page.d
 import 'package:tekka_flutter_project/features/authentication/register/register_otp_page.dart';
 import 'package:tekka_flutter_project/features/authentication/register/register_page.dart';
 import 'package:tekka_flutter_project/features/authentication/reset_password/reset_password.dart';
-import 'package:tekka_flutter_project/features/main/category/product_detail_page.dart';
+import 'package:tekka_flutter_project/features/main/product/presentation/product_detail_page.dart';
 import 'package:tekka_flutter_project/features/main/home/home_page.dart';
 import 'package:tekka_flutter_project/features/main/person_page.dart';
 import 'package:tekka_flutter_project/features/person/logic/attribute_management/attribute_management_bloc.dart';
@@ -38,20 +38,20 @@ import 'package:tekka_flutter_project/models/user/user_model.dart';
 import 'package:tekka_flutter_project/models/voucher/voucher.dart';
 import 'package:tekka_flutter_project/widgets/my_bottom_nav_bar.dart';
 import 'package:tekka_flutter_project/widgets/my_floating_mascot.dart';
-import '../../../features/main/cart/cart_page.dart';
 import '../../../features/main/cart/bloc/cart_bloc.dart';
-import '../../../features/main/category/category_page/add_attribute_to_category_page.dart';
-import '../../../features/main/category/product_page/add_attribute_to_product_page.dart';
-import '../../../features/main/category/product_page/add_product_variant_page.dart';
+import '../../../features/main/cart/cart_page.dart';
 import '../../../features/main/category/bloc/category_bloc.dart';
+import '../../../features/main/category/category_page/add_attribute_to_category_page.dart';
 import '../../../features/main/category/category_page/create_category_page.dart';
-import '../../../features/main/category/product_page/create_product_page.dart';
-import '../../../features/main/category/product_page.dart';
-import '../../../features/main/category/product_page/edit_attribute_to_product_page.dart';
-import '../../../features/main/category/product_page/edit_product_page.dart';
-import '../../../features/main/category/product_page/edit_variant_page.dart';
-import '../../../features/main/category/product_page/product_manager_page.dart';
 import '../../../features/main/home/bloc/home_bloc.dart';
+import '../../../features/main/product/presentation/product_page.dart';
+import '../../../features/main/product/presentation/product_page/add_attribute_to_product_page.dart';
+import '../../../features/main/product/presentation/product_page/add_product_variant_page.dart';
+import '../../../features/main/product/presentation/product_page/create_product_page.dart';
+import '../../../features/main/product/presentation/product_page/edit_attribute_to_product_page.dart';
+import '../../../features/main/product/presentation/product_page/edit_product_page.dart';
+import '../../../features/main/product/presentation/product_page/edit_variant_page.dart';
+import '../../../features/main/product/presentation/product_page/product_manager_page.dart';
 import '../../../features/main/order/order_page.dart';
 import '../../../features/main/order/checkout_page.dart';
 import '../../../features/main/order/order_success_page.dart';
@@ -60,11 +60,14 @@ import '../../../features/main/order/select_voucher_page.dart';
 import '../../../models/address/user_address_model.dart';
 import '../../../models/product/product_model.dart';
 import '../../../models/product/product_temp_info.dart';
+import '../../../features/main/product/bloc/product_bloc.dart';
 import '../../../models/cart/cart_item_model.dart';
-import '../../../features/main/order/bloc/order_bloc.dart';
 
 final categoryBloc = CategoryBloc()
   ..add(const CategoryEvent.getAllCategories());
+
+final productBloc = ProductBloc()
+  ..add(const ProductEvent.getAllCategories());
 
 final cartBloc = CartBloc();
 
@@ -113,42 +116,23 @@ final GoRouter routers = GoRouter(
             CategoryBloc()..add(const CategoryEvent.getAllCategories()),
         child: const ProductPage(),
       ),
-      routes: [
-        GoRoute(
-          name: 'create-category-page',
-          path: 'create',
-          builder: (context, state) => BlocProvider(
-            create: (_) =>
-                CategoryBloc()..add(const CategoryEvent.getAllCategories()),
-            child: const CreateCategoryPage(),
-          ),
-        ),
-        GoRoute(
-          name: 'add-attribute-to-category-page',
-          path: 'add-attribute/:id',
-          builder: (context, state) {
-            final id = int.parse(state.pathParameters['id']!);
-            final parentId =
-                int.tryParse(state.uri.queryParameters['parentId'] ?? '0') ?? 0;
-
-            final event = parentId > 0
-                ? CategoryEvent.getAttributesByCategory(parentId)
-                : const CategoryEvent.getAllAttributes();
-
-            return BlocProvider(
-              create: (_) => CategoryBloc()..add(event),
-              child: AddAttributeToCategoryPage(categoryId: id),
-            );
-          },
-        ),
-      ],
+    ),
+    GoRoute(
+      name: 'create-category-page',
+      path: '/category/create',
+      builder: (context, state) => const CreateCategoryPage(),
+    ),
+    GoRoute(
+      name: 'add-attribute-to-category-page',
+      path: '/category/add-attribute',
+      builder: (context, state) => const AddAttributeToCategoryPage(),
     ),
     GoRoute(
       path: '/product-manager',
       name: 'product-manager-page',
       builder: (context, state) => BlocProvider(
         create: (_) =>
-            CategoryBloc()..add(const CategoryEvent.getAllProducts()),
+            ProductBloc()..add(const ProductEvent.getAllProducts()),
         child: const ProductManagerPage(),
       ),
     ),
@@ -159,7 +143,7 @@ final GoRouter routers = GoRouter(
         final productId = int.parse(state.pathParameters['id']!);
         return BlocProvider(
           create: (_) =>
-              CategoryBloc()..add(const CategoryEvent.getAllCategories()),
+              ProductBloc()..add(const ProductEvent.getAllCategories()),
           child: EditProductPage(productId: productId),
         );
       },
@@ -170,7 +154,7 @@ final GoRouter routers = GoRouter(
       builder: (context, state) {
         final product = state.extra as Product;
         return BlocProvider(
-          create: (_) => CategoryBloc(),
+          create: (_) => ProductBloc(),
           child: EditAttributeToProductPage(product: product),
         );
       },
@@ -181,7 +165,7 @@ final GoRouter routers = GoRouter(
       builder: (context, state) {
         final product = state.extra as Product;
         return BlocProvider(
-          create: (_) => CategoryBloc(),
+          create: (_) => ProductBloc(),
           child: EditVariantPage(product: product),
         );
       },
@@ -192,8 +176,8 @@ final GoRouter routers = GoRouter(
       builder: (context, state) => MultiBlocProvider(
         providers: [
           BlocProvider(
-            create: (context) => CategoryBloc()
-              ..add(CategoryEvent.getProductById(
+            create: (context) => ProductBloc()
+              ..add(ProductEvent.getProductById(
                   int.parse(state.pathParameters['id']!))),
           ),
           BlocProvider(
@@ -253,7 +237,7 @@ final GoRouter routers = GoRouter(
     ShellRoute(
       builder: (context, state, child) {
         return BlocProvider.value(
-          value: categoryBloc,
+          value: productBloc,
           child: child,
         );
       },
@@ -348,7 +332,7 @@ final GoRouter routers = GoRouter(
           builder: (context, state) {
             return BlocProvider(
               create: (_) =>
-                  CategoryBloc()..add(const CategoryEvent.getAllCategories()),
+                  ProductBloc()..add(const ProductEvent.getAllCategories()),
               child: const ProductPage(),
             );
           },

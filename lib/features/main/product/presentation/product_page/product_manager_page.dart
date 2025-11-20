@@ -5,11 +5,13 @@ import 'package:go_router/go_router.dart';
 import 'package:tekka_flutter_project/core/constants/strings.dart';
 import 'package:tekka_flutter_project/widgets/my_button.dart';
 import 'package:tekka_flutter_project/widgets/my_icon_button.dart';
-import '../../../../core/constants/ui_values.dart';
-import '../../../../models/product/product_model.dart';
-import '../../../../widgets/my_app_bar.dart';
-import '../../../../widgets/my_search_button.dart';
-import '../bloc/category_bloc.dart';
+
+import '../../../../../core/constants/ui_values.dart';
+import '../../../../../models/product/product_model.dart';
+import '../../../../../widgets/my_app_bar.dart';
+import '../../../../../widgets/my_search_button.dart';
+import '../../bloc/product_bloc.dart';
+
 
 class ProductManagerPage extends StatefulWidget {
   const ProductManagerPage({super.key});
@@ -24,7 +26,7 @@ class _ProductManagerPageState extends State<ProductManagerPage> {
   @override
   void initState() {
     super.initState();
-    context.read<CategoryBloc>().add(const CategoryEvent.getAllProducts());
+    context.read<ProductBloc>().add(const ProductEvent.getAllProducts());
   }
 
   @override
@@ -91,7 +93,7 @@ class _ProductManagerPageState extends State<ProductManagerPage> {
               builder: (context, value, child) {
                 final searchQuery = value.text;
 
-                return BlocConsumer<CategoryBloc, CategoryState>(
+                return BlocConsumer<ProductBloc, ProductState>(
                   listener: (context, state) {
                     state.maybeWhen(
                       orElse: () {},
@@ -150,8 +152,8 @@ class _ProductManagerPageState extends State<ProductManagerPage> {
                     return RefreshIndicator(
                       onRefresh: () async {
                         context
-                            .read<CategoryBloc>()
-                            .add(const CategoryEvent.getAllProducts());
+                            .read<ProductBloc>()
+                            .add(const ProductEvent.getAllProducts());
                       },
                       child: ListView.separated(
                         padding: const EdgeInsets.symmetric(
@@ -420,12 +422,12 @@ class _ProductManagementCard extends StatelessWidget {
                       label: "Xác nhận",
                       onTap: () {
                         if (product.isActive == 1) {
-                          context.read<CategoryBloc>().add(
-                                CategoryEvent.deactivateProduct(product.id),
+                          context.read<ProductBloc>().add(
+                            ProductEvent.deactivateProduct(product.id),
                               );
                         } else {
-                          context.read<CategoryBloc>().add(
-                                CategoryEvent.activateProduct(product.id),
+                          context.read<ProductBloc>().add(
+                            ProductEvent.activateProduct(product.id),
                               );
                         }
                         Navigator.of(context).pop();
