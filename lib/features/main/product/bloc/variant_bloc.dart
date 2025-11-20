@@ -113,6 +113,7 @@ class VariantBloc extends Bloc<VariantEvent, VariantState> {
       attributeSlots: currentState.attributeSlots,
       attributeNames: currentState.attributeNames,
       generatedVariants: currentState.generatedVariants,
+      showVariantList: currentState.showVariantList,
     ));
   }
 
@@ -135,24 +136,49 @@ class VariantBloc extends Bloc<VariantEvent, VariantState> {
       newInputs[event.attributeId] = values;
     }
 
-    final updatedVariants = currentState.generatedVariants.map((variant) {
-      if (variant.options == null) return variant;
+    List<Variant> updatedVariants;
+    
+    // Check if any existing variants have the oldValue
+    final hasVariantsWithOldValue = currentState.generatedVariants.any((variant) =>
+        variant.options?.any((option) =>
+            option.attributeId == event.attributeId && option.value == oldValue) ?? false);
+    
+    // If oldValue is empty AND no variants have this oldValue, this is a new value -> generate new variants
+    if ((oldValue == null || oldValue.isEmpty) && !hasVariantsWithOldValue && event.text.isNotEmpty) {
+      updatedVariants = List<Variant>.from(currentState.generatedVariants);
       
-      final updatedOptions = variant.options!.map((option) {
-        if (option.attributeId == event.attributeId && option.value == oldValue) {
-          return option.copyWith(value: event.text);
-        }
-        return option;
+      // Generate new variants for this new value
+      final newVariants = _generateVariantsForNewValue(
+        attributeId: event.attributeId,
+        newValue: event.text,
+        attributeInputs: newInputs,
+        attributeSlots: currentState.attributeSlots,
+        productId: currentState.generatedVariants.firstOrNull?.productId ?? 0,
+      );
+      
+      updatedVariants.addAll(newVariants);
+    } else {
+      // Update existing variants with the new value
+      updatedVariants = currentState.generatedVariants.map((variant) {
+        if (variant.options == null) return variant;
+        
+        final updatedOptions = variant.options!.map((option) {
+          if (option.attributeId == event.attributeId && option.value == oldValue) {
+            return option.copyWith(value: event.text);
+          }
+          return option;
+        }).toList();
+        
+        return variant.copyWith(options: updatedOptions);
       }).toList();
-      
-      return variant.copyWith(options: updatedOptions);
-    }).toList();
+    }
 
     emit(VariantState.loaded(
       attributeInputs: newInputs,
       attributeSlots: currentState.attributeSlots,
       attributeNames: currentState.attributeNames,
       generatedVariants: updatedVariants,
+      showVariantList: currentState.showVariantList,
     ));
   }
 
@@ -349,6 +375,67 @@ class VariantBloc extends Bloc<VariantEvent, VariantState> {
         options: [
           VariantOption(attributeId: attrId, value: value.text),
         ],
+      );
+    }).toList();
+  }
+
+  List<Variant> _generateVariantsForNewValue({
+    required int attributeId,
+    required String newValue,
+    required Map<int, List<AttributeValueInput>> attributeInputs,
+    required Map<int, int> attributeSlots,
+    required int productId,
+  }) {
+    // Find which slot this attribute is in
+    int? targetSlot;
+    for (var entry in attributeSlots.entries) {
+      if (entry.value == attributeId) {
+        targetSlot = entry.key;
+        break;
+      }
+    }
+    
+    if (targetSlot == null) return [];
+    
+    // Get the other slot
+    final otherSlot = targetSlot == 1 ? 2 : 1;
+    final otherAttrId = attributeSlots[otherSlot];
+    
+    // If no other attribute, create single variant
+    if (otherAttrId == null) {
+      return [
+        Variant(
+          sku: "",
+          productId: productId,
+          price: 0,
+          amount: 0,
+          options: [
+            VariantOption(attributeId: attributeId, value: newValue),
+          ],
+        ),
+      ];
+    }
+    
+    // Generate combinations with other attribute values
+    final otherValues = attributeInputs[otherAttrId] ?? [];
+    
+    return otherValues.map((otherValue) {
+      final options = targetSlot == 1
+          ? [
+              VariantOption(attributeId: attributeId, value: newValue),
+              VariantOption(attributeId: otherAttrId, value: otherValue.text),
+            ]
+          : [
+              VariantOption(attributeId: otherAttrId, value: otherValue.text),
+              VariantOption(attributeId: attributeId, value: newValue),
+            ];
+      
+      return Variant(
+        sku: "",
+        productId: productId,
+        price: 0,
+        amount: 0,
+        options: options,
       );
     }).toList();
   }

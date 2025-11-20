@@ -8,6 +8,7 @@ import '../../../../../models/product/product_temp_info.dart';
 import '../../../../../widgets/my_app_bar.dart';
 import '../../../../../widgets/my_button.dart';
 import '../../../../../widgets/my_dropdown_button.dart';
+import '../../../../../widgets/input_dialog.dart';
 import '../../bloc/variant_bloc.dart';
 
 class EditProductVariantPage extends StatelessWidget {
@@ -62,97 +63,105 @@ class _EditProductVariantPageContent extends StatelessWidget {
       resizeToAvoidBottomInset: true,
       body: BlocConsumer<VariantBloc, VariantState>(
         listener: (context, state) {
+          if (state is VariantLoading) {
+            // Show loading dialog
+            showDialog(
+              context: context,
+              barrierDismissible: false,
+              builder: (_) => const Center(
+                child: CircularProgressIndicator(
+                  color: AppColor.primaryColor,
+                ),
+              ),
+            );
+          } else {
+            // Close loading dialog if it's open
+            if (Navigator.canPop(context) && ModalRoute.of(context)?.isCurrent == false) {
+              Navigator.pop(context);
+            }
+          }
+          
           if (state is VariantLoaded && state.errorMessage != null) {
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(content: Text(state.errorMessage!)),
             );
-          } else if (state is VariantSuccess) {
-            // Show success message and pop
+          }
+          if (state is VariantSuccess) {
             ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(
-                content: Text(state.message),
-                backgroundColor: Colors.green,
-              ),
+              SnackBar(content: Text(state.message)),
             );
-            Navigator.of(context).pop();
-          } else if (state is VariantError) {
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(content: Text(state.errorMessage)),
-            );
+            Navigator.pop(context, true);
           }
         },
         builder: (context, state) {
-          return SafeArea(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Padding(
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              SafeArea(
+                child: Padding(
                   padding: AppPadding.pageHorizontalPadding,
                   child: Text("Sửa phân loại".toUpperCase(),
                       style: AppTextStyle.headerStyle),
-                ),
-                const SizedBox(height: 15),
-                Expanded(
-                  child: SingleChildScrollView(
-                    physics: const BouncingScrollPhysics(),
-                    padding: AppPadding.pageHorizontalPadding,
-                    child: state is VariantLoaded
-                        ? _buildAttributeSelection(
-                            context,
-                            availableAttributes,
-                            state.attributeInputs,
-                            state.attributeSlots,
-                            state.attributeNames,
-                            state.generatedVariants,
-                            state.showVariantList,
-                          )
-                        : _buildAttributeSelection(
-                            context,
-                            availableAttributes,
-                            {},
-                            {},
-                            {},
-                            [],
-                            false,
-                          ),
+                    ),
                   ),
-                ),
-                Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: state is VariantLoading
-                      ? const Center(child: CircularProgressIndicator())
-                      : state is VariantLoaded &&
-                              state.generatedVariants.isNotEmpty &&
-                              state.showVariantList
-                          ? Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                              children: [
-                                MyButton(
-                                  width: screen.width * 0.4,
-                                  label: "Quay lại",
-                                  onTap: () {
-                                    context.read<VariantBloc>().add(
-                                          const VariantEvent.toggleVariantList(show: false),
-                                        );
-                                  },
-                                ),
-                                MyButton(
-                                  width: screen.width * 0.4,
-                                  label: "Cập nhật",
-                                  onTap: () {
-                                    context.read<VariantBloc>().add(
-                                          VariantEvent.saveExistingVariants(
-                                              productId: productId),
-                                        );
-                                  },
-                                ),
-                              ],
+                  const SizedBox(height: 15),
+                  Expanded(
+                    child: SingleChildScrollView(
+                      physics: const BouncingScrollPhysics(),
+                      padding: AppPadding.pageHorizontalPadding,
+                      child: state is VariantLoaded
+                          ? _buildAttributeSelection(
+                              context,
+                              availableAttributes,
+                              state.attributeInputs,
+                              state.attributeSlots,
+                              state.attributeNames,
+                              state.generatedVariants,
+                              state.showVariantList,
                             )
-                          : const SizedBox.shrink(),
-                ),
+                          : _buildAttributeSelection(
+                              context,
+                              availableAttributes,
+                              {},
+                              {},
+                              {},
+                              [],
+                              false,
+                            ),
+                    ),
+                  ),
+                  if (state is VariantLoaded &&
+                      state.generatedVariants.isNotEmpty &&
+                      state.showVariantList)
+                    Padding(
+                      padding: const EdgeInsets.all(16),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                        children: [
+                          MyButton(
+                            width: screen.width * 0.4,
+                            label: "Quay lại",
+                            onTap: () {
+                              context.read<VariantBloc>().add(
+                                    const VariantEvent.toggleVariantList(show: false),
+                                  );
+                            },
+                          ),
+                          MyButton(
+                            width: screen.width * 0.4,
+                            label: "Cập nhật",
+                            onTap: () {
+                              context.read<VariantBloc>().add(
+                                    VariantEvent.saveExistingVariants(
+                                        productId: productId),
+                                  );
+                            },
+                          ),
+                        ],
+                      ),
+                    ),
               ],
-            ),
-          );
+            );
         },
       ),
     );
@@ -230,6 +239,14 @@ class _EditProductVariantPageContent extends StatelessWidget {
     );
   }
 
+  Future<String?> _showAddValueDialog(BuildContext context) async {
+    return showInputDialog(
+      context: context,
+      title: 'THÊM GIÁ TRỊ MỚI',
+      label: 'Giá trị',
+    );
+  }
+
   Widget _buildAttributeDropdown({
     required BuildContext context,
     required int slot,
@@ -253,13 +270,57 @@ class _EditProductVariantPageContent extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         if (selectedAttrId != null) ...[
-          Text(
-            "Thuộc tính: $attributeName",
-            style: AppTextStyle.montStyle.copyWith(
-              fontSize: 14,
-              fontWeight: FontWeight.w600,
-              color: AppColor.primaryColor,
-            ),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              Expanded(
+                child: Text(
+                  "Thuộc tính: $attributeName",
+                  style: AppTextStyle.montStyle.copyWith(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600,
+                    color: AppColor.primaryColor,
+                  ),
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+              const SizedBox(width: 8),
+              TextButton.icon(
+                onPressed: () async {
+                  final result = await _showAddValueDialog(context);
+                  if (result != null && result.isNotEmpty) {
+                    context.read<VariantBloc>().add(
+                          VariantEvent.addAttributeValue(attributeId: selectedAttrId),
+                        );
+                    // Wait for state update
+                    await Future.delayed(const Duration(milliseconds: 50));
+                    final bloc = context.read<VariantBloc>();
+                    final state = bloc.state;
+                    if (state is VariantLoaded) {
+                      final values = state.attributeInputs[selectedAttrId];
+                      if (values != null && values.isNotEmpty) {
+                        bloc.add(
+                          VariantEvent.updateAttributeValueText(
+                            attributeId: selectedAttrId,
+                            valueIndex: values.length - 1,
+                            text: result,
+                          ),
+                        );
+                      }
+                    }
+                  }
+                },
+                icon: const Icon(Icons.add_circle_outline, size: 16),
+                label: const Text("Thêm"),
+                style: TextButton.styleFrom(
+                  foregroundColor: AppColor.primaryColor,
+                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                  minimumSize: Size.zero,
+                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                ),
+              ),
+            ],
           ),
           const SizedBox(height: 8),
         ],
@@ -268,7 +329,9 @@ class _EditProductVariantPageContent extends StatelessWidget {
           ...selectedAttrInputs.asMap().entries.map((entry) {
             final index = entry.key;
             final value = entry.value;
+            
             return Padding(
+              key: ValueKey('attr_${selectedAttrId}_value_$index'),
               padding: const EdgeInsets.only(bottom: 12),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -276,26 +339,14 @@ class _EditProductVariantPageContent extends StatelessWidget {
                   Row(
                     children: [
                       Expanded(
-                        child: TextFormField(
+                        child: _AttributeValueField(
+                          attributeId: selectedAttrId,
+                          valueIndex: index,
                           initialValue: value.text ?? '',
-                          decoration: InputDecoration(
-                            labelText: "Giá trị ${index + 1}",
-                            border: const OutlineInputBorder(),
-                          ),
-                          onChanged: (text) {
-                            context.read<VariantBloc>().add(
-                                  VariantEvent.updateAttributeValueText(
-                                    attributeId: selectedAttrId,
-                                    valueIndex: index,
-                                    text: text,
-                                  ),
-                                );
-                          },
                         ),
                       ),
                       IconButton(
-                        icon:
-                            const Icon(Icons.delete_outline, color: Colors.red),
+                        icon: const Icon(Icons.delete_outline, color: Colors.red),
                         onPressed: () {
                           context.read<VariantBloc>().add(
                                 VariantEvent.removeAttributeValue(
@@ -472,5 +523,66 @@ class _EditProductVariantPageContent extends StatelessWidget {
         ),
       );
     }
+  }
+}
+
+class _AttributeValueField extends StatefulWidget {
+  final int attributeId;
+  final int valueIndex;
+  final String initialValue;
+
+  const _AttributeValueField({
+    required this.attributeId,
+    required this.valueIndex,
+    required this.initialValue,
+  });
+
+  @override
+  State<_AttributeValueField> createState() => _AttributeValueFieldState();
+}
+
+class _AttributeValueFieldState extends State<_AttributeValueField> {
+  late TextEditingController _controller;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = TextEditingController(text: widget.initialValue);
+  }
+
+  @override
+  void didUpdateWidget(_AttributeValueField oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    // Update controller if initialValue changed (e.g., new value added from dialog)
+    if (oldWidget.initialValue != widget.initialValue && 
+        _controller.text != widget.initialValue) {
+      _controller.text = widget.initialValue;
+    }
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return TextFormField(
+      controller: _controller,
+      decoration: InputDecoration(
+        labelText: "Giá trị ${widget.valueIndex + 1}",
+        border: const OutlineInputBorder(),
+      ),
+      onChanged: (text) {
+        context.read<VariantBloc>().add(
+              VariantEvent.updateAttributeValueText(
+                attributeId: widget.attributeId,
+                valueIndex: widget.valueIndex,
+                text: text,
+              ),
+            );
+      },
+    );
   }
 }
