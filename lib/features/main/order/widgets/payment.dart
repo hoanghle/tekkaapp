@@ -39,9 +39,9 @@ class PaymentMethodSection extends StatelessWidget {
             ),
             const SizedBox(height: 12),
             _PaymentOption(
-              method: 'ZaloPay',
-              description: 'Thanh toán qua ZaloPay',
-              isSelected: selectedMethod == 'ZaloPay',
+              method: 'VN Pay',
+              description: 'Thanh toán qua VN Pay',
+              isSelected: selectedMethod == 'VN Pay',
               enabled: false,
             ),
           ],

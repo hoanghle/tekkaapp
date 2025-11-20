@@ -1,3 +1,4 @@
+import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:tekka_flutter_project/core/configs/api/my_enviroment.dart';
 import 'package:tekka_flutter_project/core/constants/numbers.dart';
 
@@ -7,6 +8,7 @@ class ApiUrls {
   ApiUrls._internal();
 
   static final String baseUrl = Enviroment.baseUrl;
+  static final String n8nBaseUrl = dotenv.env['N8N_BASE_URL'] ?? '';
 
   // authentication
   Uri apiLogin() => Uri.parse('$baseUrl/api/auth/login');
@@ -95,5 +97,7 @@ class ApiUrls {
   Uri apiGetProductsInVoucher(int voucherId) => Uri.parse("$baseUrl/api/voucher/get-products-in-voucher/$voucherId");
 
   // AI
-  Uri apiAIChat() => Uri.parse("$baseUrl/api/ai/chat");
+  Uri apiAIChat() => Uri.parse("$n8nBaseUrl/ai-agent/chatbot");
+  Uri apiGetChatBotHistory({required int sessionId, int page = 1, int limit = AppNumber.limitLoad}) 
+  => Uri.parse("$n8nBaseUrl/ai-agent/get-chat-histories?page=$page&limit=$limit&session_id=$sessionId");
 }

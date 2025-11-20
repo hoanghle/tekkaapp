@@ -14,12 +14,14 @@ class AppString {
   static const String mascotFull = "assets/images/panda_mascot_full.png";
   static const String mascotHidden = "assets/images/panda_mascot_hidden.png";
   static const String notiIcon = "assets/svg/noti_icon.svg";
+  static const String notiIconPng = "assets/images/noti_icon.png";
   static const String orderIcon = "assets/svg/order_icon.svg";
   static const String pencilIcon = "assets/images/pencil_icon.png";
   static const String personIcon = "assets/svg/person_icon.svg";
   static const String userDefaultAvatar = "assets/images/user_default_image.png";
   static const String pencilIconSvg = "assets/svg/pencil.svg";
   static const String cartIcon = "assets/svg/cart.svg";
+  static const String cartIconPng = "assets/images/cart_icon.png";
   static const String chevronLeft = "assets/svg/chevron-left.svg";
   static const String chevronRight = "assets/svg/chevron-right.svg";
   static const String arrowUpSvg = "assets/svg/chevron-up.svg";
@@ -27,4 +29,7 @@ class AppString {
   static const String addIcon = "assets/svg/add.svg";
   static const String successIcon = "assets/images/success.png";
   static const String sendIcon = "assets/images/send_icon.png";
+  static const String copyIcon = "assets/images/copy_icon.png";
+  static const String checkSuccessIcon = "assets/images/checkmark_icon.png";
+  static const String loadingGif = "assets/images/loading_gif.gif";
 }

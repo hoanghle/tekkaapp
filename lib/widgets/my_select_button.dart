@@ -40,12 +40,14 @@ class MySelectButton extends StatelessWidget {
                   : null,
             ),
             const SizedBox(width: 12),
-            Text(
-              label,
-              style: AppTextStyle.montStyle.copyWith(
-                fontSize: 16,
-                color: AppColor.blackColor,
-                fontWeight: FontWeight.w500,
+            Expanded(
+              child: Text(
+                label,
+                style: AppTextStyle.montStyle.copyWith(
+                  fontSize: 16,
+                  color: AppColor.blackColor,
+                  fontWeight: FontWeight.w500,
+                ),
               ),
             ),
           ],

@@ -11,7 +11,7 @@ class MyFloatingMascot extends StatefulWidget {
 
 class _MyFloatingMascotState extends State<MyFloatingMascot>
     with TickerProviderStateMixin {
-  Offset position = const Offset(20, 500); // distance from right
+  Offset position = const Offset(20, 600); // distance from right
   bool isHidden = false;
 
   // fixed position for hidden state

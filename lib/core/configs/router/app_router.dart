@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:tekka_flutter_project/core/services/session_data.dart';
 import 'package:tekka_flutter_project/features/ai_chat/ai_chat_bot_screen.dart';
+import 'package:tekka_flutter_project/features/ai_chat/bloc/ai_agent_bloc.dart';
 
 import 'package:tekka_flutter_project/features/authentication/forget_password/forget_password_page.dart';
 import 'package:tekka_flutter_project/features/authentication/login/login_page.dart';
@@ -295,9 +296,9 @@ final GoRouter routers = GoRouter(
             .currentConfiguration
             .uri
             .toString();
-        final showFab = location.startsWith('/home') ||
+        final showFab = (location.startsWith('/home') ||
             location.startsWith('/product') ||
-            location.startsWith('/product-detail');
+            location.startsWith('/product-detail')) && SessionData.mine != null; // user must login to use chat bot
         final size = MediaQuery.of(context).size;
         return BlocProvider.value(
           value: cartBloc,
@@ -315,7 +316,12 @@ final GoRouter routers = GoRouter(
                         constraints: BoxConstraints(
                           maxHeight: size.height * 0.8,
                         ),
-                        builder: (context) => const AIChatBotScreen(),
+                        builder: (context) => BlocProvider(
+                          create: (context) => AiAgentBloc()
+                            ..add(AiAgentEvent.getChatHistory(
+                                SessionData.mine!.id)),
+                          child: const AIChatBotScreen(),
+                        ),
                       );
                     },
                   ),
