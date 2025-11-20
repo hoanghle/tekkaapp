@@ -28,6 +28,7 @@ class ProductBloc extends Bloc<ProductEvent, ProductState> {
     on<_ConfirmDeselectAttribute>(_handleConfirmDeselectAttribute);
     on<_GetAttributesByCategory>(_handleGetAttributesByCategory);
     on<_GetAllProducts>(_handleGetAllProducts);
+    on<_LoadMoreProducts>(_handleLoadMoreProducts);
     on<_GetProductsByCategory>(_handleGetProductsByCategory);
     on<_GetProductById>(_handleGetProductById);
     on<_SearchProducts>(_handleSearchProducts);
@@ -216,7 +217,12 @@ class ProductBloc extends Bloc<ProductEvent, ProductState> {
     final oldSubCats = state.subCategories ?? [];
     final oldTempInfo = state.tempProductInfo;
 
-    final products = await _usecases.getAllProducts();
+    emit(ProductState.loading());
+
+    final products = await _usecases.getAllProductsPagination(
+      page: 1,
+      limit: 20,
+    );
 
     emit(ProductState.loadedCategories(
       categories: oldCategories,
@@ -226,6 +232,55 @@ class ProductBloc extends Bloc<ProductEvent, ProductState> {
       selectedChildId: null,
       products: products,
       tempProductInfo: oldTempInfo,
+      currentPage: 1,
+      hasMore: products.length >= 20,
+    ));
+  }
+
+  FutureOr<void> _handleLoadMoreProducts(
+    _LoadMoreProducts event,
+    Emitter<ProductState> emit,
+  ) async {
+    if (state.isLoadingMore || !state.hasMore) return;
+
+    final currentProducts = state.products ?? [];
+    final currentPage = state.currentPage;
+    final categories = state.categories ?? [];
+    final parentCats = state.parentCategories ?? [];
+    final subCats = state.subCategories ?? [];
+    final selectedParentId = state.selectedParentId;
+    final selectedChildId = state.selectedChildId;
+    final tempInfo = state.tempProductInfo;
+
+    emit(ProductState.loadedCategories(
+      categories: categories,
+      parentCategories: parentCats,
+      subCategories: subCats,
+      selectedParentId: selectedParentId,
+      selectedChildId: selectedChildId,
+      products: currentProducts,
+      tempProductInfo: tempInfo,
+      currentPage: currentPage,
+      hasMore: state.hasMore,
+      isLoadingMore: true,
+    ));
+
+    final newProducts = await _usecases.getAllProductsPagination(
+      page: currentPage + 1,
+      limit: 20,
+    );
+
+    emit(ProductState.loadedCategories(
+      categories: categories,
+      parentCategories: parentCats,
+      subCategories: subCats,
+      selectedParentId: selectedParentId,
+      selectedChildId: selectedChildId,
+      products: [...currentProducts, ...newProducts],
+      tempProductInfo: tempInfo,
+      currentPage: currentPage + 1,
+      hasMore: newProducts.length >= 20,
+      isLoadingMore: false,
     ));
   }
 

@@ -22,6 +22,7 @@ class ProductPage extends StatefulWidget {
 class _ProductPageState extends State<ProductPage> {
   final TextEditingController _searchController = TextEditingController();
   final ScrollController _categoryScrollController = ScrollController();
+  final ScrollController _productScrollController = ScrollController();
   Timer? _debounce;
 
   @override
@@ -30,6 +31,120 @@ class _ProductPageState extends State<ProductPage> {
     context
         .read<ProductBloc>()
         .add(const ProductEvent.getAllCategoriesAndProducts());
+    
+    _productScrollController.addListener(_onScroll);
+  }
+
+  void _onScroll() {
+    if (_isBottom) {
+      context.read<ProductBloc>().add(const ProductEvent.loadMoreProducts());
+    }
+  }
+
+  bool get _isBottom {
+    if (!_productScrollController.hasClients) return false;
+    final maxScroll = _productScrollController.position.maxScrollExtent;
+    final currentScroll = _productScrollController.offset;
+    return currentScroll >= (maxScroll * 0.9);
+  }
+
+  void _showSortOptions(BuildContext context) {
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: AppColor.whiteColor,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (context) => Padding(
+        padding: const EdgeInsets.all(20),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              'Sắp xếp theo',
+              style: AppTextStyle.montStyle.copyWith(
+                fontSize: 18,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+            const SizedBox(height: 16),
+            _buildSortOption(
+              context,
+              icon: Icons.trending_down,
+              title: 'Giá: Thấp đến cao',
+              onTap: () {
+                Navigator.pop(context);
+                // TODO: Sort by price ascending
+              },
+            ),
+            _buildSortOption(
+              context,
+              icon: Icons.trending_up,
+              title: 'Giá: Cao đến thấp',
+              onTap: () {
+                Navigator.pop(context);
+                // TODO: Sort by price descending
+              },
+            ),
+            _buildSortOption(
+              context,
+              icon: Icons.star,
+              title: 'Đánh giá cao nhất',
+              onTap: () {
+                Navigator.pop(context);
+                // TODO: Sort by rating
+              },
+            ),
+            _buildSortOption(
+              context,
+              icon: Icons.shopping_cart,
+              title: 'Bán chạy nhất',
+              onTap: () {
+                Navigator.pop(context);
+                // TODO: Sort by best selling
+              },
+            ),
+            _buildSortOption(
+              context,
+              icon: Icons.new_releases,
+              title: 'Mới nhất',
+              onTap: () {
+                Navigator.pop(context);
+                // TODO: Sort by newest
+              },
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildSortOption(
+    BuildContext context, {
+    required IconData icon,
+    required String title,
+    required VoidCallback onTap,
+  }) {
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(12),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
+        child: Row(
+          children: [
+            Icon(icon, color: AppColor.primaryColor, size: 24),
+            const SizedBox(width: 16),
+            Text(
+              title,
+              style: AppTextStyle.montStyle.copyWith(
+                fontSize: 16,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
   }
 
   @override
@@ -37,6 +152,7 @@ class _ProductPageState extends State<ProductPage> {
     _debounce?.cancel();
     _searchController.dispose();
     _categoryScrollController.dispose();
+    _productScrollController.dispose();
     super.dispose();
   }
 
@@ -288,45 +404,67 @@ class _ProductPageState extends State<ProductPage> {
                 const SizedBox(height: 8),
                 Padding(
                   padding: AppPadding.pageHorizontalPadding,
-                  child: MySearchField(
-                    hintText: 'Tìm kiếm sản phẩm...',
-                    controller: _searchController,
-                    onChanged: (query) {
-                      if (_debounce?.isActive ?? false) _debounce!.cancel();
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: MySearchField(
+                          hintText: 'Tìm kiếm sản phẩm...',
+                          controller: _searchController,
+                          onChanged: (query) {
+                            if (_debounce?.isActive ?? false) _debounce!.cancel();
 
-                      _debounce = Timer(const Duration(milliseconds: 500), () {
-                        final bloc = context.read<ProductBloc>();
-                        final currentState = bloc.state;
-                        final currentSelectedChildId =
-                            currentState.selectedChildId;
-                        final currentSelectedParentId =
-                            currentState.selectedParentId;
+                            _debounce = Timer(const Duration(milliseconds: 500), () {
+                              final bloc = context.read<ProductBloc>();
+                              final currentState = bloc.state;
+                              final currentSelectedChildId =
+                                  currentState.selectedChildId;
+                              final currentSelectedParentId =
+                                  currentState.selectedParentId;
 
-                        if (query.trim().isEmpty) {
-                          final currentCategoryId =
-                              currentSelectedChildId ?? currentSelectedParentId;
-                          if (currentCategoryId != null) {
-                            bloc.add(
-                              ProductEvent.getProductsByCategory(
-                                  currentCategoryId),
-                            );
-                          } else {
-                            bloc.add(
-                              const ProductEvent.getAllProducts(),
-                            );
-                          }
-                        } else {
-                          bloc.add(
-                            ProductEvent.searchProducts(
-                              query: query.trim(),
-                              categoryId: currentSelectedChildId ??
-                                  currentSelectedParentId ??
-                                  0,
-                            ),
-                          );
-                        }
-                      });
-                    },
+                              if (query.trim().isEmpty) {
+                                final currentCategoryId =
+                                    currentSelectedChildId ?? currentSelectedParentId;
+                                if (currentCategoryId != null) {
+                                  bloc.add(
+                                    ProductEvent.getProductsByCategory(
+                                        currentCategoryId),
+                                  );
+                                } else {
+                                  bloc.add(
+                                    const ProductEvent.getAllProducts(),
+                                  );
+                                }
+                              } else {
+                                bloc.add(
+                                  ProductEvent.searchProducts(
+                                    query: query.trim(),
+                                    categoryId: currentSelectedChildId ??
+                                        currentSelectedParentId ??
+                                        0,
+                                  ),
+                                );
+                              }
+                            });
+                          },
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Container(
+                        height: 48,
+                        width: 48,
+                        decoration: BoxDecoration(
+                          color: AppColor.primaryColor,
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: IconButton(
+                          icon: const Icon(
+                            Icons.sort,
+                            color: AppColor.whiteColor,
+                          ),
+                          onPressed: () => _showSortOptions(context),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
                 Expanded(
@@ -343,6 +481,7 @@ class _ProductPageState extends State<ProductPage> {
                         }
 
                         return GridView.builder(
+                          controller: _productScrollController,
                           padding: const EdgeInsets.symmetric(
                               horizontal: 16, vertical: 4),
                           gridDelegate:
@@ -352,8 +491,18 @@ class _ProductPageState extends State<ProductPage> {
                             crossAxisSpacing: 12,
                             childAspectRatio: 0.56,
                           ),
-                          itemCount: products.length,
+                          itemCount: products.length + (state.isLoadingMore ? 1 : 0),
                           itemBuilder: (context, index) {
+                            if (index >= products.length) {
+                              return const Center(
+                                child: Padding(
+                                  padding: EdgeInsets.all(16.0),
+                                  child: CircularProgressIndicator(
+                                    color: AppColor.primaryColor,
+                                  ),
+                                ),
+                              );
+                            }
                             final product = products[index];
 
                             int displayPrice = product.price;

@@ -28,6 +28,9 @@ class ProductState with _$ProductState {
     int? selectedChildId,
     @Default([]) List<Product> products,
     ProductTempInfo? tempProductInfo,
+    @Default(1) int currentPage,
+    @Default(true) bool hasMore,
+    @Default(false) bool isLoadingMore,
   }) = LoadedCategories;
 
   const factory ProductState.loadedProducts({
@@ -165,6 +168,17 @@ class ProductState with _$ProductState {
     loadedCategories: (state) => state.products,
   );
 
+  int get currentPage => mapOrNull(
+    loadedCategories: (state) => state.currentPage,
+  ) ?? 1;
+
+  bool get hasMore => mapOrNull(
+    loadedCategories: (state) => state.hasMore,
+  ) ?? true;
+
+  bool get isLoadingMore => mapOrNull(
+    loadedCategories: (state) => state.isLoadingMore,
+  ) ?? false;
 
   List<ProductVariantTemp> get variantTemps =>
       mapOrNull(

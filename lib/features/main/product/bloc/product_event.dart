@@ -94,6 +94,7 @@ class ProductEvent with _$ProductEvent {
   }) = _UpdateVariantsBulk;
   const factory ProductEvent.deleteProduct(int id) = _DeleteProduct;
   const factory ProductEvent.getAllProducts() = _GetAllProducts;
+  const factory ProductEvent.loadMoreProducts() = _LoadMoreProducts;
   const factory ProductEvent.getProductById(int id) = _GetProductById;
   const factory ProductEvent.searchProducts({
     required String query,
