@@ -5,12 +5,14 @@ import 'package:go_router/go_router.dart';
 import 'package:tekka_flutter_project/widgets/my_area_text_field.dart';
 import '../../../../../core/constants/ui_values.dart';
 import '../../../../../models/product/product_model.dart';
+import '../../../../../models/product/product_temp_info.dart';
 import '../../../../../widgets/my_app_bar.dart';
 import '../../../../../widgets/my_back_header.dart';
 import '../../../../../widgets/my_button.dart';
 import '../../../../../widgets/my_dropdown_button.dart';
 import '../../../../../widgets/my_text_field.dart';
 import '../../bloc/product_bloc.dart';
+import 'edit_product_variant_page.dart';
 
 class EditProductPage extends StatefulWidget {
   final int productId;
@@ -74,9 +76,7 @@ class _EditProductPageState extends State<EditProductPage> {
 
     return Scaffold(
       backgroundColor: AppColor.whiteColor,
-      appBar: const MyAppBar(
-        title: "Chỉnh sửa sản phẩm",
-      ),
+      appBar: const MyAppBar(),
       body: BlocConsumer<ProductBloc, ProductState>(
         listener: (context, state) {
           state.maybeWhen(
@@ -163,7 +163,16 @@ class _EditProductPageState extends State<EditProductPage> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.center,
                           children: [
-                            const SizedBox(height: 20.0),
+                            Align(
+                              alignment: Alignment.centerLeft,
+                              child: Text(
+                                "CHỈNH SỬA SẢN PHẨM",
+                                style: AppTextStyle.headerStyle.copyWith(
+                                  color: AppColor.blackColor,
+                                ),
+                              ),
+                            ),
+                            const SizedBox(height: 15.0),
                             MyTextField(
                               controller: _nameController,
                               label: "Nhập tên sản phẩm",
@@ -251,21 +260,63 @@ class _EditProductPageState extends State<EditProductPage> {
                                         );
                                         return;
                                       }
-
-                                      if (currentProduct.variants == null ||
-                                          currentProduct.variants!.isEmpty) {
-                                        context.pushNamed(
-                                          'add-product-variant-page',
-                                          extra: currentProduct.attributes,
-                                        );
+                                      List<Map<String, dynamic>> tempAttributes = [];
+                                      
+                                      print('🔍 EDIT PAGE: currentProduct.variants = ${currentProduct.variants}');
+                                      
+                                      if (currentProduct.variants != null && currentProduct.variants!.isNotEmpty) {
+                                        final Map<int, String> attrMap = {};
+                                        for (var variant in currentProduct.variants!) {
+                                          print('🔍 EDIT PAGE: variant.options = ${variant.options}');
+                                          if (variant.options != null) {
+                                            for (var option in variant.options!) {
+                                              if (option.attributeId != null && option.attribute?.name != null) {
+                                                attrMap[option.attributeId!] = option.attribute!.name!;
+                                                print('🔍 EDIT PAGE: Added attrId ${option.attributeId} = ${option.attribute!.name}');
+                                              }
+                                            }
+                                          }
+                                        }
+                                        tempAttributes = attrMap.entries
+                                            .map((e) => {
+                                                  'attribute_id': e.key,
+                                                  'name': e.value,
+                                                })
+                                            .toList();
+                                      } else if (currentProduct.attributes != null && currentProduct.attributes!.isNotEmpty) {
+                                        // Fallback to product.attributes if no variants
+                                        tempAttributes = currentProduct.attributes!
+                                            .map((attr) => {
+                                                  'attribute_id': attr.attributeId ?? 0,
+                                                  'name': attr.attribute?.name ?? '',
+                                                })
+                                            .toList();
                                       }
+                                      
+                                      print('🔍 EDIT PAGE: Final tempAttributes = $tempAttributes');
+                                      
+                                      final tempInfo = ProductTempInfo(
+                                        productId: currentProduct.id,
+                                        name: currentProduct.name ?? '',
+                                        price: currentProduct.price ?? 0,
+                                        amount: currentProduct.amount ?? 0,
+                                        discount: currentProduct.discount ?? 0,
+                                        description: currentProduct.description ?? '',
+                                        categoryId: currentProduct.categoryId ?? 0,
+                                        imageUrl: currentProduct.imageUrl ?? '',
+                                        tempAttributes: tempAttributes,
+                                        tempVariants: currentProduct.variants ?? [],
+                                      );
 
-                                      context
-                                          .pushNamed(
-                                        'edit-variant-page',
-                                        extra: currentProduct,
-                                      )
-                                          .then((_) {
+                                      Navigator.push(
+                                        context,
+                                        MaterialPageRoute(
+                                          builder: (context) => EditProductVariantPage(
+                                            tempInfo: tempInfo,
+                                            productId: currentProduct.id,
+                                          ),
+                                        ),
+                                      ).then((_) {
                                         _reloadProduct();
                                       });
                                     },

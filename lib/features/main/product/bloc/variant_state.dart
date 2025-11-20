@@ -18,6 +18,7 @@ class VariantState with _$VariantState {
     @Default({}) Map<int, String> attributeNames,
     @Default([]) List<Variant> generatedVariants,
     String? errorMessage,
+    @Default(false) bool showVariantList,
   }) = VariantLoaded;
 
   const factory VariantState.error({

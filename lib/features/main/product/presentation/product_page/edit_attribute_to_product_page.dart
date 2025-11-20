@@ -85,9 +85,7 @@ class _EditAttributeToProductPageState
     final Size screen = MediaQuery.of(context).size;
     return Scaffold(
       backgroundColor: AppColor.whiteColor,
-      appBar: const MyAppBar(
-        title: "Chỉnh sửa sản phẩm",
-      ),
+      appBar: const MyAppBar(),
       resizeToAvoidBottomInset: false,
       body: SafeArea(
         child: BlocBuilder<ProductBloc, ProductState>(
@@ -105,7 +103,13 @@ class _EditAttributeToProductPageState
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const SizedBox(height: 24),
+                  Text (
+                    "CHỉnh sửa thuộc tính".toUpperCase(),
+                    style: AppTextStyle.headerStyle.copyWith(
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+
                   if (state is! LoadedAttributes)
                     const Expanded(
                       child: Center(child: CircularProgressIndicator()),

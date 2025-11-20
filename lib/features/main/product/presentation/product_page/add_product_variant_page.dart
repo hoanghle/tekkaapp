@@ -292,27 +292,6 @@ class _AddProductVariantPageContent extends StatelessWidget {
                           },
                         ),
                       ),
-                      if (slot == 1) ...[
-                        const SizedBox(width: 8),
-                        IconButton(
-                          icon: const Icon(Icons.add_photo_alternate,
-                              color: AppColor.primaryColor),
-                          onPressed: () async {
-                            final picker = ImagePicker();
-                            final image = await picker.pickImage(
-                                source: ImageSource.gallery);
-                            if (image != null) {
-                              context.read<VariantBloc>().add(
-                                    VariantEvent.updateAttributeValueImage(
-                                      attributeId: selectedAttrId,
-                                      valueIndex: index,
-                                      image: File(image.path),
-                                    ),
-                                  );
-                            }
-                          },
-                        ),
-                      ],
                       IconButton(
                         icon:
                             const Icon(Icons.delete_outline, color: Colors.red),
@@ -327,39 +306,6 @@ class _AddProductVariantPageContent extends StatelessWidget {
                       ),
                     ],
                   ),
-                  if (slot == 1 && value.image != null) ...[
-                    const SizedBox(height: 8),
-                    Stack(
-                      children: [
-                        ClipRRect(
-                          borderRadius: BorderRadius.circular(8),
-                          child: Image.file(
-                            value.image!,
-                            width: 100,
-                            height: 100,
-                            fit: BoxFit.cover,
-                          ),
-                        ),
-                        Positioned(
-                          right: 0,
-                          top: 0,
-                          child: IconButton(
-                            icon: const Icon(Icons.close,
-                                color: Colors.red, size: 20),
-                            onPressed: () {
-                              context.read<VariantBloc>().add(
-                                    VariantEvent.updateAttributeValueImage(
-                                      attributeId: selectedAttrId,
-                                      valueIndex: index,
-                                      image: null,
-                                    ),
-                                  );
-                            },
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
                 ],
               ),
             );
@@ -389,18 +335,45 @@ class _AddProductVariantPageContent extends StatelessWidget {
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            if (variant.imageUrl != null && variant.imageUrl!.isNotEmpty) ...[
-              ClipRRect(
-                borderRadius: BorderRadius.circular(8),
-                child: Image.file(
-                  File(variant.imageUrl!),
-                  width: 80,
-                  height: 80,
-                  fit: BoxFit.cover,
+            GestureDetector(
+              onTap: () async {
+                final picker = ImagePicker();
+                final image = await picker.pickImage(source: ImageSource.gallery);
+                if (image != null) {
+                  context.read<VariantBloc>().add(
+                    VariantEvent.updateVariantImage(
+                      variantIndex: index,
+                      image: File(image.path),
+                    ),
+                  );
+                }
+              },
+              child: Container(
+                width: 80,
+                height: 80,
+                decoration: BoxDecoration(
+                  color: Colors.grey[200],
+                  borderRadius: BorderRadius.circular(8),
+                  border: Border.all(color: AppColor.primaryColor, width: 1),
                 ),
+                child: variant.imageUrl != null && variant.imageUrl!.isNotEmpty
+                    ? ClipRRect(
+                        borderRadius: BorderRadius.circular(8),
+                        child: Image.file(
+                          File(variant.imageUrl!),
+                          width: 80,
+                          height: 80,
+                          fit: BoxFit.cover,
+                        ),
+                      )
+                    : const Icon(
+                        Icons.add_photo_alternate,
+                        size: 32,
+                        color: AppColor.primaryColor,
+                      ),
               ),
-              const SizedBox(width: 12),
-            ],
+            ),
+            const SizedBox(width: 12),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
