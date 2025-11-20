@@ -138,16 +138,13 @@ class VariantBloc extends Bloc<VariantEvent, VariantState> {
 
     List<Variant> updatedVariants;
     
-    // Check if any existing variants have the oldValue
     final hasVariantsWithOldValue = currentState.generatedVariants.any((variant) =>
         variant.options?.any((option) =>
             option.attributeId == event.attributeId && option.value == oldValue) ?? false);
     
-    // If oldValue is empty AND no variants have this oldValue, this is a new value -> generate new variants
     if ((oldValue == null || oldValue.isEmpty) && !hasVariantsWithOldValue && event.text.isNotEmpty) {
       updatedVariants = List<Variant>.from(currentState.generatedVariants);
       
-      // Generate new variants for this new value
       final newVariants = _generateVariantsForNewValue(
         attributeId: event.attributeId,
         newValue: event.text,
@@ -158,7 +155,6 @@ class VariantBloc extends Bloc<VariantEvent, VariantState> {
       
       updatedVariants.addAll(newVariants);
     } else {
-      // Update existing variants with the new value
       updatedVariants = currentState.generatedVariants.map((variant) {
         if (variant.options == null) return variant;
         
@@ -223,15 +219,12 @@ class VariantBloc extends Bloc<VariantEvent, VariantState> {
       newInputs[event.attributeId] = values;
     }
 
-    // Remove variants that have the removed value
     final updatedVariants = currentState.generatedVariants.where((variant) {
       if (variant.options == null) return true;
       
-      // Check if this variant has the removed value
       final hasRemovedValue = variant.options!.any((option) =>
           option.attributeId == event.attributeId && option.value == removedValue);
       
-      // Keep variant only if it doesn't have the removed value
       return !hasRemovedValue;
     }).toList();
 
@@ -310,7 +303,7 @@ class VariantBloc extends Bloc<VariantEvent, VariantState> {
       
       if (matchedExisting != null) {
         final preserved = newVariant.copyWith(
-          id: matchedExisting.id, // Preserve id to UPDATE instead of CREATE
+          id: matchedExisting.id,
           price: matchedExisting.price,
           amount: matchedExisting.amount,
           imageUrl: matchedExisting.imageUrl ?? newVariant.imageUrl,
@@ -386,7 +379,6 @@ class VariantBloc extends Bloc<VariantEvent, VariantState> {
     required Map<int, int> attributeSlots,
     required int productId,
   }) {
-    // Find which slot this attribute is in
     int? targetSlot;
     for (var entry in attributeSlots.entries) {
       if (entry.value == attributeId) {
@@ -397,11 +389,9 @@ class VariantBloc extends Bloc<VariantEvent, VariantState> {
     
     if (targetSlot == null) return [];
     
-    // Get the other slot
     final otherSlot = targetSlot == 1 ? 2 : 1;
     final otherAttrId = attributeSlots[otherSlot];
     
-    // If no other attribute, create single variant
     if (otherAttrId == null) {
       return [
         Variant(
@@ -416,7 +406,6 @@ class VariantBloc extends Bloc<VariantEvent, VariantState> {
       ];
     }
     
-    // Generate combinations with other attribute values
     final otherValues = attributeInputs[otherAttrId] ?? [];
     
     return otherValues.map((otherValue) {
@@ -569,7 +558,6 @@ class VariantBloc extends Bloc<VariantEvent, VariantState> {
       attributeNames: attributeNames,
       generatedVariants: generatedVariants,
     ));
-    
 
     emit(VariantState.success(
       attributeInputs: attributeInputs,
@@ -603,24 +591,17 @@ class VariantBloc extends Bloc<VariantEvent, VariantState> {
           final attrName = attr['name'] as String;
           attributeSlots[slot] = attrId;
           attributeNames[slot] = attrName;
-          print('🔍 DEBUG: Set attributeSlots[$slot] = $attrId ($attrName)');
           slot++;
           if (slot > 2) break;
         }
       }
-      
-      print('🔍 DEBUG: Final attributeSlots = $attributeSlots');
-      print('🔍 DEBUG: Restoring ${event.tempVariants.length} variants');
-      
+
       for (var variant in event.tempVariants) {
-        print('🔍 DEBUG: Variant options = ${variant.options}');
         if (variant.options != null) {
           for (var option in variant.options!) {
             final attrId = option.attributeId;
             final value = option.value;
-            
-            print('🔍 DEBUG: Processing option - attrId: $attrId, value: $value');
-            
+
             if (!attributeInputs.containsKey(attrId)) {
               attributeInputs[attrId] = [];
             }
@@ -629,7 +610,6 @@ class VariantBloc extends Bloc<VariantEvent, VariantState> {
             final valueExists = existingValues.any((input) => input.text == value);
             
             if (!valueExists) {
-              // Only create File for local paths, not network URLs
               File? imageFile;
               if (variant.imageUrl != null && 
                   variant.imageUrl!.isNotEmpty &&
@@ -641,13 +621,10 @@ class VariantBloc extends Bloc<VariantEvent, VariantState> {
                 text: value,
                 image: imageFile,
               ));
-              print('🔍 DEBUG: Added value "$value" to attrId $attrId');
             }
           }
         }
       }
-      
-      print('🔍 DEBUG: Final attributeInputs = ${attributeInputs.map((k, v) => MapEntry(k, v.map((i) => i.text).toList()))}');
 
       final List<Variant> variants = event.tempVariants.cast<Variant>();
       
@@ -792,12 +769,17 @@ class VariantBloc extends Bloc<VariantEvent, VariantState> {
       _SaveExistingVariants event,
       Emitter<VariantState> emit,
       ) async {
-    // Support both VariantLoaded (from restoreTempVariants) and VariantEditLoaded
     List<Variant> variants;
+    Map<int, List<AttributeValueInput>> attributeInputs = {};
+    Map<int, int> attributeSlots = {};
+    Map<int, String> attributeNames = {};
     
     if (state is VariantLoaded) {
       final currentState = state as VariantLoaded;
       variants = List<Variant>.from(currentState.generatedVariants);
+      attributeInputs = currentState.attributeInputs;
+      attributeSlots = currentState.attributeSlots;
+      attributeNames = currentState.attributeNames;
     } else if (state is VariantEditLoaded) {
       final currentState = state as VariantEditLoaded;
       variants = currentState.variants;
@@ -831,7 +813,12 @@ class VariantBloc extends Bloc<VariantEvent, VariantState> {
       return;
     }
 
-    emit(VariantState.loading());
+    emit(VariantState.loading(
+      attributeInputs: attributeInputs,
+      attributeSlots: attributeSlots,
+      attributeNames: attributeNames,
+      generatedVariants: variants,
+    ));
 
     try {
       final variantsWithUploadedImages = <Variant>[];

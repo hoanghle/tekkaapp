@@ -26,7 +26,6 @@ class EditProductVariantPage extends StatelessWidget {
     return BlocProvider(
       create: (context) {
         final bloc = VariantBloc();
-        // Restore temp variants to allow editing attributes and values
         if (tempInfo.tempVariants.isNotEmpty) {
           bloc.add(VariantEvent.restoreTempVariants(
             tempVariants: tempInfo.tempVariants,
@@ -64,21 +63,27 @@ class _EditProductVariantPageContent extends StatelessWidget {
       body: BlocConsumer<VariantBloc, VariantState>(
         listener: (context, state) {
           if (state is VariantLoading) {
-            // Show loading dialog
-            showDialog(
-              context: context,
-              barrierDismissible: false,
-              builder: (_) => const Center(
-                child: CircularProgressIndicator(
-                  color: AppColor.primaryColor,
+            ScaffoldMessenger.of(context).showSnackBar(
+              const SnackBar(
+                content: Row(
+                  children: [
+                    SizedBox(
+                      width: 20,
+                      height: 20,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                        valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+                      ),
+                    ),
+                    SizedBox(width: 12),
+                    Text('Đang cập nhật...'),
+                  ],
                 ),
+                duration: Duration(hours: 1),
               ),
             );
           } else {
-            // Close loading dialog if it's open
-            if (Navigator.canPop(context) && ModalRoute.of(context)?.isCurrent == false) {
-              Navigator.pop(context);
-            }
+            ScaffoldMessenger.of(context).hideCurrentSnackBar();
           }
           
           if (state is VariantLoaded && state.errorMessage != null) {
@@ -109,15 +114,15 @@ class _EditProductVariantPageContent extends StatelessWidget {
                     child: SingleChildScrollView(
                       physics: const BouncingScrollPhysics(),
                       padding: AppPadding.pageHorizontalPadding,
-                      child: state is VariantLoaded
+                      child: (state is VariantLoaded || state is VariantLoading)
                           ? _buildAttributeSelection(
                               context,
                               availableAttributes,
-                              state.attributeInputs,
-                              state.attributeSlots,
-                              state.attributeNames,
-                              state.generatedVariants,
-                              state.showVariantList,
+                              state is VariantLoaded ? state.attributeInputs : (state as VariantLoading).attributeInputs,
+                              state is VariantLoaded ? state.attributeSlots : (state as VariantLoading).attributeSlots,
+                              state is VariantLoaded ? state.attributeNames : (state as VariantLoading).attributeNames,
+                              state is VariantLoaded ? state.generatedVariants : (state as VariantLoading).generatedVariants,
+                              state is VariantLoaded ? state.showVariantList : false,
                             )
                           : _buildAttributeSelection(
                               context,
@@ -130,9 +135,9 @@ class _EditProductVariantPageContent extends StatelessWidget {
                             ),
                     ),
                   ),
-                  if (state is VariantLoaded &&
-                      state.generatedVariants.isNotEmpty &&
-                      state.showVariantList)
+                  if ((state is VariantLoaded || state is VariantLoading) &&
+                      ((state is VariantLoaded && state.generatedVariants.isNotEmpty && state.showVariantList) ||
+                       (state is VariantLoading && state.generatedVariants.isNotEmpty)))
                     Padding(
                       padding: const EdgeInsets.all(16),
                       child: Row(
@@ -141,7 +146,7 @@ class _EditProductVariantPageContent extends StatelessWidget {
                           MyButton(
                             width: screen.width * 0.4,
                             label: "Quay lại",
-                            onTap: () {
+                            onTap: state is VariantLoading ? null : () {
                               context.read<VariantBloc>().add(
                                     const VariantEvent.toggleVariantList(show: false),
                                   );
@@ -150,7 +155,7 @@ class _EditProductVariantPageContent extends StatelessWidget {
                           MyButton(
                             width: screen.width * 0.4,
                             label: "Cập nhật",
-                            onTap: () {
+                            onTap: state is VariantLoading ? null : () {
                               context.read<VariantBloc>().add(
                                     VariantEvent.saveExistingVariants(
                                         productId: productId),
@@ -259,7 +264,6 @@ class _EditProductVariantPageContent extends StatelessWidget {
     final selectedAttrInputs =
         selectedAttrId != null ? attributeInputs[selectedAttrId] ?? [] : [];
 
-    // Find attribute name
     final attributeName = availableAttributes
         .firstWhere(
           (attr) => attr["attribute_id"] == selectedAttrId,
@@ -293,7 +297,6 @@ class _EditProductVariantPageContent extends StatelessWidget {
                     context.read<VariantBloc>().add(
                           VariantEvent.addAttributeValue(attributeId: selectedAttrId),
                         );
-                    // Wait for state update
                     await Future.delayed(const Duration(milliseconds: 50));
                     final bloc = context.read<VariantBloc>();
                     final state = bloc.state;
@@ -493,8 +496,7 @@ class _EditProductVariantPageContent extends StatelessWidget {
   }
 
   Widget _buildVariantImage(String imageUrl) {
-    // Check if it's a local file path or network URL
-    if (imageUrl.startsWith('/') || 
+    if (imageUrl.startsWith('/') ||
         imageUrl.startsWith('file://') || 
         (!imageUrl.startsWith('http') && File(imageUrl).existsSync())) {
       return Image.file(
@@ -553,8 +555,7 @@ class _AttributeValueFieldState extends State<_AttributeValueField> {
   @override
   void didUpdateWidget(_AttributeValueField oldWidget) {
     super.didUpdateWidget(oldWidget);
-    // Update controller if initialValue changed (e.g., new value added from dialog)
-    if (oldWidget.initialValue != widget.initialValue && 
+    if (oldWidget.initialValue != widget.initialValue &&
         _controller.text != widget.initialValue) {
       _controller.text = widget.initialValue;
     }

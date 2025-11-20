@@ -7,7 +7,6 @@ import '../../../../../core/constants/ui_values.dart';
 import '../../../../../models/product/product_model.dart';
 import '../../../../../models/product/product_temp_info.dart';
 import '../../../../../widgets/my_app_bar.dart';
-import '../../../../../widgets/my_back_header.dart';
 import '../../../../../widgets/my_button.dart';
 import '../../../../../widgets/my_dropdown_button.dart';
 import '../../../../../widgets/my_text_field.dart';
@@ -261,18 +260,14 @@ class _EditProductPageState extends State<EditProductPage> {
                                         return;
                                       }
                                       List<Map<String, dynamic>> tempAttributes = [];
-                                      
-                                      print('🔍 EDIT PAGE: currentProduct.variants = ${currentProduct.variants}');
-                                      
+
                                       if (currentProduct.variants != null && currentProduct.variants!.isNotEmpty) {
                                         final Map<int, String> attrMap = {};
                                         for (var variant in currentProduct.variants!) {
-                                          print('🔍 EDIT PAGE: variant.options = ${variant.options}');
                                           if (variant.options != null) {
                                             for (var option in variant.options!) {
                                               if (option.attributeId != null && option.attribute?.name != null) {
                                                 attrMap[option.attributeId!] = option.attribute!.name!;
-                                                print('🔍 EDIT PAGE: Added attrId ${option.attributeId} = ${option.attribute!.name}');
                                               }
                                             }
                                           }
@@ -292,9 +287,7 @@ class _EditProductPageState extends State<EditProductPage> {
                                                 })
                                             .toList();
                                       }
-                                      
-                                      print('🔍 EDIT PAGE: Final tempAttributes = $tempAttributes');
-                                      
+
                                       final tempInfo = ProductTempInfo(
                                         productId: currentProduct.id,
                                         name: currentProduct.name ?? '',

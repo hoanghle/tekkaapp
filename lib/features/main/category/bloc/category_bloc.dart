@@ -1,15 +1,11 @@
 import 'dart:async';
-import 'dart:io';
 
-import 'package:bloc/bloc.dart';
-import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import '../../../../models/attribute/attribute_model.dart';
 import '../../../../models/category/category_model.dart';
 import '../../../../models/product/product_model.dart';
 import '../../../../models/product/product_temp_info.dart';
-import '../../../../models/variant_option/product_variant_temp_model.dart';
-import '../../../../models/variants/variant_model.dart';
 import '../../../../usecases/category_usecase.dart';
 
 part 'category_event.dart';

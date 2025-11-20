@@ -42,10 +42,8 @@ class CategoryUsecases {
       final Map<String, dynamic> data = json.decode(response.body);
 
       if (data["success"] == true) {
-        print("Create category success: ${data["message"]}");
         return data["data"]["id"];
       } else {
-        print("Error creating category: ${data["message"]}");
         return null;
       }
     } catch (e) {
@@ -74,10 +72,8 @@ class CategoryUsecases {
       final Map<String, dynamic> data = json.decode(response.body);
 
       if (data["success"] == true) {
-        print("Create full category success: ${data["message"]}");
         return data["data"]["id"];
       } else {
-        print("Error creating full category: ${data["message"]}");
         return null;
       }
     } catch (e) {
@@ -125,10 +121,8 @@ class CategoryUsecases {
       );
       final Map<String, dynamic> data = json.decode(response.body);
       if (data["success"] == true) {
-        print("Add attributes success: ${data["message"]}");
         return true;
       } else {
-        print("Add attributes failed: ${data["message"]}");
         return false;
       }
     } catch (e) {
@@ -201,7 +195,6 @@ class CategoryUsecases {
         body,
       );
       final data = json.decode(res.body);
-      print("addAttributesToProduct response: $data");
       return data["success"] == true;
     } catch (e) {
       print("Error addAttributesToProduct: $e");

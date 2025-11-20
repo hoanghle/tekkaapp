@@ -41,7 +41,6 @@ import '../../../features/main/category/bloc/category_bloc.dart';
 import '../../../features/main/category/category_page/add_attribute_to_category_page.dart';
 import '../../../features/main/category/category_page/create_category_page.dart';
 import '../../../features/main/home/bloc/home_bloc.dart';
-import '../../../features/main/product/presentation/product_detail_page.dart';
 import '../../../features/main/product/presentation/product_page.dart';
 import '../../../features/main/product/presentation/product_page/add_attribute_to_product_page.dart';
 import '../../../features/main/product/presentation/product_page/add_product_variant_page.dart';
@@ -60,7 +59,6 @@ import '../../../models/product/product_model.dart';
 import '../../../models/product/product_temp_info.dart';
 import '../../../features/main/product/bloc/product_bloc.dart';
 import '../../../models/cart/cart_item_model.dart';
-import '../../../features/main/order/bloc/order_bloc.dart';
 
 final categoryBloc = CategoryBloc()
   ..add(const CategoryEvent.getAllCategories());
