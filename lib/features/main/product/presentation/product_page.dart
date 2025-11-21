@@ -22,6 +22,7 @@ class ProductPage extends StatefulWidget {
 class _ProductPageState extends State<ProductPage> {
   final TextEditingController _searchController = TextEditingController();
   final ScrollController _categoryScrollController = ScrollController();
+  final ScrollController _productScrollController = ScrollController();
   Timer? _debounce;
 
   @override
@@ -30,6 +31,21 @@ class _ProductPageState extends State<ProductPage> {
     context
         .read<ProductBloc>()
         .add(const ProductEvent.getAllCategoriesAndProducts());
+    
+    _productScrollController.addListener(_onScroll);
+  }
+
+  void _onScroll() {
+    if (_isBottom) {
+      context.read<ProductBloc>().add(const ProductEvent.loadMoreProducts());
+    }
+  }
+
+  bool get _isBottom {
+    if (!_productScrollController.hasClients) return false;
+    final maxScroll = _productScrollController.position.maxScrollExtent;
+    final currentScroll = _productScrollController.offset;
+    return currentScroll >= (maxScroll * 0.9);
   }
 
   @override
@@ -37,6 +53,7 @@ class _ProductPageState extends State<ProductPage> {
     _debounce?.cancel();
     _searchController.dispose();
     _categoryScrollController.dispose();
+    _productScrollController.dispose();
     super.dispose();
   }
 
@@ -285,50 +302,141 @@ class _ProductPageState extends State<ProductPage> {
                           : const SizedBox(height: 12);
                     },
                   ),
-                const SizedBox(height: 8),
                 Padding(
                   padding: AppPadding.pageHorizontalPadding,
-                  child: MySearchField(
-                    hintText: 'Tìm kiếm sản phẩm...',
-                    controller: _searchController,
-                    onChanged: (query) {
-                      if (_debounce?.isActive ?? false) _debounce!.cancel();
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Expanded(
+                        child: MySearchField(
+                          hintText: 'Tìm kiếm sản phẩm...',
+                          controller: _searchController,
+                          margin: EdgeInsets.zero,
+                          onChanged: (query) {
+                            if (_debounce?.isActive ?? false) _debounce!.cancel();
 
-                      _debounce = Timer(const Duration(milliseconds: 500), () {
-                        final bloc = context.read<ProductBloc>();
-                        final currentState = bloc.state;
-                        final currentSelectedChildId =
-                            currentState.selectedChildId;
-                        final currentSelectedParentId =
-                            currentState.selectedParentId;
+                            _debounce = Timer(const Duration(milliseconds: 500), () {
+                              final bloc = context.read<ProductBloc>();
+                              final currentState = bloc.state;
+                              final currentSelectedChildId =
+                                  currentState.selectedChildId;
+                              final currentSelectedParentId =
+                                  currentState.selectedParentId;
 
-                        if (query.trim().isEmpty) {
-                          final currentCategoryId =
-                              currentSelectedChildId ?? currentSelectedParentId;
-                          if (currentCategoryId != null) {
-                            bloc.add(
-                              ProductEvent.getProductsByCategory(
-                                  currentCategoryId),
-                            );
-                          } else {
-                            bloc.add(
-                              const ProductEvent.getAllProducts(),
-                            );
-                          }
-                        } else {
-                          bloc.add(
-                            ProductEvent.searchProducts(
-                              query: query.trim(),
-                              categoryId: currentSelectedChildId ??
-                                  currentSelectedParentId ??
-                                  0,
+                              if (query.trim().isEmpty) {
+                                final currentCategoryId =
+                                    currentSelectedChildId ?? currentSelectedParentId;
+                                if (currentCategoryId != null) {
+                                  bloc.add(
+                                    ProductEvent.getProductsByCategory(
+                                        currentCategoryId),
+                                  );
+                                } else {
+                                  bloc.add(
+                                    const ProductEvent.getAllProducts(),
+                                  );
+                                }
+                              } else {
+                                bloc.add(
+                                  ProductEvent.searchProducts(
+                                    query: query.trim(),
+                                    categoryId: currentSelectedChildId ??
+                                        currentSelectedParentId ??
+                                        0,
+                                  ),
+                                );
+                              }
+                            });
+                          },
+                        ),
+                      ),
+                      const SizedBox(width: 15),
+                      BlocBuilder<ProductBloc, ProductState>(
+                        builder: (context, state) {
+                          final hasFilter = state.mapOrNull(
+                            loadedCategories: (s) =>
+                                s.currentPriceSort != null ||
+                                s.currentRatingSort != null ||
+                                s.currentIsNewest == true ||
+                                s.currentMinPrice != null ||
+                                s.currentMaxPrice != null,
+                          ) ?? false;
+
+                          return GestureDetector(
+                            onTap: () async {
+                              final currentState = context.read<ProductBloc>().state;
+                              
+                              final result = await context.pushNamed(
+                                'product-filter-page',
+                                extra: {
+                                  'priceSort': currentState.mapOrNull(
+                                    loadedCategories: (s) => s.currentPriceSort,
+                                  ),
+                                  'ratingSort': currentState.mapOrNull(
+                                    loadedCategories: (s) => s.currentRatingSort,
+                                  ),
+                                  'isNewest': currentState.mapOrNull(
+                                    loadedCategories: (s) => s.currentIsNewest,
+                                  ) ?? false,
+                                  'minPrice': currentState.mapOrNull(
+                                    loadedCategories: (s) => s.currentMinPrice,
+                                  ),
+                                  'maxPrice': currentState.mapOrNull(
+                                    loadedCategories: (s) => s.currentMaxPrice,
+                                  ),
+                                },
+                              );
+                              
+                              if (result != null && result is Map<String, dynamic>) {
+                                if (context.mounted) {
+                                  final categoryId = currentState.currentCategoryId;
+                                  
+                                  context.read<ProductBloc>().add(
+                                    ProductEvent.getAllProductsWithFilter(
+                                      categoryId: categoryId,
+                                      priceSort: result['priceSort'],
+                                      ratingSort: result['ratingSort'],
+                                      isNewest: result['isNewest'] ?? false,
+                                      minPrice: result['minPrice'],
+                                      maxPrice: result['maxPrice'],
+                                    ),
+                                  );
+                                }
+                              }
+                            },
+                            child: Container(
+                              height: 50,
+                              width: 50,
+                              decoration: BoxDecoration(
+                                color: hasFilter 
+                                    ? AppColor.primaryColor 
+                                    : AppColor.whiteColor,
+                                borderRadius: BorderRadius.circular(12),
+                                border: hasFilter 
+                                    ? null 
+                                    : Border.all(
+                                        color: AppColor.primaryColor,
+                                        width: 1.5,
+                                      ),
+                              ),
+                              child: Center(
+                                child: Image.asset(
+                                  AppString.filterWhiteIcon,
+                                  width: 24,
+                                  height: 24,
+                                  color: hasFilter 
+                                      ? AppColor.whiteColor 
+                                      : AppColor.primaryColor,
+                                ),
+                              ),
                             ),
                           );
-                        }
-                      });
-                    },
+                        },
+                      ),
+                    ],
                   ),
                 ),
+                const SizedBox(height: 12),
                 Expanded(
                   child: Stack(
                     children: [
@@ -343,6 +451,7 @@ class _ProductPageState extends State<ProductPage> {
                         }
 
                         return GridView.builder(
+                          controller: _productScrollController,
                           padding: const EdgeInsets.symmetric(
                               horizontal: 16, vertical: 4),
                           gridDelegate:
@@ -352,8 +461,18 @@ class _ProductPageState extends State<ProductPage> {
                             crossAxisSpacing: 12,
                             childAspectRatio: 0.56,
                           ),
-                          itemCount: products.length,
+                          itemCount: products.length + (state.isLoadingMore ? 1 : 0),
                           itemBuilder: (context, index) {
+                            if (index >= products.length) {
+                              return const Center(
+                                child: Padding(
+                                  padding: EdgeInsets.all(16.0),
+                                  child: CircularProgressIndicator(
+                                    color: AppColor.primaryColor,
+                                  ),
+                                ),
+                              );
+                            }
                             final product = products[index];
 
                             int displayPrice = product.price;

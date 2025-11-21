@@ -24,4 +24,7 @@ class AppString {
   static const String arrowDownSvg = "assets/svg/chevron-down.svg";
   static const String addIcon = "assets/svg/add.svg";
   static const String successIcon = "assets/images/success.png";
+  static const String filterWhiteIcon = "assets/images/filter_white_icon.png";
+  static const String filterPrimaryIcon = "assets/images/filter_primary_icon.png";
+
 }

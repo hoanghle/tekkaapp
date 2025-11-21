@@ -28,6 +28,8 @@ class ProductBloc extends Bloc<ProductEvent, ProductState> {
     on<_ConfirmDeselectAttribute>(_handleConfirmDeselectAttribute);
     on<_GetAttributesByCategory>(_handleGetAttributesByCategory);
     on<_GetAllProducts>(_handleGetAllProducts);
+    on<_GetAllProductsWithFilter>(_handleGetAllProductsWithFilter);
+    on<_LoadMoreProducts>(_handleLoadMoreProducts);
     on<_GetProductsByCategory>(_handleGetProductsByCategory);
     on<_GetProductById>(_handleGetProductById);
     on<_SearchProducts>(_handleSearchProducts);
@@ -216,7 +218,12 @@ class ProductBloc extends Bloc<ProductEvent, ProductState> {
     final oldSubCats = state.subCategories ?? [];
     final oldTempInfo = state.tempProductInfo;
 
-    final products = await _usecases.getAllProducts();
+    emit(ProductState.loading());
+
+    final products = await _usecases.getAllProductsPagination(
+      page: 1,
+      limit: 20,
+    );
 
     emit(ProductState.loadedCategories(
       categories: oldCategories,
@@ -224,8 +231,101 @@ class ProductBloc extends Bloc<ProductEvent, ProductState> {
       subCategories: oldSubCats,
       selectedParentId: null,
       selectedChildId: null,
+      currentCategoryId: null,
       products: products,
       tempProductInfo: oldTempInfo,
+      currentPage: 1,
+      hasMore: products.length >= 20,
+    ));
+  }
+
+  FutureOr<void> _handleGetAllProductsWithFilter(
+    _GetAllProductsWithFilter event,
+    Emitter<ProductState> emit,
+  ) async {
+    final oldCategories = state.categories ?? [];
+    final oldParentCats = state.parentCategories ?? [];
+    final oldSubCats = state.subCategories ?? [];
+    final oldTempInfo = state.tempProductInfo;
+    final oldSelectedParentId = state.selectedParentId;
+    final oldSelectedChildId = state.selectedChildId;
+
+    emit(ProductState.loading());
+
+    final products = await _usecases.getAllProductsPagination(
+      page: 1,
+      limit: 20,
+      categoryId: event.categoryId,
+      priceSort: event.priceSort,
+      ratingSort: event.ratingSort,
+      isNewest: event.isNewest,
+      minPrice: event.minPrice,
+      maxPrice: event.maxPrice,
+    );
+
+    emit(ProductState.loadedCategories(
+      categories: oldCategories,
+      parentCategories: oldParentCats,
+      subCategories: oldSubCats,
+      selectedParentId: oldSelectedParentId,
+      selectedChildId: oldSelectedChildId,
+      currentCategoryId: event.categoryId,
+      products: products,
+      tempProductInfo: oldTempInfo,
+      currentPage: 1,
+      hasMore: products.length >= 20,
+      currentPriceSort: event.priceSort,
+      currentRatingSort: event.ratingSort,
+      currentIsNewest: event.isNewest,
+      currentMinPrice: event.minPrice,
+      currentMaxPrice: event.maxPrice,
+    ));
+  }
+
+  FutureOr<void> _handleLoadMoreProducts(
+    _LoadMoreProducts event,
+    Emitter<ProductState> emit,
+  ) async {
+    if (state.isLoadingMore || !state.hasMore) return;
+
+    final currentProducts = state.products ?? [];
+    final currentPage = state.currentPage;
+    final categories = state.categories ?? [];
+    final parentCats = state.parentCategories ?? [];
+    final subCats = state.subCategories ?? [];
+    final selectedParentId = state.selectedParentId;
+    final selectedChildId = state.selectedChildId;
+    final tempInfo = state.tempProductInfo;
+
+    emit(ProductState.loadedCategories(
+      categories: categories,
+      parentCategories: parentCats,
+      subCategories: subCats,
+      selectedParentId: selectedParentId,
+      selectedChildId: selectedChildId,
+      products: currentProducts,
+      tempProductInfo: tempInfo,
+      currentPage: currentPage,
+      hasMore: state.hasMore,
+      isLoadingMore: true,
+    ));
+
+    final newProducts = await _usecases.getAllProductsPagination(
+      page: currentPage + 1,
+      limit: 20,
+    );
+
+    emit(ProductState.loadedCategories(
+      categories: categories,
+      parentCategories: parentCats,
+      subCategories: subCats,
+      selectedParentId: selectedParentId,
+      selectedChildId: selectedChildId,
+      products: [...currentProducts, ...newProducts],
+      tempProductInfo: tempInfo,
+      currentPage: currentPage + 1,
+      hasMore: newProducts.length >= 20,
+      isLoadingMore: false,
     ));
   }
 
@@ -1006,6 +1106,7 @@ class ProductBloc extends Bloc<ProductEvent, ProductState> {
           subCategories: oldSubCats,
           selectedParentId: childCategory.parentId,
           selectedChildId: event.categoryId,
+          currentCategoryId: event.categoryId,
           products: products,
           tempProductInfo: oldTempInfo,
         ));
@@ -1016,6 +1117,7 @@ class ProductBloc extends Bloc<ProductEvent, ProductState> {
           subCategories: oldSubCats,
           selectedParentId: event.categoryId,
           selectedChildId: null,
+          currentCategoryId: event.categoryId,
           products: products,
           tempProductInfo: oldTempInfo,
         ));

@@ -487,6 +487,12 @@ class CategoryUsecases {
     int page = 1,
     int limit = AppNumber.limitLoad,
     String search = "",
+    int? categoryId,
+    String? priceSort,
+    String? ratingSort,
+    bool? isNewest,
+    double? minPrice,
+    double? maxPrice,
   }) async {
     try {
       final Response response =
@@ -494,6 +500,12 @@ class CategoryUsecases {
         page: page,
         limit: limit,
         search: search,
+        categoryId: categoryId,
+        priceSort: priceSort,
+        ratingSort: ratingSort,
+        isNewest: isNewest,
+        minPrice: minPrice,
+        maxPrice: maxPrice,
       ));
       final Map<String, dynamic> data = json.decode(response.body);
       if (data["success"] == true) {
