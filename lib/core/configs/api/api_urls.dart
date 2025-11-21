@@ -45,8 +45,32 @@ class ApiUrls {
   Uri apiCreateVariantsBulk() => Uri.parse("$baseUrl/api/product-variants/bulk");
   Uri apiUpdateVariantsBulk() => Uri.parse("$baseUrl/api/product-variants/bulk-update");
   Uri apiUpdateActivityProduct(int productId) => Uri.parse("$baseUrl/api/product/update-product/$productId");
-  Uri apiGetProductsPagination({int limit = AppNumber.limitLoad, int page = 1, String search = "",})
-  => Uri.parse("$baseUrl/api/product/get-all-products-with-pagination?limit=$limit&page=$page&search=$search");
+  Uri apiGetProductsPagination({
+    int limit = AppNumber.limitLoad, 
+    int page = 1, 
+    String search = "",
+    int? categoryId,
+    String? priceSort,
+    String? ratingSort,
+    bool? isNewest,
+    double? minPrice,
+    double? maxPrice,
+  }) {
+    final queryParams = {
+      'limit': limit.toString(),
+      'page': page.toString(),
+      if (search.isNotEmpty) 'search': search,
+      if (categoryId != null) 'categoryId': categoryId.toString(),
+      if (priceSort != null) 'priceSort': priceSort,
+      if (ratingSort != null) 'ratingSort': ratingSort,
+      if (isNewest != null) 'isNewest': isNewest.toString(),
+      if (minPrice != null) 'minPrice': minPrice.toString(),
+      if (maxPrice != null) 'maxPrice': maxPrice.toString(),
+    };
+    
+    final uri = Uri.parse("$baseUrl/api/product/get-all-products-with-pagination");
+    return uri.replace(queryParameters: queryParams);
+  }
 
   // attribute
   Uri apiCreateAttribute() => Uri.parse("$baseUrl/api/attribute/create-attribute");

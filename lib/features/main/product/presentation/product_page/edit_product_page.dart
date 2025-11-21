@@ -78,50 +78,49 @@ class _EditProductPageState extends State<EditProductPage> {
       appBar: const MyAppBar(),
       body: BlocConsumer<ProductBloc, ProductState>(
         listener: (context, state) {
-          state.maybeWhen(
-            orElse: () {},
-            loadedCategories: (categories, parentCategories, subCats,
-                selectedParentId, selectedChildId, products, tempProductInfo) {
-              _cachedSubCategories = subCats;
-            },
-            productDetail: (product, specs, tempProductInfo, relatedProducts) {
-              _cachedProduct = product;
-              if (_isInitialLoad) {
-                _nameController.text = product.name;
-                _priceController.text = product.price.toString();
-                _amountController.text = product.amount.toString();
-                _discountController.text = product.discount.toString();
-                _descController.text = product.description ?? '';
-                _selectedCategoryId.value = product.categoryId;
-                _isInitialLoad = false;
-              }
-            },
-            error: (message, tempProductInfo) {
+          if (state is LoadedCategories) {
+            _cachedSubCategories = state.subCategories;
+          }
+          
+          if (state is ProductDetail) {
+            _cachedProduct = state.product;
+            if (_isInitialLoad) {
+              _nameController.text = state.product.name;
+              _priceController.text = state.product.price.toString();
+              _amountController.text = state.product.amount.toString();
+              _discountController.text = state.product.discount.toString();
+              _descController.text = state.product.description ?? '';
+              _selectedCategoryId.value = state.product.categoryId;
+              _isInitialLoad = false;
+            }
+          }
+          
+          if (state is Error) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                content: Text(state.message),
+                backgroundColor: Colors.red,
+              ),
+            );
+          }
+          
+          if (state is Success) {
+            if (state.message.contains("Cập nhật")) {
               ScaffoldMessenger.of(context).showSnackBar(
                 SnackBar(
-                  content: Text(message),
-                  backgroundColor: Colors.red,
+                  content: Text(state.message),
+                  backgroundColor: Colors.green,
+                  duration: const Duration(seconds: 2),
                 ),
               );
-            },
-            success: (message, tempProductInfo, products) {
-              if (message.contains("Cập nhật")) {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(
-                    content: Text(message),
-                    backgroundColor: Colors.green,
-                    duration: const Duration(seconds: 2),
-                  ),
-                );
 
-                Future.delayed(const Duration(seconds: 1), () {
-                  if (context.mounted) {
-                    context.pop();
-                  }
-                });
-              }
-            },
-          );
+              Future.delayed(const Duration(seconds: 1), () {
+                if (context.mounted) {
+                  context.pop();
+                }
+              });
+            }
+          }
         },
         builder: (context, state) {
           final bloc = context.read<ProductBloc>();

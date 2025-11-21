@@ -32,4 +32,7 @@ class AppString {
   static const String copyIcon = "assets/images/copy_icon.png";
   static const String checkSuccessIcon = "assets/images/checkmark_icon.png";
   static const String loadingGif = "assets/images/loading_gif.gif";
+  static const String filterWhiteIcon = "assets/images/filter_white_icon.png";
+  static const String filterPrimaryIcon = "assets/images/filter_primary_icon.png";
+
 }

@@ -51,6 +51,7 @@ import '../../../features/main/product/presentation/product_page/create_product_
 import '../../../features/main/product/presentation/product_page/edit_attribute_to_product_page.dart';
 import '../../../features/main/product/presentation/product_page/edit_product_page.dart';
 import '../../../features/main/product/presentation/product_page/edit_variant_page.dart';
+import '../../../features/main/product/presentation/product_page/product_filter_page.dart';
 import '../../../features/main/product/presentation/product_page/product_manager_page.dart';
 import '../../../features/main/order/order_page.dart';
 import '../../../features/main/order/checkout_page.dart';
@@ -145,6 +146,20 @@ final GoRouter routers = GoRouter(
           create: (_) =>
               ProductBloc()..add(const ProductEvent.getAllCategories()),
           child: EditProductPage(productId: productId),
+        );
+      },
+    ),
+    GoRoute(
+      path: '/product-filter',
+      name: 'product-filter-page',
+      builder: (context, state) {
+        final extra = state.extra as Map<String, dynamic>?;
+        return ProductFilterPage(
+          initialPriceSort: extra?['priceSort'],
+          initialRatingSort: extra?['ratingSort'],
+          initialIsNewest: extra?['isNewest'] ?? false,
+          initialMinPrice: extra?['minPrice'],
+          initialMaxPrice: extra?['maxPrice'],
         );
       },
     ),
