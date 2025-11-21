@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../../core/constants/strings.dart';
 import '../../../../../core/constants/ui_values.dart';
 import '../../../../../widgets/my_app_bar.dart';
+import '../../../../../widgets/compact_sort_option.dart';
 
 class ProductFilterPage extends StatefulWidget {
   final String? initialPriceSort;
@@ -88,7 +88,7 @@ class _ProductFilterPageState extends State<ProductFilterPage> {
                   Row(
                     children: [
                       Expanded(
-                        child: _buildCompactSortOption(
+                        child: CompactSortOption(
                           svgIcon: AppString.arrowDownSvg,
                           value: 'price_asc',
                           title: 'Thấp đến cao',
@@ -102,7 +102,7 @@ class _ProductFilterPageState extends State<ProductFilterPage> {
                       ),
                       const SizedBox(width: 12),
                       Expanded(
-                        child: _buildCompactSortOption(
+                        child: CompactSortOption(
                           svgIcon: AppString.arrowUpSvg,
                           value: 'price_desc',
                           title: 'Cao đến thấp',
@@ -130,7 +130,7 @@ class _ProductFilterPageState extends State<ProductFilterPage> {
                   Row(
                     children: [
                       Expanded(
-                        child: _buildCompactSortOption(
+                        child: CompactSortOption(
                           icon: Icons.star_outline_rounded,
                           iconColor: Colors.amber,
                           value: 'rating_asc',
@@ -145,7 +145,7 @@ class _ProductFilterPageState extends State<ProductFilterPage> {
                       ),
                       const SizedBox(width: 12),
                       Expanded(
-                        child: _buildCompactSortOption(
+                        child: CompactSortOption(
                           icon: Icons.star_rounded,
                           iconColor: Colors.amber,
                           value: 'rating_desc',
@@ -173,7 +173,7 @@ class _ProductFilterPageState extends State<ProductFilterPage> {
                   Row(
                     children: [
                       Expanded(
-                        child: _buildCompactSortOption(
+                        child: CompactSortOption(
                           icon: Icons.fiber_new_rounded,
                           value: 'newest',
                           title: 'Mới nhất',
@@ -399,67 +399,6 @@ class _ProductFilterPageState extends State<ProductFilterPage> {
           ),
           const SizedBox(height: 10)
         ],
-      ),
-    );
-  }
-
-  Widget _buildCompactSortOption({
-    IconData? icon,
-    String? svgIcon,
-    Color? iconColor,
-    required String value,
-    required String title,
-    required bool isSelected,
-    required VoidCallback onTap,
-  }) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
-        decoration: BoxDecoration(
-          color: isSelected ? AppColor.primaryColor : AppColor.whiteColor,
-          borderRadius: BorderRadius.circular(8),
-          border: Border.all(
-            color: isSelected ? AppColor.primaryColor : AppColor.greyBorderColor,
-            width: 1.5,
-          ),
-        ),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            if (svgIcon != null) ...[
-              SvgPicture.asset(
-                svgIcon,
-                width: 18,
-                height: 18,
-                colorFilter: ColorFilter.mode(
-                  isSelected 
-                      ? AppColor.whiteColor 
-                      : (iconColor ?? AppColor.blackColor.withOpacity(0.7)),
-                  BlendMode.srcIn,
-                ),
-              ),
-              const SizedBox(width: 8),
-            ] else if (icon != null) ...[
-              Icon(
-                icon,
-                size: 18,
-                color: isSelected 
-                    ? AppColor.whiteColor 
-                    : (iconColor ?? AppColor.blackColor.withOpacity(0.7)),
-              ),
-              const SizedBox(width: 8),
-            ],
-            Text(
-              title,
-              style: AppTextStyle.montStyle.copyWith(
-                fontSize: 14,
-                color: isSelected ? AppColor.whiteColor : AppColor.blackColor,
-                fontWeight: isSelected ? FontWeight.w600 : FontWeight.normal,
-              ),
-            ),
-          ],
-        ),
       ),
     );
   }
