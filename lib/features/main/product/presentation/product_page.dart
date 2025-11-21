@@ -5,6 +5,7 @@ import 'package:flutter_svg/svg.dart';
 import 'package:go_router/go_router.dart';
 import 'package:tekka_flutter_project/core/services/session_data.dart';
 import 'package:tekka_flutter_project/models/role/user_role.dart';
+import 'package:tekka_flutter_project/widgets/my_icon_button.dart';
 import '../../../../core/constants/strings.dart';
 import '../../../../core/constants/ui_values.dart';
 import '../../../../models/category/category_model.dart';
@@ -31,7 +32,7 @@ class _ProductPageState extends State<ProductPage> {
     context
         .read<ProductBloc>()
         .add(const ProductEvent.getAllCategoriesAndProducts());
-    
+
     _productScrollController.addListener(_onScroll);
   }
 
@@ -159,13 +160,34 @@ class _ProductPageState extends State<ProductPage> {
                 const SizedBox(height: 8),
                 Padding(
                   padding: AppPadding.pageHorizontalPadding,
-                  child: Text(
-                    "Danh mục sản phẩm".toUpperCase(),
-                    style: AppTextStyle.montStyle.copyWith(
-                      fontSize: 22,
-                      fontWeight: FontWeight.bold,
-                      color: AppColor.blackColor,
-                    ),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text(
+                        "Danh mục sản phẩm".toUpperCase(),
+                        style: AppTextStyle.montStyle.copyWith(
+                          fontSize: 22,
+                          fontWeight: FontWeight.bold,
+                          color: AppColor.blackColor,
+                        ),
+                      ),
+                      Visibility(
+                        visible: SessionData.mine != null &&
+                            SessionData.mine!.role == UserRole.customer,
+                        child: MyIconButton(
+                          iconUrl: AppString.aiSparkleIcon,
+                          size: 32,
+                          onTap: () {
+                            final List<Category> categories =
+                                allCategories.sublist(1, allCategories.length);
+                            context.pushNamed(
+                              'ai-compare-selection-page',
+                              extra: categories,
+                            );
+                          },
+                        ),
+                      ),
+                    ],
                   ),
                 ),
                 const SizedBox(height: 24),
@@ -305,7 +327,8 @@ class _ProductPageState extends State<ProductPage> {
                 Padding(
                   padding: AppPadding.pageHorizontalPadding,
                   child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       Expanded(
                         child: MySearchField(
@@ -313,9 +336,11 @@ class _ProductPageState extends State<ProductPage> {
                           controller: _searchController,
                           margin: EdgeInsets.zero,
                           onChanged: (query) {
-                            if (_debounce?.isActive ?? false) _debounce!.cancel();
+                            if (_debounce?.isActive ?? false)
+                              _debounce!.cancel();
 
-                            _debounce = Timer(const Duration(milliseconds: 500), () {
+                            _debounce =
+                                Timer(const Duration(milliseconds: 500), () {
                               final bloc = context.read<ProductBloc>();
                               final currentState = bloc.state;
                               final currentSelectedChildId =
@@ -325,7 +350,8 @@ class _ProductPageState extends State<ProductPage> {
 
                               if (query.trim().isEmpty) {
                                 final currentCategoryId =
-                                    currentSelectedChildId ?? currentSelectedParentId;
+                                    currentSelectedChildId ??
+                                        currentSelectedParentId;
                                 if (currentCategoryId != null) {
                                   bloc.add(
                                     ProductEvent.getProductsByCategory(
@@ -354,18 +380,20 @@ class _ProductPageState extends State<ProductPage> {
                       BlocBuilder<ProductBloc, ProductState>(
                         builder: (context, state) {
                           final hasFilter = state.mapOrNull(
-                            loadedCategories: (s) =>
-                                s.currentPriceSort != null ||
-                                s.currentRatingSort != null ||
-                                s.currentIsNewest == true ||
-                                s.currentMinPrice != null ||
-                                s.currentMaxPrice != null,
-                          ) ?? false;
+                                loadedCategories: (s) =>
+                                    s.currentPriceSort != null ||
+                                    s.currentRatingSort != null ||
+                                    s.currentIsNewest == true ||
+                                    s.currentMinPrice != null ||
+                                    s.currentMaxPrice != null,
+                              ) ??
+                              false;
 
                           return GestureDetector(
                             onTap: () async {
-                              final currentState = context.read<ProductBloc>().state;
-                              
+                              final currentState =
+                                  context.read<ProductBloc>().state;
+
                               final result = await context.pushNamed(
                                 'product-filter-page',
                                 extra: {
@@ -373,11 +401,14 @@ class _ProductPageState extends State<ProductPage> {
                                     loadedCategories: (s) => s.currentPriceSort,
                                   ),
                                   'ratingSort': currentState.mapOrNull(
-                                    loadedCategories: (s) => s.currentRatingSort,
+                                    loadedCategories: (s) =>
+                                        s.currentRatingSort,
                                   ),
                                   'isNewest': currentState.mapOrNull(
-                                    loadedCategories: (s) => s.currentIsNewest,
-                                  ) ?? false,
+                                        loadedCategories: (s) =>
+                                            s.currentIsNewest,
+                                      ) ??
+                                      false,
                                   'minPrice': currentState.mapOrNull(
                                     loadedCategories: (s) => s.currentMinPrice,
                                   ),
@@ -386,34 +417,36 @@ class _ProductPageState extends State<ProductPage> {
                                   ),
                                 },
                               );
-                              
-                              if (result != null && result is Map<String, dynamic>) {
+
+                              if (result != null &&
+                                  result is Map<String, dynamic>) {
                                 if (context.mounted) {
-                                  final categoryId = currentState.currentCategoryId;
-                                  
+                                  final categoryId =
+                                      currentState.currentCategoryId;
+
                                   context.read<ProductBloc>().add(
-                                    ProductEvent.getAllProductsWithFilter(
-                                      categoryId: categoryId,
-                                      priceSort: result['priceSort'],
-                                      ratingSort: result['ratingSort'],
-                                      isNewest: result['isNewest'] ?? false,
-                                      minPrice: result['minPrice'],
-                                      maxPrice: result['maxPrice'],
-                                    ),
-                                  );
+                                        ProductEvent.getAllProductsWithFilter(
+                                          categoryId: categoryId,
+                                          priceSort: result['priceSort'],
+                                          ratingSort: result['ratingSort'],
+                                          isNewest: result['isNewest'] ?? false,
+                                          minPrice: result['minPrice'],
+                                          maxPrice: result['maxPrice'],
+                                        ),
+                                      );
                                 }
                               }
                             },
                             child: Container(
-                              height: 50,
-                              width: 50,
+                              height: 40,
+                              width: 40,
                               decoration: BoxDecoration(
-                                color: hasFilter 
-                                    ? AppColor.primaryColor 
+                                color: hasFilter
+                                    ? AppColor.primaryColor
                                     : AppColor.whiteColor,
                                 borderRadius: BorderRadius.circular(12),
-                                border: hasFilter 
-                                    ? null 
+                                border: hasFilter
+                                    ? null
                                     : Border.all(
                                         color: AppColor.primaryColor,
                                         width: 1.5,
@@ -422,10 +455,10 @@ class _ProductPageState extends State<ProductPage> {
                               child: Center(
                                 child: Image.asset(
                                   AppString.filterWhiteIcon,
-                                  width: 24,
-                                  height: 24,
-                                  color: hasFilter 
-                                      ? AppColor.whiteColor 
+                                  width: 20,
+                                  height: 20,
+                                  color: hasFilter
+                                      ? AppColor.whiteColor
                                       : AppColor.primaryColor,
                                 ),
                               ),
@@ -461,7 +494,8 @@ class _ProductPageState extends State<ProductPage> {
                             crossAxisSpacing: 12,
                             childAspectRatio: 0.56,
                           ),
-                          itemCount: products.length + (state.isLoadingMore ? 1 : 0),
+                          itemCount:
+                              products.length + (state.isLoadingMore ? 1 : 0),
                           itemBuilder: (context, index) {
                             if (index >= products.length) {
                               return const Center(

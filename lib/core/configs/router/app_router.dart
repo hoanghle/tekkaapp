@@ -2,8 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:tekka_flutter_project/core/services/session_data.dart';
-import 'package:tekka_flutter_project/features/ai_chat/ai_chat_bot_screen.dart';
-import 'package:tekka_flutter_project/features/ai_chat/bloc/ai_agent_bloc.dart';
+import 'package:tekka_flutter_project/features/ai/ai_chat/ai_chat_bot_screen.dart';
+import 'package:tekka_flutter_project/features/ai/ai_compare/ai_compare_page.dart';
+import 'package:tekka_flutter_project/features/ai/ai_compare/ai_compare_selection_page.dart';
+import 'package:tekka_flutter_project/features/ai/ai_chat/bloc/ai_agent_bloc.dart';
 
 import 'package:tekka_flutter_project/features/authentication/forget_password/forget_password_page.dart';
 import 'package:tekka_flutter_project/features/authentication/login/login_page.dart';
@@ -33,6 +35,7 @@ import 'package:tekka_flutter_project/features/person/presentation/support_page.
 import 'package:tekka_flutter_project/features/person/presentation/voucher/detail_voucher_page.dart';
 import 'package:tekka_flutter_project/features/person/presentation/voucher/voucher_page.dart';
 import 'package:tekka_flutter_project/features/splash/splash_page.dart';
+import 'package:tekka_flutter_project/models/category/category_model.dart';
 import 'package:tekka_flutter_project/models/role/user_role.dart';
 import 'package:tekka_flutter_project/models/user/user_model.dart';
 import 'package:tekka_flutter_project/models/voucher/voucher.dart';
@@ -67,8 +70,7 @@ import '../../../models/cart/cart_item_model.dart';
 final categoryBloc = CategoryBloc()
   ..add(const CategoryEvent.getAllCategories());
 
-final productBloc = ProductBloc()
-  ..add(const ProductEvent.getAllCategories());
+final productBloc = ProductBloc()..add(const ProductEvent.getAllCategories());
 
 final cartBloc = CartBloc();
 
@@ -132,8 +134,7 @@ final GoRouter routers = GoRouter(
       path: '/product-manager',
       name: 'product-manager-page',
       builder: (context, state) => BlocProvider(
-        create: (_) =>
-            ProductBloc()..add(const ProductEvent.getAllProducts()),
+        create: (_) => ProductBloc()..add(const ProductEvent.getAllProducts()),
         child: const ProductManagerPage(),
       ),
     ),
@@ -296,8 +297,9 @@ final GoRouter routers = GoRouter(
             .uri
             .toString();
         final showFab = (location.startsWith('/home') ||
-            location.startsWith('/product') ||
-            location.startsWith('/product-detail')) && SessionData.mine != null; // user must login to use chat bot
+                location.startsWith('/product') ||
+                location.startsWith('/product-detail')) &&
+            SessionData.mine != null; // user must login to use chat bot
         final size = MediaQuery.of(context).size;
         return BlocProvider.value(
           value: cartBloc,
@@ -541,6 +543,21 @@ final GoRouter routers = GoRouter(
             ..add(const AttributeManagementEvent.started()),
           child: const AttributeManagementPage(),
         );
+      },
+    ),
+    GoRoute(
+      name: 'ai-compare-selection-page',
+      path: '/ai-compare-selection',
+      builder: (context, state) {
+        final categories = state.extra as List<Category>;
+        return AiCompareSelectionPage(categories: categories);
+      },
+    ),
+    GoRoute(
+      name: 'ai-compare-page',
+      path: '/ai-compare',
+      builder: (context, state) {
+        return CompareScreen();
       },
     ),
   ],

@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:tekka_flutter_project/core/constants/strings.dart';
 import 'package:tekka_flutter_project/core/constants/ui_values.dart';
-import 'package:tekka_flutter_project/features/ai_chat/bloc/ai_agent_bloc.dart';
+import 'package:tekka_flutter_project/features/ai/ai_chat/bloc/ai_agent_bloc.dart';
 import 'package:tekka_flutter_project/widgets/chat_bubble.dart';
 import 'package:tekka_flutter_project/widgets/my_icon_button.dart';
 

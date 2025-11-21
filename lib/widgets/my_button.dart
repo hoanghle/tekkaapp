@@ -23,27 +23,24 @@ class MyButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
-      onTap: () {
-        if (!isDisabled) {
-          onTap?.call();
-        }
-      },
+      onTap: isDisabled ? null : onTap,
       child: Container(
-          width: width,
-          height: height,
-          decoration: BoxDecoration(
-            color: isDisabled ? AppColor.disableColor : buttonColor,
-            borderRadius: AppBoxDecoration.buttonBorderRadius,
-          ),
-          child: Center(
-            child: Text(
-              label,
-              style: AppTextStyle.montStyle.copyWith(
-                color: textColor,
-                fontWeight: FontWeight.w600,
-              ),
+        width: width,
+        height: height,
+        decoration: BoxDecoration(
+          color: isDisabled ? AppColor.disableColor : buttonColor,
+          borderRadius: AppBoxDecoration.buttonBorderRadius,
+        ),
+        child: Center(
+          child: Text(
+            label,
+            style: AppTextStyle.montStyle.copyWith(
+              color: textColor,
+              fontWeight: FontWeight.w600,
             ),
-          )),
+          ),
+        ),
+      ),
     );
   }
 }

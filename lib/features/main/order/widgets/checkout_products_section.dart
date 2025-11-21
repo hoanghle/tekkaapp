@@ -118,7 +118,7 @@ class _CheckoutProductsSectionState extends State<CheckoutProductsSection> {
           height: 80,
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(8),
-            color: AppColor.greyContentColor,
+            color: AppColor.greyD9Color,
           ),
           child: item.product?.imageUrl != null &&
                   item.product!.imageUrl!.isNotEmpty

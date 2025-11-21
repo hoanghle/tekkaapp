@@ -30,6 +30,7 @@ class ApiUrls {
   Uri apiGetAttributesByCategory(int categoryId) => Uri.parse("$baseUrl/api/category-attributes/$categoryId");
   Uri apiUploadImage() => Uri.parse("$baseUrl/api/upload/upload-image/");
   Uri apiUpdateCategory(int id) => Uri.parse("$baseUrl/api/category/update-category/$id");
+  Uri apiGetSubCategories(int id) => Uri.parse("$baseUrl/api/category/get-sub-categories/$id");
 
   //product
   Uri apiGetAllProducts() => Uri.parse("$baseUrl/api/product/get-all-products");

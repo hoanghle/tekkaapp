@@ -556,4 +556,20 @@ class CategoryUsecases {
       rethrow;
     }
   }
+
+  Future<List<Category>> getSubCategories(int categoryId) async {
+    try {
+      final Response response = await ApiService().get(ApiUrls().apiGetSubCategories(categoryId));
+      final Map<String, dynamic> data = json.decode(response.body);
+      if (data["success"] == true) {
+        final List<dynamic> list = data["data"];
+        return list.map((e) => Category.fromJson(e)).toList();
+      } else {
+        return [];
+      }
+    } catch (e) {
+      print("Error at getSubCategories usecase: $e");
+      rethrow;
+    }
+  }
 }

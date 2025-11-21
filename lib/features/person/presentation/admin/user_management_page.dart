@@ -74,7 +74,7 @@ class _UserManagementPageState extends State<UserManagementPage> {
                                     style: AppTextStyle.contentStyle.copyWith(
                                       color: user.isActive == 1
                                           ? AppColor.blackColor
-                                          : AppColor.greyContentColor,
+                                          : AppColor.greyD9Color,
                                     ),
                                   ),
                                   const SizedBox(height: 4),
@@ -83,7 +83,7 @@ class _UserManagementPageState extends State<UserManagementPage> {
                                     style: AppTextStyle.contentStyle.copyWith(
                                       color: user.isActive == 1
                                           ? AppColor.blackColor
-                                          : AppColor.greyContentColor,
+                                          : AppColor.greyD9Color,
                                     ),
                                   ),
                                 ],
