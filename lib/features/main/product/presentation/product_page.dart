@@ -48,105 +48,6 @@ class _ProductPageState extends State<ProductPage> {
     return currentScroll >= (maxScroll * 0.9);
   }
 
-  void _showSortOptions(BuildContext context) {
-    showModalBottomSheet(
-      context: context,
-      backgroundColor: AppColor.whiteColor,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-      ),
-      builder: (context) => Padding(
-        padding: const EdgeInsets.all(20),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              'Sắp xếp theo',
-              style: AppTextStyle.montStyle.copyWith(
-                fontSize: 18,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-            const SizedBox(height: 16),
-            _buildSortOption(
-              context,
-              icon: Icons.trending_down,
-              title: 'Giá: Thấp đến cao',
-              onTap: () {
-                Navigator.pop(context);
-                // TODO: Sort by price ascending
-              },
-            ),
-            _buildSortOption(
-              context,
-              icon: Icons.trending_up,
-              title: 'Giá: Cao đến thấp',
-              onTap: () {
-                Navigator.pop(context);
-                // TODO: Sort by price descending
-              },
-            ),
-            _buildSortOption(
-              context,
-              icon: Icons.star,
-              title: 'Đánh giá cao nhất',
-              onTap: () {
-                Navigator.pop(context);
-                // TODO: Sort by rating
-              },
-            ),
-            _buildSortOption(
-              context,
-              icon: Icons.shopping_cart,
-              title: 'Bán chạy nhất',
-              onTap: () {
-                Navigator.pop(context);
-                // TODO: Sort by best selling
-              },
-            ),
-            _buildSortOption(
-              context,
-              icon: Icons.new_releases,
-              title: 'Mới nhất',
-              onTap: () {
-                Navigator.pop(context);
-                // TODO: Sort by newest
-              },
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildSortOption(
-    BuildContext context, {
-    required IconData icon,
-    required String title,
-    required VoidCallback onTap,
-  }) {
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(12),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
-        child: Row(
-          children: [
-            Icon(icon, color: AppColor.primaryColor, size: 24),
-            const SizedBox(width: 16),
-            Text(
-              title,
-              style: AppTextStyle.montStyle.copyWith(
-                fontSize: 16,
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
   @override
   void dispose() {
     _debounce?.cancel();
@@ -401,15 +302,16 @@ class _ProductPageState extends State<ProductPage> {
                           : const SizedBox(height: 12);
                     },
                   ),
-                const SizedBox(height: 8),
                 Padding(
                   padding: AppPadding.pageHorizontalPadding,
                   child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Expanded(
                         child: MySearchField(
                           hintText: 'Tìm kiếm sản phẩm...',
                           controller: _searchController,
+                          margin: EdgeInsets.zero,
                           onChanged: (query) {
                             if (_debounce?.isActive ?? false) _debounce!.cancel();
 
@@ -448,25 +350,93 @@ class _ProductPageState extends State<ProductPage> {
                           },
                         ),
                       ),
-                      const SizedBox(width: 12),
-                      Container(
-                        height: 48,
-                        width: 48,
-                        decoration: BoxDecoration(
-                          color: AppColor.primaryColor,
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        child: IconButton(
-                          icon: const Icon(
-                            Icons.sort,
-                            color: AppColor.whiteColor,
-                          ),
-                          onPressed: () => _showSortOptions(context),
-                        ),
+                      const SizedBox(width: 15),
+                      BlocBuilder<ProductBloc, ProductState>(
+                        builder: (context, state) {
+                          final hasFilter = state.mapOrNull(
+                            loadedCategories: (s) =>
+                                s.currentPriceSort != null ||
+                                s.currentRatingSort != null ||
+                                s.currentIsNewest == true ||
+                                s.currentMinPrice != null ||
+                                s.currentMaxPrice != null,
+                          ) ?? false;
+
+                          return GestureDetector(
+                            onTap: () async {
+                              final currentState = context.read<ProductBloc>().state;
+                              
+                              final result = await context.pushNamed(
+                                'product-filter-page',
+                                extra: {
+                                  'priceSort': currentState.mapOrNull(
+                                    loadedCategories: (s) => s.currentPriceSort,
+                                  ),
+                                  'ratingSort': currentState.mapOrNull(
+                                    loadedCategories: (s) => s.currentRatingSort,
+                                  ),
+                                  'isNewest': currentState.mapOrNull(
+                                    loadedCategories: (s) => s.currentIsNewest,
+                                  ) ?? false,
+                                  'minPrice': currentState.mapOrNull(
+                                    loadedCategories: (s) => s.currentMinPrice,
+                                  ),
+                                  'maxPrice': currentState.mapOrNull(
+                                    loadedCategories: (s) => s.currentMaxPrice,
+                                  ),
+                                },
+                              );
+                              
+                              if (result != null && result is Map<String, dynamic>) {
+                                if (context.mounted) {
+                                  final categoryId = currentState.currentCategoryId;
+                                  
+                                  context.read<ProductBloc>().add(
+                                    ProductEvent.getAllProductsWithFilter(
+                                      categoryId: categoryId,
+                                      priceSort: result['priceSort'],
+                                      ratingSort: result['ratingSort'],
+                                      isNewest: result['isNewest'] ?? false,
+                                      minPrice: result['minPrice'],
+                                      maxPrice: result['maxPrice'],
+                                    ),
+                                  );
+                                }
+                              }
+                            },
+                            child: Container(
+                              height: 50,
+                              width: 50,
+                              decoration: BoxDecoration(
+                                color: hasFilter 
+                                    ? AppColor.primaryColor 
+                                    : AppColor.whiteColor,
+                                borderRadius: BorderRadius.circular(12),
+                                border: hasFilter 
+                                    ? null 
+                                    : Border.all(
+                                        color: AppColor.primaryColor,
+                                        width: 1.5,
+                                      ),
+                              ),
+                              child: Center(
+                                child: Image.asset(
+                                  AppString.filterWhiteIcon,
+                                  width: 24,
+                                  height: 24,
+                                  color: hasFilter 
+                                      ? AppColor.whiteColor 
+                                      : AppColor.primaryColor,
+                                ),
+                              ),
+                            ),
+                          );
+                        },
                       ),
                     ],
                   ),
                 ),
+                const SizedBox(height: 12),
                 Expanded(
                   child: Stack(
                     children: [

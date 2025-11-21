@@ -26,11 +26,17 @@ class ProductState with _$ProductState {
     @Default([]) List<Category> subCategories,
     int? selectedParentId,
     int? selectedChildId,
+    int? currentCategoryId,
     @Default([]) List<Product> products,
     ProductTempInfo? tempProductInfo,
     @Default(1) int currentPage,
     @Default(true) bool hasMore,
     @Default(false) bool isLoadingMore,
+    String? currentPriceSort,
+    String? currentRatingSort,
+    bool? currentIsNewest,
+    double? currentMinPrice,
+    double? currentMaxPrice,
   }) = LoadedCategories;
 
   const factory ProductState.loadedProducts({
@@ -193,5 +199,9 @@ class ProductState with _$ProductState {
     productDetail: (state) => state.tempProductInfo,
     success: (state) => state.tempProductInfo,
     error: (state) => state.tempProductInfo,
+  );
+
+  int? get currentCategoryId => mapOrNull(
+    loadedCategories: (state) => state.currentCategoryId,
   );
 }

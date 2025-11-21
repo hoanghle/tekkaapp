@@ -94,6 +94,14 @@ class ProductEvent with _$ProductEvent {
   }) = _UpdateVariantsBulk;
   const factory ProductEvent.deleteProduct(int id) = _DeleteProduct;
   const factory ProductEvent.getAllProducts() = _GetAllProducts;
+  const factory ProductEvent.getAllProductsWithFilter({
+    int? categoryId,
+    String? priceSort,
+    String? ratingSort,
+    required bool isNewest,
+    double? minPrice,
+    double? maxPrice,
+  }) = _GetAllProductsWithFilter;
   const factory ProductEvent.loadMoreProducts() = _LoadMoreProducts;
   const factory ProductEvent.getProductById(int id) = _GetProductById;
   const factory ProductEvent.searchProducts({
