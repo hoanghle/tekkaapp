@@ -1,11 +1,10 @@
-import 'package:carousel_slider/carousel_slider.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
-import 'package:smooth_page_indicator/smooth_page_indicator.dart';
+import 'package:tekka_flutter_project/core/constants/strings.dart';
 import 'package:tekka_flutter_project/core/constants/ui_values.dart';
 import 'package:tekka_flutter_project/widgets/home/welcome_section.dart';
-import 'package:tekka_flutter_project/widgets/header_action_buttons.dart';
+import 'package:tekka_flutter_project/widgets/my_icon_button.dart';
 import 'package:tekka_flutter_project/widgets/my_search_button.dart';
 
 import '../../../widgets/home/banner.dart';
@@ -61,20 +60,33 @@ class _HomePageState extends State<HomePage> {
             title: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16),
               child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Image.asset(
                     'assets/images/tekka_logo.png',
                     height: 100,
                     filterQuality: FilterQuality.high,
                   ),
-                  HeaderActionButtons(
-                    showBack: false,
-                    showCart: true,
-                    showNotification: true,
-                    onCart: () => context.pushNamed("cart-page"),
-                    onNotification: () => print('Go to notification'),
+                  const Spacer(),
+                  MyIconButton(
+                    iconUrl: AppString.cartIconPng,
+                    size: 32,
+                    onTap: () {
+                      context.pushNamed("cart-page");
+                    },
                   ),
+                  const SizedBox(width: 24),
+                  MyIconButton(
+                    iconUrl: AppString.notiIconPng,
+                    size: 32,
+                    onTap: () {},
+                  ),
+                  // HeaderActionButtons(
+                  //   showBack: false,
+                  //   showCart: true,
+                  //   showNotification: true,
+                  //   onCart: () => context.pushNamed("cart-page"),
+                  //   onNotification: () => print('Go to notification'),
+                  // ),
                 ],
               ),
             ),

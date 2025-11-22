@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
-import 'package:tekka_flutter_project/models/product/product_model.dart';
 import 'package:tekka_flutter_project/widgets/product-detail/description.dart';
 import 'package:tekka_flutter_project/widgets/product-detail/overview.dart';
 import 'package:tekka_flutter_project/widgets/product-detail/specifications.dart';
@@ -95,7 +94,7 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
                             discount: p.discount,
                             rating: 4.8,
                             reviewsCount: 50,
-                            soldText: (p.totalSold ?? 0).toString(),
+                            soldText: (p.totalSold).toString(),
                           ),
                         ),
                         const SliverToBoxAdapter(child: SizedBox(height: 8)),
@@ -124,8 +123,8 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
                               "imageUrl": p.imageUrl ?? "",
                               "price": p.price,
                               "rating": 4.5,
-                              "sold": p.totalSold ?? 0,
-                              "discount": p.discount ?? 0,
+                              "sold": p.totalSold,
+                              "discount": p.discount,
                               "onTap": () {
                                 context.read<ProductBloc>().add(ProductEvent.getProductById(p.id));
                               },

@@ -27,9 +27,6 @@ class OrderPage extends StatelessWidget {
         appBar: const MyAppBar(
           isLeadingImplied: false,
         ),
-        bottomNavigationBar: MyBottomNavBar(
-          currentLocation: GoRouterState.of(context).uri.toString(),
-        ),
         body: Padding(
           padding: AppPadding.pageHorizontalPadding,
           child: Column(

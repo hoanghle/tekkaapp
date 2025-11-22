@@ -232,7 +232,7 @@ class _SelectVoucherPageState extends State<SelectVoucherPage> {
         margin: const EdgeInsets.only(bottom: 12),
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          color: !canUse ? AppColor.greyContentColor.withOpacity(0.3) : AppColor.primaryColor.withOpacity(0.1),
+          color: !canUse ? AppColor.greyD9Color.withOpacity(0.3) : AppColor.primaryColor.withOpacity(0.1),
           borderRadius: BorderRadius.circular(12),
           border: Border.all(
             color: isSelected ? AppColor.primaryColor : AppColor.primaryColor.withOpacity(0.3),

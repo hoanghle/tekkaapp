@@ -47,7 +47,7 @@ class OrderStatusChip extends StatelessWidget {
         label = 'Đã hủy';
         break;
       default:
-        backgroundColor = AppColor.greyContentColor;
+        backgroundColor = AppColor.greyD9Color;
         textColor = AppColor.greyIconColor;
         label = status;
     }

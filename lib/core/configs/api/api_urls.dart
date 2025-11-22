@@ -1,3 +1,4 @@
+import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:tekka_flutter_project/core/configs/api/my_enviroment.dart';
 import 'package:tekka_flutter_project/core/constants/numbers.dart';
 
@@ -7,6 +8,7 @@ class ApiUrls {
   ApiUrls._internal();
 
   static final String baseUrl = Enviroment.baseUrl;
+  static final String n8nBaseUrl = dotenv.env['N8N_BASE_URL'] ?? '';
 
   // authentication
   Uri apiLogin() => Uri.parse('$baseUrl/api/auth/login');
@@ -28,6 +30,7 @@ class ApiUrls {
   Uri apiGetAttributesByCategory(int categoryId) => Uri.parse("$baseUrl/api/category-attributes/$categoryId");
   Uri apiUploadImage() => Uri.parse("$baseUrl/api/upload/upload-image/");
   Uri apiUpdateCategory(int id) => Uri.parse("$baseUrl/api/category/update-category/$id");
+  Uri apiGetSubCategories(int id) => Uri.parse("$baseUrl/api/category/get-sub-categories/$id");
 
   //product
   Uri apiGetAllProducts() => Uri.parse("$baseUrl/api/product/get-all-products");
@@ -69,6 +72,7 @@ class ApiUrls {
     final uri = Uri.parse("$baseUrl/api/product/get-all-products-with-pagination");
     return uri.replace(queryParameters: queryParams);
   }
+  Uri apiGetAttributesOfProducts() => Uri.parse("$baseUrl/api/product/get-attribute-of-products");
 
   // attribute
   Uri apiCreateAttribute() => Uri.parse("$baseUrl/api/attribute/create-attribute");
@@ -118,4 +122,10 @@ class ApiUrls {
   Uri apiUpdateVoucher(int voucherId) => Uri.parse("$baseUrl/api/voucher/update-voucher/$voucherId");
   Uri apiDeleteVoucher(int voucherId) => Uri.parse("$baseUrl/api/voucher/delete-voucher/$voucherId");
   Uri apiGetProductsInVoucher(int voucherId) => Uri.parse("$baseUrl/api/voucher/get-products-in-voucher/$voucherId");
+
+  // AI
+  Uri apiAIChat() => Uri.parse("$n8nBaseUrl/ai-agent/chatbot");
+  Uri apiGetChatBotHistory({required int sessionId, int page = 1, int limit = AppNumber.limitLoad}) 
+  => Uri.parse("$n8nBaseUrl/ai-agent/get-chat-histories?page=$page&limit=$limit&session_id=$sessionId");
+  Uri apiAICompare() => Uri.parse("$n8nBaseUrl/ai-agent/ai-compare");
 }

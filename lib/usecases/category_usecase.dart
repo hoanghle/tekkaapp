@@ -5,6 +5,7 @@ import 'package:http/http.dart';
 import 'package:http/http.dart' as http;
 import 'package:tekka_flutter_project/core/configs/api/api_urls.dart';
 import 'package:tekka_flutter_project/core/constants/numbers.dart';
+import 'package:tekka_flutter_project/models/ai_agent/product_compare_response.dart';
 import '../core/services/api_service.dart';
 import '../models/attribute/attribute_model.dart';
 import '../models/category/category_model.dart';
@@ -553,6 +554,45 @@ class CategoryUsecases {
       return data["success"];
     } catch (e) {
       print("Error at updateActiveProduct usecase: $e");
+      rethrow;
+    }
+  }
+
+  Future<List<Category>> getSubCategories(int categoryId) async {
+    try {
+      final Response response =
+          await ApiService().get(ApiUrls().apiGetSubCategories(categoryId));
+      final Map<String, dynamic> data = json.decode(response.body);
+      if (data["success"] == true) {
+        final List<dynamic> list = data["data"];
+        return list.map((e) => Category.fromJson(e)).toList();
+      } else {
+        return [];
+      }
+    } catch (e) {
+      print("Error at getSubCategories usecase: $e");
+      rethrow;
+    }
+  }
+
+  Future<List<ProductCompareResponse>> getAttributesOfProducts(
+      List<int> productIds) async {
+    try {
+      final Map<String, dynamic> bodyRequest = {"product_ids": productIds};
+      final Response response = await ApiService()
+          .post(ApiUrls().apiGetAttributesOfProducts(), bodyRequest);
+      final Map<String, dynamic> data = json.decode(response.body);
+      print("compare data: $data");
+      if (data["success"] == true) {
+        return List<ProductCompareResponse>.from(
+          data["data"].map((e) => ProductCompareResponse.fromJson(e)),
+        );
+      } else {
+        return [];
+      }
+    } catch (e) {
+      print("Error at getAttributesOfProducts usecase: $e");
+      Exception("Error at getAttributesOfProducts usecase: $e");
       rethrow;
     }
   }
