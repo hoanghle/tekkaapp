@@ -51,6 +51,7 @@ dependencies:
     markdown: ^7.3.0
     flutter_launcher_icons: ^0.13.1
     markdown_widget: ^2.3.2+8
+    firebase_core: ^4.2.1
 
 dev_dependencies:
     flutter_test:
