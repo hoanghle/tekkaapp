@@ -62,7 +62,6 @@ class AIAgentUsecase {
       final Response response = await ApiService().post(
           ApiUrls().apiAICompare(), bodyRequest);
       final Map<String, dynamic> data = json.decode(response.body);
-      print("compare data: $data");
       if (response.statusCode == 200) {
         return data["content"];
       } else {

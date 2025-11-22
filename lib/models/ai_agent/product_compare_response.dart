@@ -8,6 +8,9 @@ class ProductCompareResponse with _$ProductCompareResponse {
   const factory ProductCompareResponse({
     @JsonKey(name: 'product_id') @Default(0) int productId,
     @JsonKey(name: 'product_name') @Default('') String productName,
+    @JsonKey(name: 'product_price') @Default('') String productPrice,
+    @JsonKey(name: 'product_discount') @Default(0) int productDiscount,
+    @JsonKey(name: 'product_final_price') @Default('') String productFinalPrice,
     @JsonKey(name: 'attributes') @Default([]) List<ProductAttributeCompare> attributes,
   }) = _ProductCompareResponse;
 

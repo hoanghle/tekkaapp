@@ -33,6 +33,15 @@ class _MyMultipleProductDropListState extends State<MyMultipleProductDropList> {
     _selectedItems = [...widget.selectedItems];
   }
 
+  // ✅ CRITICAL: Sync state khi widget.selectedItems thay đổi từ bên ngoài
+  @override
+  void didUpdateWidget(MyMultipleProductDropList oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.selectedItems != oldWidget.selectedItems) {
+      _selectedItems = [...widget.selectedItems];
+    }
+  }
+
   Widget _checkBox(bool isCheck) {
     return Container(
       height: 20,
@@ -99,8 +108,9 @@ class _MyMultipleProductDropListState extends State<MyMultipleProductDropList> {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Flexible(
-            fit: FlexFit.loose, // QUAN TRỌNG
+          // ✅ FIX: Thay Flexible bằng ConstrainedBox với maxWidth cụ thể
+          ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 150),
             child: Text(
               item.name,
               overflow: TextOverflow.ellipsis,
@@ -165,8 +175,8 @@ class _MyMultipleProductDropListState extends State<MyMultipleProductDropList> {
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Flexible(
-                    fit: FlexFit.loose,
+                  // ✅ FIX: Wrap SingleChildScrollView trong Expanded thay vì Flexible
+                  Expanded(
                     child: _selectedItems.isEmpty
                         ? Text(widget.hint ?? '',
                             style: AppTextStyle.contentStyle)
@@ -179,6 +189,7 @@ class _MyMultipleProductDropListState extends State<MyMultipleProductDropList> {
                             ),
                           ),
                   ),
+                  const SizedBox(width: 8),
                   const Icon(Icons.arrow_drop_up),
                 ],
               ),

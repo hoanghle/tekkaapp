@@ -180,6 +180,7 @@ class _AiCompareSelectionPageState extends State<AiCompareSelectionPage> {
                     const SizedBox(height: 10),
                     MyMultipleProductDropList(
                       listData: state.products,
+                      selectedItems: state.selectedProducts,
                       hint: "Thêm sản phẩm",
                       onChangeSelectedItem: (value) {
                         context
@@ -201,7 +202,7 @@ class _AiCompareSelectionPageState extends State<AiCompareSelectionPage> {
                           )
                         : Container(
                             width: double.infinity,
-                            height: 40,
+                            height: 45,
                             decoration: const BoxDecoration(
                               color: AppColor.disableColor,
                               borderRadius: AppBoxDecoration.buttonBorderRadius,

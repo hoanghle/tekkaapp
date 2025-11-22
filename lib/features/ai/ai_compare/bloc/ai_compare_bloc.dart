@@ -15,6 +15,7 @@ part 'ai_compare_bloc.freezed.dart';
 class AiCompareBloc extends Bloc<AiCompareEvent, AiCompareState> {
   final CategoryUsecases _categoryUsecases = CategoryUsecases();
   final AIAgentUsecase _aiAgentUsecase = AIAgentUsecase();
+
   AiCompareBloc() : super(const AiCompareState.initial()) {
     on<_Started>(_handleStarted);
     on<_SelectCategory>(_handleSelectCategory);
@@ -42,7 +43,7 @@ class AiCompareBloc extends Bloc<AiCompareEvent, AiCompareState> {
         emit(loadedState.copyWith(products: products));
       }
     } catch (e) {
-      print("Erorr at _handleStarted : $e");
+      print("Error at _handleStarted : $e");
       Exception("Erorr at _handleStarted : $e");
       emit(const AiCompareState.error("Đã có lỗi xảy ra, vui lòng thử lại!"));
     }
@@ -60,7 +61,13 @@ class AiCompareBloc extends Bloc<AiCompareEvent, AiCompareState> {
             await _categoryUsecases.getProductsByCategory(event.categoryId);
         emit(AiCompareState.loaded(products: products));
       } else {
-        emit(AiCompareState.loaded(subCategories: subCategories));
+        final List<Product> products = await _categoryUsecases
+            .getProductsByCategory(subCategories.first.id);
+        emit(AiCompareState.loaded(
+          subCategories: subCategories,
+          products: products,
+          selectedProducts: [],
+        ));
       }
     } catch (e) {
       print("Error at _handleSelectCategory: $e");
@@ -76,9 +83,15 @@ class AiCompareBloc extends Bloc<AiCompareEvent, AiCompareState> {
     try {
       if (state is Loaded) {
         final loadedState = state as Loaded;
+        emit(
+          loadedState.copyWith(
+            products: [],
+            selectedProducts: [],
+          ),
+        );
         final List<Product> products =
             await _categoryUsecases.getProductsByCategory(event.subCategoryId);
-        emit(loadedState.copyWith(products: products));
+        emit(loadedState.copyWith(products: products, selectedProducts: []));
       }
     } catch (e) {
       print("Error at _handleSelectSubCategory: $e");
