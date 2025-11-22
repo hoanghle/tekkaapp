@@ -2,8 +2,10 @@ import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
+import 'package:tekka_flutter_project/models/ai_agent/product_compare_response.dart';
 import 'package:tekka_flutter_project/models/category/category_model.dart';
 import 'package:tekka_flutter_project/models/product/product_model.dart';
+import 'package:tekka_flutter_project/usecases/ai_agent_usecase.dart';
 import 'package:tekka_flutter_project/usecases/category_usecase.dart';
 
 part 'ai_compare_event.dart';
@@ -12,11 +14,13 @@ part 'ai_compare_bloc.freezed.dart';
 
 class AiCompareBloc extends Bloc<AiCompareEvent, AiCompareState> {
   final CategoryUsecases _categoryUsecases = CategoryUsecases();
+  final AIAgentUsecase _aiAgentUsecase = AIAgentUsecase();
   AiCompareBloc() : super(const AiCompareState.initial()) {
     on<_Started>(_handleStarted);
     on<_SelectCategory>(_handleSelectCategory);
     on<_SelectSubCategory>(_handleSelectSubCategory);
     on<_SelectProducts>(_handleSelectProducts);
+    on<_Compare>(_handleCompare);
   }
 
   FutureOr<void> _handleStarted(
@@ -89,7 +93,36 @@ class AiCompareBloc extends Bloc<AiCompareEvent, AiCompareState> {
   ) async {
     if (state is Loaded) {
       final loadedState = state as Loaded;
-      emit(loadedState.copyWith(selectedProducts: List<Product>.from(event.products)));
+      emit(loadedState.copyWith(
+          selectedProducts: List<Product>.from(event.products)));
+    }
+  }
+
+  FutureOr<void> _handleCompare(
+    _Compare event,
+    Emitter<AiCompareState> emit,
+  ) async {
+    if (state is Loaded) {
+      final loadedState = state as Loaded;
+      emit(loadedState.copyWith(isComparing: true));
+      final List<int> productIds = event.products.map((e) => e.id).toList();
+      final List<String> productNames =
+          event.products.map((e) => e.name).toList();
+      final List<ProductCompareResponse> productResponse =
+          await _categoryUsecases.getAttributesOfProducts(productIds);
+      final String aiMessage =
+          await _aiAgentUsecase.compareProducts(productNames);
+      emit(loadedState.copyWith(
+        productCompareResponses: productResponse,
+        aiMessage: aiMessage,
+        isComparing: false,
+        isCompareSuccess: true,
+      ));
+      emit(loadedState.copyWith(
+        productCompareResponses: productResponse,
+        aiMessage: aiMessage,
+        isCompareSuccess: false,
+      ));
     }
   }
 }

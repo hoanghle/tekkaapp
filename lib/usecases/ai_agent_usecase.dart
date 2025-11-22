@@ -55,4 +55,22 @@ class AIAgentUsecase {
       rethrow;
     }
   }
+
+  Future<String> compareProducts(List<String> productNames) async {
+    try {
+      final Map<String, dynamic> bodyRequest = {"product_names": productNames};
+      final Response response = await ApiService().post(
+          ApiUrls().apiAICompare(), bodyRequest);
+      final Map<String, dynamic> data = json.decode(response.body);
+      print("compare data: $data");
+      if (response.statusCode == 200) {
+        return data["content"];
+      } else {
+        return "";
+      }
+    } catch (e) {
+      print("Error at compareProducts usecase: $e");
+      rethrow;
+    }
+  }
 }

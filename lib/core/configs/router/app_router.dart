@@ -3,7 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:tekka_flutter_project/core/services/session_data.dart';
 import 'package:tekka_flutter_project/features/ai/ai_chat/ai_chat_bot_screen.dart';
-import 'package:tekka_flutter_project/features/ai/ai_compare/ai_compare_page.dart';
+import 'package:tekka_flutter_project/features/ai/ai_compare/ai_compare_result_page.dart';
 import 'package:tekka_flutter_project/features/ai/ai_compare/ai_compare_selection_page.dart';
 import 'package:tekka_flutter_project/features/ai/ai_chat/bloc/ai_agent_bloc.dart';
 
@@ -35,6 +35,7 @@ import 'package:tekka_flutter_project/features/person/presentation/support_page.
 import 'package:tekka_flutter_project/features/person/presentation/voucher/detail_voucher_page.dart';
 import 'package:tekka_flutter_project/features/person/presentation/voucher/voucher_page.dart';
 import 'package:tekka_flutter_project/features/splash/splash_page.dart';
+import 'package:tekka_flutter_project/models/ai_agent/product_compare_response.dart';
 import 'package:tekka_flutter_project/models/category/category_model.dart';
 import 'package:tekka_flutter_project/models/role/user_role.dart';
 import 'package:tekka_flutter_project/models/user/user_model.dart';
@@ -554,10 +555,16 @@ final GoRouter routers = GoRouter(
       },
     ),
     GoRoute(
-      name: 'ai-compare-page',
-      path: '/ai-compare',
+      name: 'ai-compare-result-page',
+      path: '/ai-compare-result',
       builder: (context, state) {
-        return CompareScreen();
+        final result = state.extra as Map<String, dynamic>;
+        final products = result["products"] as List<ProductCompareResponse>;
+        final aiMessage = result["aiMessage"] as String;
+        return AiCompareResultScreen(
+          products: products,
+          aiMessage: aiMessage,
+        );
       },
     ),
   ],

@@ -72,6 +72,7 @@ class ApiUrls {
     final uri = Uri.parse("$baseUrl/api/product/get-all-products-with-pagination");
     return uri.replace(queryParameters: queryParams);
   }
+  Uri apiGetAttributesOfProducts() => Uri.parse("$baseUrl/api/product/get-attribute-of-products");
 
   // attribute
   Uri apiCreateAttribute() => Uri.parse("$baseUrl/api/attribute/create-attribute");
@@ -126,4 +127,5 @@ class ApiUrls {
   Uri apiAIChat() => Uri.parse("$n8nBaseUrl/ai-agent/chatbot");
   Uri apiGetChatBotHistory({required int sessionId, int page = 1, int limit = AppNumber.limitLoad}) 
   => Uri.parse("$n8nBaseUrl/ai-agent/get-chat-histories?page=$page&limit=$limit&session_id=$sessionId");
+  Uri apiAICompare() => Uri.parse("$n8nBaseUrl/ai-agent/ai-compare");
 }

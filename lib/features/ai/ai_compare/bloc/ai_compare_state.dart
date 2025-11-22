@@ -10,7 +10,11 @@ class AiCompareState with _$AiCompareState {
     @Default([]) List<Product> selectedProducts,
     Category? selectedCategory,
     Category? selectedSubCategory,
+    @Default([]) List<ProductCompareResponse> productCompareResponses,
+    @Default("") String aiMessage,
     String? message,
+    @Default(false) bool isComparing,
+    @Default(false) bool isCompareSuccess,
   }) = Loaded;
   const factory AiCompareState.success() = Success;
   const factory AiCompareState.error(String errorMessage) = Error;
@@ -23,4 +27,8 @@ class AiCompareState with _$AiCompareState {
   Category? get selectedCategory => mapOrNull(loaded: (value) => value.selectedCategory);
   Category? get selectedSubCategory => mapOrNull(loaded: (value) => value.selectedSubCategory);
   String? get message => mapOrNull(loaded: (value) => value.message);
+  bool get isComparing => mapOrNull(loaded: (value) => value.isComparing) ?? false;
+  List<ProductCompareResponse> get productCompareResponses => mapOrNull(loaded: (value) => value.productCompareResponses) ?? [];
+  String get aiMessage => mapOrNull(loaded: (value) => value.aiMessage) ?? "";
+  bool get isCompareSuccess => mapOrNull(loaded: (value) => value.isCompareSuccess) ?? false;
 }
