@@ -32,6 +32,7 @@ class AuthUsecases {
           statusCode: response.statusCode,
           status: data["success"],
           message: data["message"],
+          accessToken: data["data"]["token"],
           user: User.fromJson(
             data["data"]["user"],
           ),

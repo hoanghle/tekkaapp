@@ -128,4 +128,12 @@ class ApiUrls {
   Uri apiGetChatBotHistory({required int sessionId, int page = 1, int limit = AppNumber.limitLoad}) 
   => Uri.parse("$n8nBaseUrl/ai-agent/get-chat-histories?page=$page&limit=$limit&session_id=$sessionId");
   Uri apiAICompare() => Uri.parse("$n8nBaseUrl/ai-agent/ai-compare");
+
+  // fcm
+  Uri apiCreateFCMToken() => Uri.parse("$baseUrl/api/fcm-token/create-fcm-token");
+  Uri apiDeleteFCMToken() => Uri.parse("$baseUrl/api/fcm-token/delete-fcm-token");
+
+  // notification
+  Uri apiGetNotifications(bool isGlobal) =>  Uri.parse("$baseUrl/api/notification/get-notifications?is_global=$isGlobal");
+  Uri apiCreateNotification() => Uri.parse("$baseUrl/api/notification/create-notification");
 }

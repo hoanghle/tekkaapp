@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:tekka_flutter_project/core/constants/regexes.dart';
+import 'package:tekka_flutter_project/core/services/firebase_management.dart';
 import 'package:tekka_flutter_project/models/auth/auth_response.dart';
 import 'package:tekka_flutter_project/usecases/auth_usecase.dart';
 
@@ -54,6 +55,10 @@ class LoginBloc extends Bloc<LoginEvent, LoginState> {
         await _authUsecase.resendOTP(event.email.trim());
         emit(const LoginState.notVerified());
       } else if (authResponse.status == true) {
+        if (authResponse.accessToken != null) {
+          await FirebaseManagementService().initFCM(authResponse.accessToken!);
+          print("done init fcm");
+        }
         emit(const LoginState.success());
       } else {
         emit(LoginState.error(authResponse.message));
