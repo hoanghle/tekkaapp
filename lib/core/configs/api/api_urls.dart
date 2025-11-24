@@ -136,4 +136,6 @@ class ApiUrls {
   // notification
   Uri apiGetNotifications(bool isGlobal) =>  Uri.parse("$baseUrl/api/notification/get-notifications?is_global=$isGlobal");
   Uri apiCreateNotification() => Uri.parse("$baseUrl/api/notification/create-notification");
+  Uri apiReadNotification(int notiId) => Uri.parse("$baseUrl/api/notification/read-noti/$notiId");
+  Uri apiReadAllNotifications() => Uri.parse("$baseUrl/api/notification/read-all-noti");
 }

@@ -12,6 +12,8 @@ import 'package:tekka_flutter_project/features/authentication/login/login_page.d
 import 'package:tekka_flutter_project/features/authentication/register/register_otp_page.dart';
 import 'package:tekka_flutter_project/features/authentication/register/register_page.dart';
 import 'package:tekka_flutter_project/features/authentication/reset_password/reset_password.dart';
+import 'package:tekka_flutter_project/features/main/noti/bloc/noti_bloc.dart';
+import 'package:tekka_flutter_project/features/main/noti/noti_page.dart';
 import 'package:tekka_flutter_project/features/main/product/presentation/product_detail_page.dart';
 import 'package:tekka_flutter_project/features/main/home/home_page.dart';
 import 'package:tekka_flutter_project/features/main/person_page.dart';
@@ -368,6 +370,14 @@ final GoRouter routers = GoRouter(
                 SessionData.mine?.role ?? UserRole.customer;
             return PersonPage(userRole: userRole);
           },
+        ),
+        GoRoute(
+          name: 'noti-page',
+          path: '/noti',
+          builder: (context, state) => BlocProvider(
+            create: (context) => NotiBloc()..add(const NotiEvent.started()),
+            child: const NotiPage(),
+          ),
         ),
       ],
     ),
