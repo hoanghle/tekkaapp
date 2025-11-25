@@ -68,16 +68,16 @@ class _HomePageState extends State<HomePage> {
                   ),
                   const Spacer(),
                   MyIconButton(
-                    iconUrl: AppString.cartIconPng,
-                    size: 32,
+                    iconUrl: AppString.cartIcon,
+                    size: 27,
                     onTap: () {
                       context.pushNamed("cart-page");
                     },
                   ),
                   const SizedBox(width: 24),
                   MyIconButton(
-                    iconUrl: AppString.notiIconPng,
-                    size: 32,
+                    iconUrl: AppString.notiIcon,
+                    size: 31,
                     onTap: () {},
                   ),
                   // HeaderActionButtons(

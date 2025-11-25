@@ -78,6 +78,11 @@ class ApiUrls {
   Uri apiCreateAttribute() => Uri.parse("$baseUrl/api/attribute/create-attribute");
   Uri apiUpdateAttribute(int id) => Uri.parse("$baseUrl/api/attribute/update-attribute/$id");
 
+  //comment
+  Uri apiGetComments(int productId) => Uri.parse("$baseUrl/api/comment/$productId");
+  Uri apiCreateComment(int productId) => Uri.parse("$baseUrl/api/comment/$productId");
+  Uri apiDeleteComment(int commentId) => Uri.parse("$baseUrl/api/comment/$commentId/delete");
+
   //cart
   Uri apiAddToCart() => Uri.parse("$baseUrl/api/cart/add-to-cart");
   Uri apiGetCart(int userId) => Uri.parse("$baseUrl/api/cart/$userId");

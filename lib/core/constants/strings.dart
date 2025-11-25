@@ -35,5 +35,6 @@ class AppString {
   static const String filterWhiteIcon = "assets/images/filter_white_icon.png";
   static const String filterPrimaryIcon = "assets/images/filter_primary_icon.png";
   static const String aiSparkleIcon = "assets/images/ai_sparkle_icon.png";
-
+  static const String sendingIcon = "assets/svg/sending.svg";
+  static const String commentIcon = "assets/svg/comment.svg";
 }
