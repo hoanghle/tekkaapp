@@ -3,7 +3,10 @@ import 'dart:async';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:tekka_flutter_project/models/noti/notification.dart';
+import 'package:tekka_flutter_project/models/noti/unread_noti_response.dart';
+import 'package:tekka_flutter_project/models/order/order_model.dart';
 import 'package:tekka_flutter_project/usecases/noti_usecase.dart';
+import 'package:tekka_flutter_project/usecases/order_usecase.dart';
 
 part 'noti_event.dart';
 part 'noti_state.dart';
@@ -11,12 +14,15 @@ part 'noti_bloc.freezed.dart';
 
 class NotiBloc extends Bloc<NotiEvent, NotiState> {
   final NotiUsecases _notiUsecases = NotiUsecases();
+  final OrderUsecases _orderUsecases = OrderUsecases();
+
   NotiBloc() : super(const NotiState.initial()) {
     on<_Started>(_handleStarted);
     on<_GetOrderNotis>(_handleGetOrderNotis);
     on<_ChangeTab>(_handleChangeTab);
     on<_ReadNoti>(_handleReadNoti);
     on<_ReadAllNoti>(_handleReadAllNoti);
+    on<_RefreshListNoti>(_handleRefreshListNoti);
   }
 
   FutureOr<void> _handleStarted(
@@ -28,8 +34,26 @@ class NotiBloc extends Bloc<NotiEvent, NotiState> {
       final List<Notification> orderNotis = await _notiUsecases.getOrderNotis();
       final List<Notification> systemNotis =
           await _notiUsecases.getSystemNotis();
-      emit(NotiState.loaded(
-          orderNotiList: orderNotis, systemNotiList: systemNotis));
+      final UnreadNotiResponse? unreadNotiResponse =
+          await _notiUsecases.getUnreadNotis();
+      if (unreadNotiResponse != null) {
+        emit(
+          NotiState.loaded(
+            orderNotiList: orderNotis,
+            systemNotiList: systemNotis,
+            unreadOrderCount: unreadNotiResponse.orderUnreadCount,
+            unreadSystemCount: unreadNotiResponse.systemUnreadCount,
+            unreadTotalCount: unreadNotiResponse.totalUnreadCount,
+          ),
+        );
+      } else {
+        emit(
+          NotiState.loaded(
+            orderNotiList: orderNotis,
+            systemNotiList: systemNotis,
+          ),
+        );
+      }
     } catch (e) {
       print("Error at _handleStarted: $e");
       emit(const NotiState.error(
@@ -69,13 +93,112 @@ class NotiBloc extends Bloc<NotiEvent, NotiState> {
     _ReadNoti event,
     Emitter<NotiState> emit,
   ) async {
-    try {} catch (e) {}
+    try {
+      if (state is Loaded) {
+        final loadedState = state as Loaded;
+        final bool isUpdateSuccess =
+            await _notiUsecases.readNotification(event.id);
+        if (isUpdateSuccess) {
+          if (loadedState.selectedTabIndex == 0) {
+            final List<Notification> newOrderList =
+                loadedState.orderNotiList.map((noti) {
+              if (noti.id == event.id) {
+                return noti.copyWith(isRead: true);
+              }
+              return noti;
+            }).toList();
+            emit(loadedState.copyWith(
+              orderNotiList: newOrderList,
+              unreadOrderCount: loadedState.unreadOrderCount - 1,
+            ));
+          } else if (loadedState.selectedTabIndex == 1) {
+            final List<Notification> newSystemList =
+                loadedState.systemNotiList.map((noti) {
+              if (noti.id == event.id) {
+                return noti.copyWith(isRead: true);
+              }
+              return noti;
+            }).toList();
+            emit(loadedState.copyWith(
+              systemNotiList: newSystemList,
+              unreadSystemCount: loadedState.unreadSystemCount - 1,
+            ));
+          }
+
+          final Order selectedOrder =
+              await _orderUsecases.getDetailedOrderById(event.id);
+          emit(loadedState.copyWith(selectedOrder: selectedOrder));
+          emit(loadedState.copyWith(selectedOrder: null));
+        }
+      }
+    } catch (e) {
+      print("Error at _handleReadNoti: $e");
+      emit(const NotiState.error(
+          errorMessage: "Đã có lỗi xảy ra, vui lòng thử lại"));
+    }
   }
 
   FutureOr<void> _handleReadAllNoti(
     _ReadAllNoti event,
     Emitter<NotiState> emit,
   ) async {
-    try {} catch (e) {}
+    try {
+      if (state is Loaded) {
+        final loadedState = state as Loaded;
+        final bool isUpdateSuccess = await _notiUsecases.readAllNotification(
+          fromDate: event.fromDate,
+          toDate: event.toDate,
+          isGlobal: event.isGlobal,
+        );
+        if (isUpdateSuccess) {
+          if (loadedState.selectedTabIndex == 0) {
+            final List<Notification> newOrderList =
+                await _notiUsecases.getOrderNotis();
+            emit(loadedState.copyWith(
+              orderNotiList: newOrderList,
+              unreadOrderCount: 0,
+            ));
+          } else if (loadedState.selectedTabIndex == 1) {
+            final List<Notification> newSystemList =
+                await _notiUsecases.getSystemNotis();
+            emit(loadedState.copyWith(
+              systemNotiList: newSystemList,
+              unreadSystemCount: 0,
+            ));
+          }
+        } else {
+          emit(loadedState.copyWith(
+              message: "Đã có lỗi xảy ra, vui lòng thử lại"));
+        }
+      }
+    } catch (e) {
+      print("Error at _handleReadAllNoti: $e");
+      emit(const NotiState.error(
+          errorMessage: "Đã có lỗi xảy ra, vui lòng thử lại"));
+    }
+  }
+
+  FutureOr<void> _handleRefreshListNoti(
+    _RefreshListNoti event,
+    Emitter<NotiState> emit,
+  ) async {
+    try {
+      if (state is Loaded) {
+        final loadedState = state as Loaded;
+        if (loadedState.selectedTabIndex == 0) {
+          final List<Notification> newOrderList =
+              await _notiUsecases.getOrderNotis();
+          emit(loadedState.copyWith(orderNotiList: newOrderList));
+        } else if (loadedState.selectedTabIndex == 1) {
+          final List<Notification> newSystemList =
+              await _notiUsecases.getSystemNotis();
+          emit(loadedState.copyWith(systemNotiList: newSystemList));
+        }
+      }
+    } catch (e) {
+      print("Error at _handleRefreshListNoti: $e");
+      emit(const NotiState.error(
+          errorMessage: "Đã có lỗi xảy ra, vui lòng thử lại"));
+    }
   }
 }

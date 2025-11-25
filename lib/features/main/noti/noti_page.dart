@@ -1,7 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:tekka_flutter_project/core/constants/ui_values.dart';
-import 'package:tekka_flutter_project/features/main/noti/bloc/noti_bloc.dart';
+import 'package:tekka_flutter_project/features/main/noti/bloc/noti_bloc.dart'
+    as notiBloc;
+import 'package:tekka_flutter_project/features/main/order/bloc/order_bloc.dart'
+    as orderBloc;
+import 'package:tekka_flutter_project/features/main/order/order_detail_page.dart';
 import 'package:tekka_flutter_project/widgets/my_tab_item.dart';
 import 'package:tekka_flutter_project/widgets/noti_item.dart';
 
@@ -13,82 +17,111 @@ class NotiPage extends StatefulWidget {
 }
 
 class _NotiPageState extends State<NotiPage> {
+  final PageController _pageController = PageController();
   final ScrollController _scrollController = ScrollController();
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColor.whiteColor,
       body: Padding(
         padding: AppPadding.pageHorizontalPadding,
-        child: BlocConsumer<NotiBloc, NotiState>(
-          listener: (context, state) {},
-          builder: (context, state) {
-            return Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const SizedBox(height: 64),
-                const Text("THÔNG BÁO", style: AppTextStyle.headerStyle),
-                const SizedBox(height: 24),
-                SizedBox(
-                  height: 45,
-                  child: _buildTabs(
-                    context,
-                    state,
+        child: BlocConsumer<notiBloc.NotiBloc, notiBloc.NotiState>(
+          listener: (context, state) async {
+            if (_pageController.hasClients) {
+              final int currentPage = _pageController.page?.round() ?? 0;
+
+              if (state.selectedTabIndex != currentPage) {
+                _pageController.jumpToPage(state.selectedTabIndex);
+              }
+            }
+
+            // Scroll tab
+            if (_scrollController.hasClients) {
+              final offset = (state.selectedTabIndex * 100.0) -
+                  (MediaQuery.of(context).size.width / 2) +
+                  (100.0 / 2);
+
+              _scrollController.animateTo(
+                offset.clamp(0, _scrollController.position.maxScrollExtent),
+                duration: const Duration(milliseconds: 300),
+                curve: Curves.easeInOut,
+              );
+            }
+
+            // Navigate order
+            if (state is notiBloc.Loaded && state.selectedOrder != null) {
+              final shouldRefresh = await Navigator.of(context).push<bool>(
+                MaterialPageRoute(
+                  builder: (_) => BlocProvider(
+                    create: (context) => orderBloc.OrderBloc(),
+                    child: OrderDetailPage(order: state.selectedOrder!),
                   ),
                 ),
-                Align(
-                  alignment: Alignment.centerRight,
-                  child: GestureDetector(
-                    onTap: () {
-                      context.read<NotiBloc>().add(const NotiEvent.readAllNoti());
-                    },
-                    child: Text(
-                      "Đọc tất cả",
-                      style: AppTextStyle.contentStyle
-                          .copyWith(color: AppColor.primaryColor),
+              );
+
+              if (shouldRefresh ?? false) {
+                context
+                    .read<notiBloc.NotiBloc>()
+                    .add(const notiBloc.NotiEvent.started());
+              }
+            }
+          },
+          builder: (context, state) {
+            if (state is notiBloc.Loaded) {
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const SizedBox(height: 64),
+                  const Text("THÔNG BÁO", style: AppTextStyle.headerStyle),
+                  const SizedBox(height: 24),
+                  SizedBox(
+                    height: 45,
+                    child: _buildTabs(
+                      context,
+                      state,
                     ),
                   ),
-                ),
-                Expanded(
-                  child: ListView.separated(
-                    separatorBuilder: (context, index) =>
-                        const SizedBox(height: 16),
-                    shrinkWrap: true,
-                    itemCount: state.selectedTabIndex == 0
-                        ? state.orderNotiList.length
-                        : state.systemNotiList.length,
-                    itemBuilder: (context, index) {
-                      if (state.selectedTabIndex == 0) {
-                        final noti = state.orderNotiList[index];
-                        return NotiItem(
-                          isGlobalNoti: false,
-                          isRead: noti.isRead,
-                          title: noti.title,
-                          content: noti.body,
-                          data: noti.notiData,
-                          onTap: () {
-                            context.read<NotiBloc>().add(NotiEvent.readNoti(noti.id));
-                          },
-                        );
-                      } else if (state.selectedTabIndex == 1) {
-                        final noti = state.systemNotiList[index];
-                        return NotiItem(
-                          isGlobalNoti: true,
-                          isRead: noti.isRead,
-                          title: noti.title,
-                          content: noti.body,
-                          data: noti.notiData,
-                          onTap: () {
-                            context.read<NotiBloc>().add(NotiEvent.readNoti(noti.id));
-                          },
-                        );
-                      } else {
-                        return Container();
-                      }
-                    },
+                  Align(
+                    alignment: Alignment.centerRight,
+                    child: GestureDetector(
+                      onTap: () {
+                        context
+                            .read<notiBloc.NotiBloc>()
+                            .add(notiBloc.NotiEvent.readAllNoti(
+                              isGlobal: state.selectedTabIndex == 1,
+                              fromDate: DateTime.now().toString(),
+                              toDate: DateTime.now()
+                                  .add(const Duration(days: 30))
+                                  .toString(),
+                            ));
+                      },
+                      child: Text(
+                        "Đọc tất cả",
+                        style: AppTextStyle.contentStyle
+                            .copyWith(color: AppColor.primaryColor),
+                      ),
+                    ),
                   ),
-                ),
-              ],
+                  Expanded(
+                    child: PageView(
+                      controller: _pageController,
+                      onPageChanged: (index) {
+                        context
+                            .read<notiBloc.NotiBloc>()
+                            .add(notiBloc.NotiEvent.changeTab(index));
+                      },
+                      children: [
+                        _buildNotiSection(state),
+                        _buildNotiSection(state),
+                      ],
+                    ),
+                  ),
+                ],
+              );
+            }
+            return const Center(
+              child: CircularProgressIndicator(color: AppColor.primaryColor),
             );
           },
         ),
@@ -96,7 +129,57 @@ class _NotiPageState extends State<NotiPage> {
     );
   }
 
-  Widget _buildTabs(BuildContext context, NotiState state) {
+  Widget _buildNotiSection(notiBloc.NotiState state) {
+    return RefreshIndicator(
+      onRefresh: () async {
+        context
+            .read<notiBloc.NotiBloc>()
+            .add(notiBloc.NotiEvent.refreshListNoti(state.selectedTabIndex));
+      },
+      child: ListView.separated(
+        separatorBuilder: (context, index) => const SizedBox(height: 16),
+        shrinkWrap: true,
+        itemCount: state.selectedTabIndex == 0
+            ? state.orderNotiList.length
+            : state.systemNotiList.length,
+        itemBuilder: (context, index) {
+          if (state.selectedTabIndex == 0) {
+            final noti = state.orderNotiList[index];
+            return NotiItem(
+              isGlobalNoti: false,
+              isRead: noti.isRead,
+              title: noti.title,
+              content: noti.body,
+              data: noti.notiData,
+              onTap: () {
+                context
+                    .read<notiBloc.NotiBloc>()
+                    .add(notiBloc.NotiEvent.readNoti(noti.id));
+              },
+            );
+          } else if (state.selectedTabIndex == 1) {
+            final noti = state.systemNotiList[index];
+            return NotiItem(
+              isGlobalNoti: true,
+              isRead: noti.isRead,
+              title: noti.title,
+              content: noti.body,
+              data: noti.notiData,
+              onTap: () {
+                context
+                    .read<notiBloc.NotiBloc>()
+                    .add(notiBloc.NotiEvent.readNoti(noti.id));
+              },
+            );
+          } else {
+            return Container();
+          }
+        },
+      ),
+    );
+  }
+
+  Widget _buildTabs(BuildContext context, notiBloc.NotiState state) {
     return ListView.builder(
       controller: _scrollController,
       shrinkWrap: true,
@@ -105,14 +188,14 @@ class _NotiPageState extends State<NotiPage> {
       itemBuilder: (context, index) {
         return MyTabItem(
           text: [
-            "Đơn hàng",
-            "Hệ thống",
+            "Đơn hàng ${state.unreadOrderCount == 0 ? "" : "(${state.unreadOrderCount})"}",
+            "Hệ thống ${state.unreadSystemCount == 0 ? "" : "(${state.unreadSystemCount})"}",
           ][index],
           isChosen: state.selectedTabIndex == index,
           itemCount: 2,
           onTap: () {
-            context.read<NotiBloc>().add(
-                  NotiEvent.changeTab(index),
+            context.read<notiBloc.NotiBloc>().add(
+                  notiBloc.NotiEvent.changeTab(index),
                 );
           },
         );

@@ -162,4 +162,22 @@ class OrderUsecases {
       rethrow;
     }
   }
+
+  Future<Order> getDetailedOrderById(int orderId) async {
+    try {
+      final Response response = await ApiService().get(
+        ApiUrls().apiGetOrderById(orderId),
+      );
+      final Map<String, dynamic> data = json.decode(response.body);
+      
+      if (data["success"] == true && data["data"] != null) {
+        return Order.fromJson(data["data"]);
+      } else {
+        throw Exception(data["message"] ?? "Không thể tải chi tiết đơn hàng");
+      }
+    } catch (e) {
+      print("Error at getDetailedOrderById usecase: $e");
+      rethrow;
+    }
+  }
 }

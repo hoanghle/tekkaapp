@@ -8,7 +8,10 @@ class NotiState with _$NotiState {
     @Default([]) List<Notification> orderNotiList,
     @Default([]) List<Notification> systemNotiList,
     @Default(0) int selectedTabIndex,
-    @Default('') String unreadNotiCount,
+    @Default(0) int unreadTotalCount,
+    @Default(0) int unreadOrderCount,
+    @Default(0) int unreadSystemCount,
+    Order? selectedOrder,
     String? message
   }) = Loaded;
   const factory NotiState.error({String? errorMessage}) = Error;
@@ -18,7 +21,10 @@ class NotiState with _$NotiState {
   List<Notification> get orderNotiList => mapOrNull(loaded: (state) => state.orderNotiList) ?? [];
   List<Notification> get systemNotiList => mapOrNull(loaded: (state) => state.systemNotiList) ?? [];
   int get selectedTabIndex => mapOrNull(loaded: (state) => state.selectedTabIndex) ?? 0;
-  String get unreadNotiCount => mapOrNull(loaded: (state) => state.unreadNotiCount) ?? '';
+  Order? get selectedOrder => mapOrNull(loaded: (state) => state.selectedOrder);
+  int get unreadTotalCount => mapOrNull(loaded: (state) => state.unreadTotalCount) ?? 0;
+  int get unreadOrderCount => mapOrNull(loaded: (state) => state.unreadOrderCount) ?? 0;
+  int get unreadSystemCount => mapOrNull(loaded: (state) => state.unreadSystemCount) ?? 0;
   String? get message => mapOrNull(loaded: (state) => state.message);
   String? get errorMessage => mapOrNull(error: (state) => state.errorMessage);
 }

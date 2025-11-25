@@ -4,6 +4,7 @@ import 'package:http/http.dart';
 import 'package:tekka_flutter_project/core/configs/api/api_urls.dart';
 import 'package:tekka_flutter_project/core/services/api_service.dart';
 import 'package:tekka_flutter_project/models/noti/notification.dart';
+import 'package:tekka_flutter_project/models/noti/unread_noti_response.dart';
 
 class NotiUsecases {
   static final _singleton = NotiUsecases._internal();
@@ -12,9 +13,8 @@ class NotiUsecases {
 
   Future<List<Notification>> getOrderNotis() async {
     try {
-      final Response response = await ApiService().get(
-          ApiUrls().apiGetNotifications(false)
-      );
+      final Response response =
+          await ApiService().get(ApiUrls().apiGetNotifications(false));
       final Map<String, dynamic> data = json.decode(response.body);
       print("data: $data");
       if (data["success"] == true) {
@@ -33,9 +33,8 @@ class NotiUsecases {
 
   Future<List<Notification>> getSystemNotis() async {
     try {
-      final Response response = await ApiService().get(
-          ApiUrls().apiGetNotifications(true)
-      );
+      final Response response =
+          await ApiService().get(ApiUrls().apiGetNotifications(true));
       final Map<String, dynamic> data = json.decode(response.body);
       if (data["success"] == true) {
         return (data["notifications"] as List)
@@ -54,8 +53,8 @@ class NotiUsecases {
   Future<bool> readNotification(int notiId) async {
     try {
       final Response response = await ApiService().patch(
-          ApiUrls().apiReadNotification(notiId),
-          {},
+        ApiUrls().apiReadNotification(notiId),
+        {},
       );
       final Map<String, dynamic> data = json.decode(response.body);
       return data["success"];
@@ -66,17 +65,44 @@ class NotiUsecases {
     }
   }
 
-  Future<bool> readAllNotification() async {
+  Future<bool> readAllNotification({
+    required bool isGlobal,
+    required String fromDate,
+    required String toDate,
+  }) async {
     try {
+      final Map<String, dynamic> bodyRequest = {
+        "from_date": fromDate,
+        "to_date": toDate
+      };
       final Response response = await ApiService().patch(
-          ApiUrls().apiReadAllNotifications(),
-          {},
+        ApiUrls().apiReadAllNotifications(isGlobal),
+        bodyRequest,
       );
       final Map<String, dynamic> data = json.decode(response.body);
       return data["success"];
     } catch (e) {
       print("Error at readAllNotification usecase: $e");
       Exception("Error at readAllNotification usecase: $e");
+      rethrow;
+    }
+  }
+
+  Future<UnreadNotiResponse?> getUnreadNotis() async {
+    try {
+      final Response response = await ApiService().get(
+        ApiUrls().apiCountUnreadNoti(),
+      );
+      final Map<String, dynamic> data = json.decode(response.body);
+      if (data["success"] == true) {
+        print("data: $data");
+        return UnreadNotiResponse.fromJson(data);
+      } else {
+        return null;
+      }
+    } catch (e) {
+      print("Error at getUnreadNotis usecase: $e");
+      Exception("Error at getUnreadNotis usecase: $e");
       rethrow;
     }
   }
