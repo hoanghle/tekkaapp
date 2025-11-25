@@ -59,35 +59,135 @@ class _HomePageState extends State<HomePage> {
             titleSpacing: 0,
             title: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: Row(
-                children: [
-                  Image.asset(
-                    'assets/images/tekka_logo.png',
-                    height: 100,
-                    filterQuality: FilterQuality.high,
-                  ),
-                  const Spacer(),
-                  MyIconButton(
-                    iconUrl: AppString.cartIconPng,
-                    size: 32,
-                    onTap: () {
-                      context.pushNamed("cart-page");
-                    },
-                  ),
-                  const SizedBox(width: 24),
-                  MyIconButton(
-                    iconUrl: AppString.notiIconPng,
-                    size: 32,
-                    onTap: () {},
-                  ),
-                  // HeaderActionButtons(
-                  //   showBack: false,
-                  //   showCart: true,
-                  //   showNotification: true,
-                  //   onCart: () => context.pushNamed("cart-page"),
-                  //   onNotification: () => print('Go to notification'),
-                  // ),
-                ],
+              child: BlocBuilder<HomeBloc, HomeState>(
+                builder: (context, state) {
+                  return Row(
+                    children: [
+                      Image.asset(
+                        'assets/images/tekka_logo.png',
+                        height: 100,
+                        filterQuality: FilterQuality.high,
+                      ),
+                      const Spacer(),
+                      state.cartLength <= 0
+                          ? MyIconButton(
+                              iconUrl: AppString.cart,
+                              size: 32,
+                              onTap: () async {
+                                final bool shouldRefresh =
+                                    await context.pushNamed("cart-page") ??
+                                        false;
+                                if (shouldRefresh) {
+                                  context
+                                      .read<HomeBloc>()
+                                      .add(const HomeEvent.fetchCartLength());
+                                }
+                              },
+                            )
+                          : Stack(
+                              children: [
+                                MyIconButton(
+                                  iconUrl: AppString.cart,
+                                  size: 32,
+                                  onTap: () async {
+                                    final bool shouldRefresh =
+                                        await context.pushNamed("cart-page") ??
+                                            false;
+                                    if (shouldRefresh) {
+                                      context
+                                          .read<HomeBloc>()
+                                          .add(const HomeEvent.fetchCartLength());
+                                    }
+                                  },
+                                ),
+                                Positioned(
+                                  top: 0,
+                                  right: 0,
+                                  child: Container(
+                                    height: 16,
+                                    width: 16,
+                                    decoration: const BoxDecoration(
+                                      color: AppColor.alertColor,
+                                      shape: BoxShape.circle,
+                                    ),
+                                    child: Center(
+                                      child: Text(
+                                        state.cartLength.toString(),
+                                        style: const TextStyle(
+                                          fontSize: 10,
+                                          color: AppColor.whiteColor,
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                      const SizedBox(width: 24),
+                      state.unreadNotiLength <= 0
+                          ? MyIconButton(
+                              iconUrl: AppString.bellIcon,
+                              size: 32,
+                              onTap: () async {
+                                final bool shouldRefresh =
+                                    await context.pushNamed("noti-page") ??
+                                        false;
+                                if (shouldRefresh) {
+                                  context
+                                      .read<HomeBloc>()
+                                      .add(const HomeEvent.fetchUnreadNotiLength());
+                                }
+                              },
+                            )
+                          : Stack(
+                              children: [
+                                MyIconButton(
+                                  iconUrl: AppString.bellIcon,
+                                  size: 32,
+                                  onTap: () async {
+                                    final bool shouldRefresh =
+                                        await context.pushNamed("noti-page") ??
+                                            false;
+                                    if (shouldRefresh) {
+                                      context
+                                          .read<HomeBloc>()
+                                          .add(const HomeEvent.fetchUnreadNotiLength());
+                                    }
+                                  },
+                                ),
+                                Positioned(
+                                  top: 0,
+                                  right: 0,
+                                  child: Container(
+                                    height: 16,
+                                    width: 16,
+                                    decoration: const BoxDecoration(
+                                      color: AppColor.alertColor,
+                                      shape: BoxShape.circle,
+                                    ),
+                                    child: Center(
+                                      child: Text(
+                                        state.unreadNotiLength.toString(),
+                                        style: const TextStyle(
+                                          fontSize: 10,
+                                          color: AppColor.whiteColor,
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                      // HeaderActionButtons(
+                      //   showBack: false,
+                      //   showCart: true,
+                      //   showNotification: true,
+                      //   onCart: () => context.pushNamed("cart-page"),
+                      //   onNotification: () => print('Go to notification'),
+                      // ),
+                    ],
+                  );
+                },
               ),
             ),
             bottom: const PreferredSize(
@@ -153,7 +253,7 @@ class _HomePageState extends State<HomePage> {
 
                 if (state.errorMessage != null &&
                     state.errorMessage!.isNotEmpty) {
-                  return SliverToBoxAdapter(
+                  return const SliverToBoxAdapter(
                     child: Center(
                       child: Padding(
                         padding: EdgeInsets.symmetric(vertical: 24),
@@ -189,12 +289,15 @@ class _HomePageState extends State<HomePage> {
                         imageUrl: product.imageUrl ??
                             'https://via.placeholder.com/150',
                         price: product.price.toInt(),
-                        rating: product.totalScore?.toDouble() ?? 4.5,
-                        sold: product.totalSold ?? 0,
-                        discount: product.discount ?? 0,
-                        onTap: () {
-                          context.pushNamed("product-detail-page",
-                              pathParameters: {"id": product.id.toString()});
+                        rating: product.totalScore.toDouble(),
+                        sold: product.totalSold,
+                        discount: product.discount,
+                        onTap: () async {
+                          final bool shouldRefresh = await context.pushNamed("product-detail-page",
+                              pathParameters: {"id": product.id.toString()}) ?? false;
+                          if (shouldRefresh) {
+                            context.read<HomeBloc>().add(const HomeEvent.fetchCartLength());
+                          }
                         },
                       );
                     },

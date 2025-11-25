@@ -340,9 +340,7 @@ final GoRouter routers = GoRouter(
           name: 'home-page',
           path: '/home',
           builder: (context, state) => BlocProvider(
-            create: (context) => HomeBloc()
-              ..add(const HomeEvent.getHomeBanners())
-              ..add(const HomeEvent.fetchInitial()),
+            create: (context) => HomeBloc()..add(const HomeEvent.started()),
             child: const HomePage(),
           ),
         ),

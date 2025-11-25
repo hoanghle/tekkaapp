@@ -5,6 +5,8 @@ class HomeState with _$HomeState {
   const factory HomeState({
     @Default([]) List<Product> products,
     @Default([]) List<String> banners,
+    @Default(0) int cartLength,
+    @Default(0) int unreadNotiLength, 
     @Default(false) bool isLoadingProducts,
     @Default(false) bool isLoadingBanners,
     @Default(false) bool hasMore,

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:tekka_flutter_project/core/constants/ui_values.dart';
+import 'package:tekka_flutter_project/core/services/session_data.dart';
 
 class WelcomeSection extends StatelessWidget {
   const WelcomeSection({super.key});
@@ -27,15 +28,21 @@ class WelcomeSection extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 10),
-          const Text(
-            "Let's explore the technology!",
-            style: TextStyle(
-              fontSize: 18,
-              fontWeight: FontWeight.w500,
-            ),
-          ),
+          SessionData.mine == null
+              ? const Text(
+                  "Let's explore the technology!",
+                  style: TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.w500,
+                  ),
+                )
+              : Text(
+                  SessionData.mine!.username,
+                  style: const TextStyle(
+                    fontSize: 18,
+                  ),
+                ),
           const SizedBox(height: 20),
-
         ],
       ),
     );

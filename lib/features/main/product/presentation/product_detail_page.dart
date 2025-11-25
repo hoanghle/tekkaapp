@@ -154,7 +154,7 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
               left: 12,
               right: 12,
               child: HeaderActionButtons(
-                onBack: () => Navigator.pop(context),
+                onBack: () => Navigator.pop(context, true),
                 onCart: () => context.pushNamed('cart-page'),
               ),
             ),

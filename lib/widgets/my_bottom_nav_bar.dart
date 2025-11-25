@@ -3,24 +3,55 @@ import 'package:flutter_svg/svg.dart';
 import 'package:go_router/go_router.dart';
 import 'package:tekka_flutter_project/core/constants/strings.dart';
 import 'package:tekka_flutter_project/core/constants/ui_values.dart';
+import 'package:tekka_flutter_project/core/services/session_data.dart';
+import 'package:tekka_flutter_project/models/noti/unread_noti_response.dart';
+import 'package:tekka_flutter_project/usecases/noti_usecase.dart';
 
-class MyBottomNavBar extends StatelessWidget {
+class MyBottomNavBar extends StatefulWidget {
   final String currentLocation;
   const MyBottomNavBar({super.key, required this.currentLocation});
 
+  @override
+  State<MyBottomNavBar> createState() => _MyBottomNavBarState();
+}
+
+class _MyBottomNavBarState extends State<MyBottomNavBar> {
   final _iconSize = 24.0;
+  final NotiUsecases _notiUsecases = NotiUsecases();
+  bool _hasUnreadNoti = false;
+
+  Future<void> _fetchData() async {
+    if (SessionData.mine != null) {
+      final UnreadNotiResponse? unreadNoti =
+          await _notiUsecases.getUnreadNotis();
+      if (unreadNoti != null) {
+        _hasUnreadNoti = unreadNoti.totalUnreadCount > 0;
+      }
+    }
+  }
+
+  @override
+  void initState() {
+    _fetchData();
+    super.initState();
+  }
 
   @override
   Widget build(BuildContext context) {
     final tabs = <_TabItem>[
-      _TabItem(label: "Trang chủ", iconPath: AppString.homeIcon, route: '/home'),
-      _TabItem(label: "Danh mục", iconPath: AppString.categoryIcon, route: '/product'),
-      _TabItem(label: "Đơn hàng", iconPath: AppString.orderIcon, route: '/order'),
-      _TabItem(label: "Thông báo", iconPath: AppString.notiIcon, route: '/noti'),
-      _TabItem(label: "Cá nhân", iconPath: AppString.personIcon, route: '/person'),
+      _TabItem(
+          label: "Trang chủ", iconPath: AppString.homeIcon, route: '/home'),
+      _TabItem(
+          label: "Danh mục",
+          iconPath: AppString.categoryIcon,
+          route: '/product'),
+      _TabItem(
+          label: "Đơn hàng", iconPath: AppString.orderIcon, route: '/order'),
+      _TabItem(
+          label: "Cá nhân", iconPath: AppString.personIcon, route: '/person'),
     ];
     final currentIndex =
-        tabs.indexWhere((t) => currentLocation.startsWith(t.route));
+        tabs.indexWhere((t) => widget.currentLocation.startsWith(t.route));
     final safeIndex = currentIndex < 0 ? 0 : currentIndex;
     return BottomNavigationBar(
       type: BottomNavigationBarType.fixed,
@@ -42,7 +73,7 @@ class MyBottomNavBar extends StatelessWidget {
       onTap: (index) {
         final targetRoute = tabs[index].route;
 
-        if (targetRoute != currentLocation) {
+        if (targetRoute != widget.currentLocation) {
           context.go(targetRoute);
         }
       },

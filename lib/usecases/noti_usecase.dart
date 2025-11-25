@@ -95,7 +95,6 @@ class NotiUsecases {
       );
       final Map<String, dynamic> data = json.decode(response.body);
       if (data["success"] == true) {
-        print("data: $data");
         return UnreadNotiResponse.fromJson(data);
       } else {
         return null;
