@@ -16,6 +16,7 @@ class CommentBloc extends Bloc<CommentEvent, CommentState> {
     on<_CreateComment>(_handleCreateComment);
     on<_CreateReply>(_handleCreateReply);
     on<_DeleteComment>(_handleDeleteComment);
+    on<_ToggleReplyInput>(_handleToggleReplyInput);
   }
   Future<void> _handleGetComments(
       _GetComments event,
@@ -33,6 +34,7 @@ class CommentBloc extends Bloc<CommentEvent, CommentState> {
           limit: 3,
           totalPages: res['pagination']['totalPages'],
           hasMore: res['pagination']['hasMore'],
+          openReplyInputId: null,
         ),
       );
     } catch (e) {
@@ -59,6 +61,7 @@ class CommentBloc extends Bloc<CommentEvent, CommentState> {
           comments: [...current.comments, ...res['comments']],
           page: nextPage,
           hasMore: res['pagination']['hasMore'],
+          openReplyInputId: current.openReplyInputId,
         ),
       );
     } catch (e) {
@@ -81,10 +84,10 @@ class CommentBloc extends Bloc<CommentEvent, CommentState> {
       if (state is! Loaded) return;
       final current = state as Loaded;
 
-      // Thêm comment mới vào đầu danh sách
       emit(
         current.copyWith(
           comments: [newComment, ...current.comments],
+          openReplyInputId: null,
         ),
       );
     } catch (e) {
@@ -110,7 +113,6 @@ class CommentBloc extends Bloc<CommentEvent, CommentState> {
       if (state is! Loaded) return;
       final current = state as Loaded;
 
-      // Thêm reply vào parent comment
       final updatedComments = _addReplyToComment(
         current.comments,
         event.parentId,
@@ -120,6 +122,7 @@ class CommentBloc extends Bloc<CommentEvent, CommentState> {
       emit(
         current.copyWith(
           comments: updatedComments,
+          openReplyInputId: null,
         ),
       );
     } catch (e) {
@@ -163,15 +166,30 @@ class CommentBloc extends Bloc<CommentEvent, CommentState> {
   ) {
     return comments.map((comment) {
       if (comment.id == parentId) {
-        // Tìm thấy parent, thêm reply vào ĐẦU danh sách replies (mới nhất lên trước)
         return comment.copyWith(
           replies: [newReply, ...comment.replies],
         );
       }
-      // Không tìm trong nested replies vì chỉ có 2 bậc
-      // Reply của reply sẽ được backend flatten về cùng parent
       return comment;
     }).toList();
+  }
+
+  void _handleToggleReplyInput(
+    _ToggleReplyInput event,
+    Emitter<CommentState> emit,
+  ) {
+    if (state is! Loaded) return;
+    final current = state as Loaded;
+
+    final newOpenId = current.openReplyInputId == event.commentId
+        ? null
+        : event.commentId;
+
+    emit(
+      current.copyWith(
+        openReplyInputId: newOpenId,
+      ),
+    );
   }
 
   List<Comment> _removeCommentRecursive(List<Comment> comments, int commentId) {

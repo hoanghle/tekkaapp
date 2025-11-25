@@ -10,6 +10,7 @@ class CommentState with _$CommentState {
     required int limit,
     required int totalPages,
     required bool hasMore,
+    int? openReplyInputId, // ID của comment đang mở reply input (null = tất cả đóng)
   }) = Loaded;
   const factory CommentState.error(String message) = Error;
 }

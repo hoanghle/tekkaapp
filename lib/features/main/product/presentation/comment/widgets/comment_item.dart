@@ -53,13 +53,18 @@ class _CommentItemState extends State<CommentItem> {
   Widget build(BuildContext context) {
     return BlocProvider(
       create: (_) => CommentItemBloc(),
-      child: BlocBuilder<CommentItemBloc, CommentItemState>(
-        builder: (context, state) {
-          return Container(
-            padding: const EdgeInsets.symmetric(vertical: 12),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
+      child: BlocBuilder<CommentBloc, CommentState>(
+        builder: (context, commentState) {
+          final isReplyInputOpen = commentState is Loaded &&
+              commentState.openReplyInputId == widget.comment.id;
+
+          return BlocBuilder<CommentItemBloc, CommentItemState>(
+            builder: (context, itemState) {
+              return Container(
+                padding: const EdgeInsets.symmetric(vertical: 12),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
                 Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -134,8 +139,8 @@ class _CommentItemState extends State<CommentItem> {
                           const SizedBox(height: 8),
                           GestureDetector(
                               onTap: () {
-                                context.read<CommentItemBloc>().add(
-                                      const CommentItemEvent.toggleReplyInput(),
+                                context.read<CommentBloc>().add(
+                                      CommentEvent.toggleReplyInput(widget.comment.id),
                                     );
                                 final username =
                                     widget.comment.user?.username ?? '';
@@ -165,7 +170,7 @@ class _CommentItemState extends State<CommentItem> {
                     ),
                   ],
                 ),
-                if (state.showReplyInput) ...[
+                if (isReplyInputOpen) ...[
                   const SizedBox(height: 12),
                   Padding(
                     padding: const EdgeInsets.only(left: 52),
@@ -186,9 +191,6 @@ class _CommentItemState extends State<CommentItem> {
                                 ),
                               );
                           _replyController.clear();
-                          context.read<CommentItemBloc>().add(
-                                const CommentItemEvent.closeReplyInput(),
-                              );
                         }
                       },
                     ),
@@ -201,7 +203,7 @@ class _CommentItemState extends State<CommentItem> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        ...(state.showAllReplies
+                        ...(itemState.showAllReplies
                                 ? widget.comment.replies
                                 : widget.comment.replies
                                     .take(_replyPreviewCount))
@@ -222,7 +224,7 @@ class _CommentItemState extends State<CommentItem> {
                                   );
                             },
                             child: Text(
-                              state.showAllReplies
+                              itemState.showAllReplies
                                   ? "Ẩn bớt phản hồi"
                                   : "Xem thêm ${widget.comment.replies.length - _replyPreviewCount} phản hồi",
                               style: AppTextStyle.montStyle.copyWith(
@@ -236,8 +238,10 @@ class _CommentItemState extends State<CommentItem> {
                     ),
                   ),
                 ],
-              ],
-            ),
+                  ],
+                ),
+              );
+            },
           );
         },
       ),
