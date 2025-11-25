@@ -3,8 +3,10 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:tekka_flutter_project/core/constants/strings.dart';
 import 'package:tekka_flutter_project/core/constants/ui_values.dart';
+import 'package:tekka_flutter_project/core/services/session_data.dart';
 import 'package:tekka_flutter_project/models/product_comment/comment_model.dart';
 import 'package:tekka_flutter_project/models/role/user_role.dart';
+import 'package:tekka_flutter_project/widgets/cart/confirm_dialog.dart';
 import 'package:timeago/timeago.dart' as timeago;
 import '../../../bloc/comment_item_bloc.dart';
 import 'comment_input_box.dart';
@@ -42,10 +44,26 @@ class _CommentItemState extends State<CommentItem> {
     }
     try {
       final dateTime = DateTime.parse(createdAt);
-      timeago.setLocaleMessages('vi', timeago.ViMessages());
+      timeago.setLocaleMessages('vi', timeago.ViShortMessages());
       return timeago.format(dateTime, locale: 'vi');
     } catch (e) {
       return 'Vừa xong';
+    }
+  }
+
+  Future<void> _showDeleteDialog(BuildContext context) async {
+    final confirmed = await showConfirmDialog(
+      context: context,
+      title: 'XÓA BÌNH LUẬN',
+      message: 'Bạn có chắc chắn muốn xóa bình luận này?',
+      cancelText: 'Hủy',
+      confirmText: 'Xóa',
+    );
+
+    if (confirmed && context.mounted) {
+      context.read<CommentBloc>().add(
+        CommentEvent.deleteComment(widget.comment.id),
+      );
     }
   }
 
@@ -78,63 +96,84 @@ class _CommentItemState extends State<CommentItem> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
-                              Row(
-                                children: [
-                                  Text(
-                                    widget.comment.user?.username ?? 'User',
-                                    style: AppTextStyle.montStyle.copyWith(
-                                      fontWeight: FontWeight.w600,
-                                      fontSize: 14,
-                                    ),
-                                  ),
-                                  if (widget.comment.user?.role == UserRole.admin) ...[
-                                    const SizedBox(width: 6),
-                                    Container(
-                                      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                                      decoration: BoxDecoration(
-                                        color: AppColor.primaryColor.withOpacity(0.15),
-                                        borderRadius: BorderRadius.circular(4),
-                                      ),
+                              Expanded(
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Flexible(
                                       child: Text(
-                                        'QTV',
+                                        widget.comment.user?.username ?? 'User',
                                         style: AppTextStyle.montStyle.copyWith(
-                                          fontSize: 11,
-                                          fontWeight: FontWeight.w700,
-                                          color: AppColor.primaryColor,
+                                          fontWeight: FontWeight.w600,
+                                          fontSize: 14,
                                         ),
+                                        overflow: TextOverflow.ellipsis,
+                                        maxLines: 1,
+                                        softWrap: false,
+                                      ),
+                                    ),
+                                    if (widget.comment.user?.role == UserRole.admin) ...[
+                                      const SizedBox(width: 6),
+                                      Container(
+                                        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                                        decoration: BoxDecoration(
+                                          color: AppColor.primaryColor.withOpacity(0.15),
+                                          borderRadius: BorderRadius.circular(4),
+                                        ),
+                                        child: Text(
+                                          'QTV',
+                                          style: AppTextStyle.montStyle.copyWith(
+                                            fontSize: 11,
+                                            fontWeight: FontWeight.w700,
+                                            color: AppColor.primaryColor,
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+
+                                    const SizedBox(width: 8),
+
+                                    const Icon(Icons.access_time, size: 12, color: Colors.grey),
+                                    const SizedBox(width: 4),
+                                    Text(
+                                      _formatTime(widget.comment.createdAt),
+                                      style: AppTextStyle.montStyle.copyWith(
+                                        fontSize: 12,
+                                        color: Colors.grey,
                                       ),
                                     ),
                                   ],
-                                ],
+                                )
+
                               ),
-                              const SizedBox(width: 8),
-                              Row(
-                                children: [
-                                  const Icon(
-                                    Icons.access_time,
-                                    size: 14,
-                                    color: Colors.grey,
-                                  ),
-                                  const SizedBox(width: 4),
-                                  Text(
-                                    _formatTime(widget.comment.createdAt),
-                                    style: AppTextStyle.montStyle.copyWith(
-                                      fontSize: 12,
-                                      color: Colors.grey,
-                                    ),
-                                  ),
-                                ],
-                              )
                             ],
                           ),
                           const SizedBox(height: 4),
-                          Text(
-                            widget.comment.content,
-                            style: AppTextStyle.montStyle.copyWith(
-                              fontSize: 14,
-                              height: 1.4,
-                            ),
+                          Row(
+                            crossAxisAlignment: CrossAxisAlignment.center,
+                            children: [
+                              Expanded(
+                                child: Text(
+                                  widget.comment.content,
+                                  style: AppTextStyle.montStyle.copyWith(
+                                    fontSize: 14,
+                                    height: 1.4,
+                                  ),
+                                ),
+                              ),
+
+                              if (SessionData.mine?.role == UserRole.admin ||
+                                  SessionData.mine?.id == widget.comment.user?.id)                                GestureDetector(
+                                  onTap: () => _showDeleteDialog(context),
+                                  child: const Icon(
+                                    Icons.delete_outline,
+                                    size: 18,
+                                    color: Colors.grey,
+                                  ),
+                                ),
+                            ],
                           ),
                           const SizedBox(height: 8),
                           GestureDetector(
@@ -164,7 +203,8 @@ class _CommentItemState extends State<CommentItem> {
                                     ),
                                   ),
                                 ],
-                              )),
+                              ),
+                          ),
                         ],
                       ),
                     ),
