@@ -21,9 +21,7 @@ class OrderReviewPage extends StatefulWidget {
 }
 
 class _OrderReviewPageState extends State<OrderReviewPage> {
-  final ratings = <int, ValueNotifier<int>>{};
   final textControllers = <int, TextEditingController>{};
-  final selectedImages = <int, ValueNotifier<List<File>>>{};
   final submittingStatus = <int, ValueNotifier<bool>>{};
 
   @override
@@ -34,9 +32,7 @@ class _OrderReviewPageState extends State<OrderReviewPage> {
       final product = item.product;
       if (product != null) {
         final productId = product.id;
-        ratings[productId] = ValueNotifier(5);
         textControllers[productId] = TextEditingController();
-        selectedImages[productId] = ValueNotifier([]);
         submittingStatus[productId] = ValueNotifier(false);
       }
     }
@@ -47,12 +43,12 @@ class _OrderReviewPageState extends State<OrderReviewPage> {
           .map<int>((item) => item.product.id as int)
           .toList();
 
-      context.read<ReviewBloc>().add(
-            ReviewEvent.loadOrderReviews(
+      context.read<ReviewBloc>()
+        ..add(ReviewEvent.initializeReviewForm(productIds: productIds))
+        ..add(ReviewEvent.loadOrderReviews(
               orderId: widget.orderId,
               productIds: productIds,
-            ),
-          );
+            ));
     });
   }
 
@@ -60,12 +56,6 @@ class _OrderReviewPageState extends State<OrderReviewPage> {
   void dispose() {
     for (var controller in textControllers.values) {
       controller.dispose();
-    }
-    for (var notifier in ratings.values) {
-      notifier.dispose();
-    }
-    for (var notifier in selectedImages.values) {
-      notifier.dispose();
     }
     for (var notifier in submittingStatus.values) {
       notifier.dispose();
@@ -91,8 +81,6 @@ class _OrderReviewPageState extends State<OrderReviewPage> {
             
             final productId = state.review.productId;
             textControllers[productId]?.clear();
-            selectedImages[productId]?.value = [];
-            ratings[productId]?.value = 5;
             submittingStatus[productId]?.value = false;
             
             final productIds = widget.orderItems
@@ -116,6 +104,13 @@ class _OrderReviewPageState extends State<OrderReviewPage> {
             for (var notifier in submittingStatus.values) {
               notifier.value = false;
             }
+          } else if (state is ImagePickError) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                content: Text(state.message),
+                backgroundColor: Colors.orange,
+              ),
+            );
           }
         },
         builder: (context, state) => Column(
@@ -136,6 +131,9 @@ class _OrderReviewPageState extends State<OrderReviewPage> {
                   final reviewedStatus = state is OrderReviewsLoaded 
                       ? state.reviewedStatus 
                       : <int, bool>{};
+                  final formData = state is FormUpdated
+                      ? state.formData
+                      : <int, ReviewFormData>{};
 
                   return ListView.builder(
                     padding: AppPadding.pageHorizontalPadding,
@@ -147,64 +145,49 @@ class _OrderReviewPageState extends State<OrderReviewPage> {
                       if (product == null) return const SizedBox.shrink();
 
                       final productId = product.id;
+                      final form = formData[productId] ?? ReviewFormData();
 
-                      return ValueListenableBuilder<int>(
-                        valueListenable: ratings[productId]!,
-                        builder: (context, rating, _) {
-                          return ValueListenableBuilder<List<File>>(
-                            valueListenable: selectedImages[productId]!,
-                            builder: (context, images, _) {
-                              return ValueListenableBuilder<bool>(
-                                valueListenable: submittingStatus[productId]!,
-                                builder: (context, isSubmitting, _) {
-                                  return ProductReviewCard(
-                                    product: product,
-                                    orderItem: item,
-                                    rating: rating,
-                                    controller: textControllers[productId]!,
-                                    isReviewed: reviewedStatus[productId] ?? false,
-                                    isLoading: isLoading && !reviewedStatus.containsKey(productId),
-                                    isSubmitting: isSubmitting,
-                                    images: images,
-                                onRatingChanged: (newRating) {
-                                  ratings[productId]!.value = newRating;
-                                },
-                                onImagesChanged: (newImages) {
-                                  selectedImages[productId]!.value = newImages;
-                                },
-                                    onSubmit: () async {
-                                      submittingStatus[productId]!.value = true;
-                                      
-                                      final bloc = context.read<ReviewBloc>();
-                                      List<String> imageUrls = [];
-                                      
-                                      if (images.isNotEmpty) {
-                                        for (final file in images) {
-                                          bloc.add(ReviewEvent.uploadImages(imageFiles: [file]));
-                                        }
-                                        
-                                        await for (final state in bloc.stream) {
-                                          if (state is ImagesUploaded) {
-                                            imageUrls.addAll(state.imageUrls);
-                                            if (imageUrls.length >= images.length) break;
-                                          } else if (state is Error) {
-                                            submittingStatus[productId]!.value = false;
-                                            break;
-                                          }
-                                        }
-                                      }
-                                      bloc.add(
-                                        ReviewEvent.createReview(
-                                          productId: productId,
-                                          orderId: widget.orderId,
-                                          rating: rating,
-                                          content: textControllers[productId]!.text.trim(),
-                                          images: imageUrls,
-                                        ),
-                                      );
-                                    },
-                                  );
-                                },
+                      return ValueListenableBuilder<bool>(
+                        valueListenable: submittingStatus[productId]!,
+                        builder: (context, isSubmitting, _) {
+                          return ProductReviewCard(
+                            product: product,
+                            orderItem: item,
+                            rating: form.rating,
+                            controller: textControllers[productId]!,
+                            isReviewed: reviewedStatus[productId] ?? false,
+                            isLoading: isLoading && !reviewedStatus.containsKey(productId),
+                            isSubmitting: isSubmitting,
+                            images: form.images,
+                            onSubmit: () async {
+                              submittingStatus[productId]!.value = true;
+                              
+                              final bloc = context.read<ReviewBloc>();
+                              List<String> imageUrls = [];
+                              
+                              if (form.images.isNotEmpty) {
+                                for (final file in form.images) {
+                                  bloc.add(ReviewEvent.uploadImages(imageFiles: [file]));
+                                }
+                                
+                                await for (final uploadState in bloc.stream) {
+                                  if (uploadState is ImagesUploaded) {
+                                    imageUrls.addAll(uploadState.imageUrls);
+                                    if (imageUrls.length >= form.images.length) break;
+                                  } else if (uploadState is Error) {
+                                    submittingStatus[productId]!.value = false;
+                                    break;
+                                  }
+                                }
+                              }
+                              bloc.add(
+                                ReviewEvent.createReview(
+                                  productId: productId,
+                                  orderId: widget.orderId,
+                                  rating: form.rating,
+                                  content: textControllers[productId]!.text.trim(),
+                                  images: imageUrls,
+                                ),
                               );
                             },
                           );

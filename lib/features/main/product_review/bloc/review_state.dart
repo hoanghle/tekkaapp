@@ -1,5 +1,29 @@
 part of 'review_bloc.dart';
 
+class ReviewFormData {
+  final int rating;
+  final List<File> images;
+  final bool isSubmitting;
+
+  ReviewFormData({
+    this.rating = 5,
+    this.images = const [],
+    this.isSubmitting = false,
+  });
+
+  ReviewFormData copyWith({
+    int? rating,
+    List<File>? images,
+    bool? isSubmitting,
+  }) {
+    return ReviewFormData(
+      rating: rating ?? this.rating,
+      images: images ?? this.images,
+      isSubmitting: isSubmitting ?? this.isSubmitting,
+    );
+  }
+}
+
 @freezed
 class ReviewState with _$ReviewState {
   const factory ReviewState.initial() = Initial;
@@ -24,4 +48,8 @@ class ReviewState with _$ReviewState {
   const factory ReviewState.imagesUploaded({
     required List<String> imageUrls,
   }) = ImagesUploaded;
+  const factory ReviewState.formUpdated({
+    required Map<int, ReviewFormData> formData,
+  }) = FormUpdated;
+  const factory ReviewState.imagePickError(String message) = ImagePickError;
 }

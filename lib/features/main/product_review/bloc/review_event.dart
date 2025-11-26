@@ -25,4 +25,22 @@ class ReviewEvent with _$ReviewEvent {
   const factory ReviewEvent.uploadImages({
     required List<dynamic> imageFiles,
   }) = _UploadImages;
+  const factory ReviewEvent.updateRating({
+    required int productId,
+    required int rating,
+  }) = _UpdateRating;
+  const factory ReviewEvent.addImage({
+    required int productId,
+    required File image,
+  }) = _AddImage;
+  const factory ReviewEvent.removeImage({
+    required int productId,
+    required int index,
+  }) = _RemoveImage;
+  const factory ReviewEvent.pickImage({
+    required int productId,
+  }) = _PickImage;
+  const factory ReviewEvent.initializeReviewForm({
+    required List<int> productIds,
+  }) = _InitializeReviewForm;
 }

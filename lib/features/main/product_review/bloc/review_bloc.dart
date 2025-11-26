@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:bloc/bloc.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
+import 'package:image_picker/image_picker.dart';
 
 import '../../../../core/services/session_data.dart';
 import '../../../../models/product_review/product_review_like_model.dart';
@@ -16,6 +17,8 @@ part 'review_bloc.freezed.dart';
 class ReviewBloc extends Bloc<ReviewEvent, ReviewState> {
   final ReviewUseCase _useCase = ReviewUseCase();
   final CategoryUsecases _categoryUsecases = CategoryUsecases();
+  final ImagePicker _picker = ImagePicker();
+  final Map<int, ReviewFormData> _formData = {};
 
   ReviewBloc() : super(const ReviewState.initial()) {
     on<_GetReviews>(_handleGetReviews);
@@ -27,6 +30,11 @@ class ReviewBloc extends Bloc<ReviewEvent, ReviewState> {
     on<_CheckReviewed>(_handleCheckReviewed);
     on<_LoadOrderReviews>(_handleLoadOrderReviews);
     on<_UploadImages>(_handleUploadImages);
+    on<_InitializeReviewForm>(_handleInitializeReviewForm);
+    on<_UpdateRating>(_handleUpdateRating);
+    on<_PickImage>(_handlePickImage);
+    on<_AddImage>(_handleAddImage);
+    on<_RemoveImage>(_handleRemoveImage);
   }
 
   Future<void> _handleGetReviews(
@@ -282,6 +290,82 @@ class ReviewBloc extends Bloc<ReviewEvent, ReviewState> {
       emit(ReviewState.imagesUploaded(imageUrls: imageUrls));
     } catch (e) {
       emit(ReviewState.error('Lỗi khi upload ảnh: $e'));
+    }
+  }
+
+  void _handleInitializeReviewForm(
+      _InitializeReviewForm event,
+      Emitter<ReviewState> emit,
+      ) {
+    for (final productId in event.productIds) {
+      _formData[productId] = ReviewFormData();
+    }
+    emit(ReviewState.formUpdated(formData: Map.from(_formData)));
+  }
+
+  void _handleUpdateRating(
+      _UpdateRating event,
+      Emitter<ReviewState> emit,
+      ) {
+    final current = _formData[event.productId];
+    if (current != null) {
+      _formData[event.productId] = current.copyWith(rating: event.rating);
+      emit(ReviewState.formUpdated(formData: Map.from(_formData)));
+    }
+  }
+
+  Future<void> _handlePickImage(
+      _PickImage event,
+      Emitter<ReviewState> emit,
+      ) async {
+    final current = _formData[event.productId];
+    if (current == null) return;
+
+    if (current.images.length >= 3) {
+      emit(const ReviewState.imagePickError('Chỉ được chọn tối đa 3 ảnh'));
+      return;
+    }
+
+    try {
+      final XFile? image = await _picker.pickImage(
+        source: ImageSource.gallery,
+        maxWidth: 1920,
+        maxHeight: 1920,
+        imageQuality: 85,
+      );
+
+      if (image != null) {
+        final updatedImages = [...current.images, File(image.path)];
+        _formData[event.productId] = current.copyWith(images: updatedImages);
+        emit(ReviewState.formUpdated(formData: Map.from(_formData)));
+      }
+    } catch (e) {
+      emit(const ReviewState.imagePickError('Không thể chọn ảnh'));
+    }
+  }
+
+  void _handleAddImage(
+      _AddImage event,
+      Emitter<ReviewState> emit,
+      ) {
+    final current = _formData[event.productId];
+    if (current != null) {
+      final updatedImages = [...current.images, event.image];
+      _formData[event.productId] = current.copyWith(images: updatedImages);
+      emit(ReviewState.formUpdated(formData: Map.from(_formData)));
+    }
+  }
+
+  void _handleRemoveImage(
+      _RemoveImage event,
+      Emitter<ReviewState> emit,
+      ) {
+    final current = _formData[event.productId];
+    if (current != null) {
+      final updatedImages = List<File>.from(current.images);
+      updatedImages.removeAt(event.index);
+      _formData[event.productId] = current.copyWith(images: updatedImages);
+      emit(ReviewState.formUpdated(formData: Map.from(_formData)));
     }
   }
 }

@@ -1,10 +1,11 @@
 import 'dart:io';
 import 'package:flutter/material.dart';
-import 'package:image_picker/image_picker.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:tekka_flutter_project/core/constants/ui_values.dart';
 import 'package:tekka_flutter_project/models/product/product_model.dart';
+import '../../bloc/review_bloc.dart';
 
-class ProductReviewCard extends StatefulWidget {
+class ProductReviewCard extends StatelessWidget {
   final Product product;
   final dynamic orderItem;
   final int rating;
@@ -13,9 +14,9 @@ class ProductReviewCard extends StatefulWidget {
   final bool isLoading;
   final bool isSubmitting;
   final List<File> images;
-  final Function(int) onRatingChanged;
-  final Function(List<File>) onImagesChanged;
   final VoidCallback onSubmit;
+
+  static const int _maxImages = 3;
 
   const ProductReviewCard({
     super.key,
@@ -27,53 +28,8 @@ class ProductReviewCard extends StatefulWidget {
     required this.isLoading,
     required this.isSubmitting,
     required this.images,
-    required this.onRatingChanged,
-    required this.onImagesChanged,
     required this.onSubmit,
   });
-
-  @override
-  State<ProductReviewCard> createState() => _ProductReviewCardState();
-}
-
-class _ProductReviewCardState extends State<ProductReviewCard> {
-  final ImagePicker _picker = ImagePicker();
-  static const int _maxImages = 3;
-
-  Future<void> _pickImage() async {
-    if (widget.images.length >= _maxImages) {
-      _showSnackBar('Chỉ được chọn tối đa $_maxImages ảnh', Colors.orange);
-      return;
-    }
-
-    try {
-      final XFile? image = await _picker.pickImage(
-        source: ImageSource.gallery,
-        maxWidth: 1920,
-        maxHeight: 1920,
-        imageQuality: 85,
-      );
-
-      if (image != null) {
-        final updatedImages = [...widget.images, File(image.path)];
-        widget.onImagesChanged(updatedImages);
-      }
-    } catch (e) {
-      _showSnackBar('Không thể chọn ảnh', Colors.red);
-    }
-  }
-
-  void _removeImage(int index) {
-    final updatedImages = List<File>.from(widget.images);
-    updatedImages.removeAt(index);
-    widget.onImagesChanged(updatedImages);
-  }
-
-  void _showSnackBar(String message, Color color) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(message), backgroundColor: color),
-    );
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -99,7 +55,7 @@ class _ProductReviewCardState extends State<ProductReviewCard> {
               ClipRRect(
                 borderRadius: BorderRadius.circular(8),
                 child: Image.network(
-                  widget.product.imageUrl ?? '',
+                  product.imageUrl ?? '',
                   width: 60,
                   height: 60,
                   fit: BoxFit.cover,
@@ -117,15 +73,15 @@ class _ProductReviewCardState extends State<ProductReviewCard> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      widget.product.name,
+                      product.name,
                       style: AppTextStyle.contentStyle,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
                     const SizedBox(height: 4),
-                    if (widget.orderItem.variant?.options != null)
+                    if (orderItem.variant?.options != null)
                       Text(
-                        'Phân loại: ${widget.orderItem.variant.options.map((o) => o.value).join('- ')}',
+                        'Phân loại: ${orderItem.variant.options.map((o) => o.value).join('- ')}',
                         style: AppTextStyle.montStyle,
                       ),
                   ],
@@ -135,7 +91,7 @@ class _ProductReviewCardState extends State<ProductReviewCard> {
           ),
           const SizedBox(height: 16),
 
-          if (widget.isLoading)
+          if (isLoading)
             const Center(
               child: Padding(
                 padding: EdgeInsets.all(20),
@@ -143,7 +99,7 @@ class _ProductReviewCardState extends State<ProductReviewCard> {
               ),
             ),
 
-          if (widget.isReviewed)
+          if (isReviewed)
             Container(
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
@@ -162,18 +118,23 @@ class _ProductReviewCardState extends State<ProductReviewCard> {
                 ],
               ),
             ),
-          if (!widget.isLoading && !widget.isReviewed) ...[
+          if (!isLoading && !isReviewed) ...[
             Row(
               children: [
                 const Text('Chất lượng: '),
                 ...List.generate(5, (index) {
-                  final rating = index + 1;
+                  final starRating = index + 1;
                   return GestureDetector(
-                    onTap: () => widget.onRatingChanged(rating),
+                    onTap: () => context.read<ReviewBloc>().add(
+                          ReviewEvent.updateRating(
+                            productId: product.id,
+                            rating: starRating,
+                          ),
+                        ),
                     child: Icon(
                       Icons.star,
                       size: 28,
-                      color: rating <= widget.rating ? AppColor.starColor : Colors.grey[300],
+                      color: starRating <= rating ? AppColor.starColor : Colors.grey[300],
                     ),
                   );
                 }),
@@ -182,7 +143,7 @@ class _ProductReviewCardState extends State<ProductReviewCard> {
             const SizedBox(height: 12),
 
             TextField(
-              controller: widget.controller,
+              controller: controller,
               maxLines: 3,
               decoration: InputDecoration(
                 hintText: 'Chia sẻ trải nghiệm của bạn về sản phẩm này...',
@@ -217,7 +178,7 @@ class _ProductReviewCardState extends State<ProductReviewCard> {
                   child: ListView(
                     scrollDirection: Axis.horizontal,
                     children: [
-                      ...widget.images.asMap().entries.map((entry) {
+                      ...images.asMap().entries.map((entry) {
                         return Container(
                           margin: const EdgeInsets.only(right: 8),
                           child: Stack(
@@ -230,7 +191,12 @@ class _ProductReviewCardState extends State<ProductReviewCard> {
                                 top: 2,
                                 right: 2,
                                 child: GestureDetector(
-                                  onTap: () => _removeImage(entry.key),
+                                  onTap: () => context.read<ReviewBloc>().add(
+                                        ReviewEvent.removeImage(
+                                          productId: product.id,
+                                          index: entry.key,
+                                        ),
+                                      ),
                                   child: Container(
                                     padding: const EdgeInsets.all(4),
                                     decoration: const BoxDecoration(
@@ -245,9 +211,11 @@ class _ProductReviewCardState extends State<ProductReviewCard> {
                           ),
                         );
                       }),
-                      if (widget.images.length < _maxImages)
+                      if (images.length < _maxImages)
                         GestureDetector(
-                          onTap: _pickImage,
+                          onTap: () => context.read<ReviewBloc>().add(
+                                ReviewEvent.pickImage(productId: product.id),
+                              ),
                           child: Container(
                             width: 80,
                             height: 80,
@@ -276,14 +244,14 @@ class _ProductReviewCardState extends State<ProductReviewCard> {
             SizedBox(
               width: double.infinity,
               child: ElevatedButton(
-                onPressed: widget.isSubmitting ? null : widget.onSubmit,
+                onPressed: isSubmitting ? null : onSubmit,
                 style: ElevatedButton.styleFrom(
                   backgroundColor: AppColor.primaryColor,
                   foregroundColor: Colors.white,
                   padding: const EdgeInsets.symmetric(vertical: 12),
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
                 ),
-                child: widget.isSubmitting
+                child: isSubmitting
                     ? const Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [

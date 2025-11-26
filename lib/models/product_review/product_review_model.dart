@@ -5,7 +5,7 @@ import 'product_review_like_model.dart';
 part 'product_review_model.freezed.dart';
 part 'product_review_model.g.dart';
 
-@freezed
+@Freezed(fromJson: true, toJson: true)
 class ProductReview with _$ProductReview {
   const factory ProductReview({
     required int id,
@@ -17,22 +17,14 @@ class ProductReview with _$ProductReview {
     @JsonKey(name: 'likes_count', fromJson: _intFromDynamic) @Default(0) int likesCount,
     @JsonKey(name: 'is_deleted', fromJson: _boolFromInt, toJson: _boolToInt) @Default(false) bool isDeleted,
     @Default([]) List<String> images,
-    @JsonKey(name: 'created_at') String? createdAt,
-    @JsonKey(name: 'updated_at') String? updatedAt,
+    @JsonKey(name: 'created_at', readValue: _readCreatedAt) String? createdAt,
+    @JsonKey(name: 'updated_at', readValue: _readUpdatedAt) String? updatedAt,
     User? user,
     @Default([]) List<ProductReviewLike> likes,
   }) = _ProductReview;
 
-  factory ProductReview.fromJson(Map<String, dynamic> json) {
-    final normalizedJson = {
-      ...json,
-      if (json.containsKey('createdAt') && !json.containsKey('created_at'))
-        'created_at': json['createdAt'],
-      if (json.containsKey('updatedAt') && !json.containsKey('updated_at'))
-        'updated_at': json['updatedAt'],
-    };
-    return _$ProductReviewFromJson(normalizedJson);
-  }
+  factory ProductReview.fromJson(Map<String, dynamic> json) =>
+      _$ProductReviewFromJson(json);
 }
 
 int _intFromDynamic(dynamic value) {
@@ -44,3 +36,11 @@ int _intFromDynamic(dynamic value) {
 
 bool _boolFromInt(dynamic v) => v == 1 || v == true;
 int _boolToInt(bool v) => v ? 1 : 0;
+
+Object? _readCreatedAt(Map json, String key) {
+  return json['created_at'] ?? json['createdAt'];
+}
+
+Object? _readUpdatedAt(Map json, String key) {
+  return json['updated_at'] ?? json['updatedAt'];
+}
