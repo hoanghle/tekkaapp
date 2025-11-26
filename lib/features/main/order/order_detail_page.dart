@@ -59,7 +59,11 @@ class OrderDetailPage extends StatelessWidget {
                     payment: order.payment,
                   ),
                   const SizedBox(height: 16),
-                  OrderProductsSection(items: order.items),
+                  OrderProductsSection(
+                    items: order.items,
+                    orderId: order.id,
+                    orderStatus: order.status,
+                  ),
                   const SizedBox(height: 16),
                   PriceSection(
                     total: order.totalPrice.toDouble(),

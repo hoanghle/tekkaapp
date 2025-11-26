@@ -2,14 +2,23 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:tekka_flutter_project/core/constants/ui_values.dart';
 
-class OrderProductsSection extends StatelessWidget {
+class OrderProductsSection extends StatefulWidget {
   final List<dynamic> items;
+  final int orderId;
+  final String orderStatus;
 
   const OrderProductsSection({
     super.key,
     required this.items,
+    required this.orderId,
+    required this.orderStatus,
   });
 
+  @override
+  State<OrderProductsSection> createState() => _OrderProductsSectionState();
+}
+
+class _OrderProductsSectionState extends State<OrderProductsSection> {
   NumberFormat get _currencyFormat => NumberFormat('#,###', 'vi_VN');
 
   @override
@@ -24,12 +33,12 @@ class OrderProductsSection extends StatelessWidget {
             fontSize: 18,
           ),        ),
         const SizedBox(height: 12),
-        ...items.map((item) => _buildProductItem(item)),
+        ...widget.items.map((item) => _buildProductItem(context, item)),
       ],
     );
   }
 
-  Widget _buildProductItem(dynamic item) {
+  Widget _buildProductItem(BuildContext context, dynamic item) {
     final product = item.product;
     final variant = item.variant;
 
@@ -44,7 +53,9 @@ class OrderProductsSection extends StatelessWidget {
 
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
-      child: Row(
+      child: Column(
+        children: [
+          Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Container(
@@ -142,6 +153,8 @@ class OrderProductsSection extends StatelessWidget {
               ),
             ),
           ),
+        ],
+      ),
         ],
       ),
     );

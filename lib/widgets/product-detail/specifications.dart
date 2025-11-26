@@ -20,10 +20,9 @@ class _SpecificationsState extends State<Specifications> {
   Widget build(BuildContext context) {
     final entries = widget.specs.entries.toList();
 
-    // Nếu chưa bấm "xem thêm", chỉ lấy 3-4 thông số đầu
     final visibleEntries = _showAll
         ? entries
-        : entries.take(4).toList(); // chỉnh số lượng tuỳ thích (3 hoặc 4)
+        : entries.take(4).toList();
 
     return Container(
       width: double.infinity,

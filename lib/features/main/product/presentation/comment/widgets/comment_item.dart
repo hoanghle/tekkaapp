@@ -163,7 +163,6 @@ class _CommentItemState extends State<CommentItem> {
                                   ),
                                 ),
                               ),
-
                               if (SessionData.mine?.role == UserRole.admin ||
                                   SessionData.mine?.id == widget.comment.user?.id)                                GestureDetector(
                                   onTap: () => _showDeleteDialog(context),

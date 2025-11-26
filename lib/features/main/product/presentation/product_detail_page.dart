@@ -11,6 +11,7 @@ import '../../../../widgets/product-detail/bottom_action.dart';
 import '../../../../widgets/product-detail/recommend.dart';
 import '../../../../widgets/product-detail/variant_selection_sheet.dart';
 import '../../cart/bloc/cart_bloc.dart';
+import '../../product_review/presentation/review_section.dart';
 import '../bloc/product_bloc.dart';
 import 'comment/comment_section.dart';
 
@@ -116,6 +117,10 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
                           SliverToBoxAdapter(
                             child: Description(description: p.description!),
                           ),
+                        const SliverToBoxAdapter(child: SizedBox(height: 8)),
+                        SliverToBoxAdapter(
+                          child: ReviewSection(productId: p.id),
+                        ),
                         const SliverToBoxAdapter(child: SizedBox(height: 8)),
                         SliverToBoxAdapter(
                           child: CommentSection(productId: p.id),
