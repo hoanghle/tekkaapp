@@ -14,8 +14,10 @@ class AppColor {
   static const disableColor = Color(0xffC8C8CB);
   static const alertColor = Color(0xffDC0E0E);
   static const orangeColor = Color(0xffFD7B06);
+  static const starColor = Color(0xffFFB800);
   static const blackColor = Colors.black;
   static const whiteColor = Colors.white;
+  static const backgroundColor = Color(0xffF5F5F5);
 }
 
 class AppPadding {

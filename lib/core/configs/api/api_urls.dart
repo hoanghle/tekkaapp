@@ -78,6 +78,20 @@ class ApiUrls {
   Uri apiCreateAttribute() => Uri.parse("$baseUrl/api/attribute/create-attribute");
   Uri apiUpdateAttribute(int id) => Uri.parse("$baseUrl/api/attribute/update-attribute/$id");
 
+  //comment
+  Uri apiGetComments(int productId) => Uri.parse("$baseUrl/api/comment/$productId");
+  Uri apiCreateComment(int productId) => Uri.parse("$baseUrl/api/comment/$productId");
+  Uri apiDeleteComment(int commentId) => Uri.parse("$baseUrl/api/comment/$commentId/delete");
+
+  //product review
+  Uri apiGetReviewsByProduct(int productId) => Uri.parse("$baseUrl/api/review/product/$productId");
+  Uri apiGetReviewStars(int productId) => Uri.parse("$baseUrl/api/review/product/$productId/stars");
+  Uri apiCheckReviewed({required int orderId, required int productId}) => Uri.parse("$baseUrl/api/review/check?orderId=$orderId&productId=$productId");
+  Uri apiCreateReview(int productId) => Uri.parse("$baseUrl/api/review/product/$productId");
+  Uri apiToggleLikeReview(int reviewId) => Uri.parse("$baseUrl/api/review/$reviewId/like");
+  Uri apiDeleteReview(int reviewId) => Uri.parse("$baseUrl/api/review/$reviewId/delete");
+  Uri apiAdminHideReview(int reviewId) => Uri.parse("$baseUrl/api/review/$reviewId/admin-delete");
+
   //cart
   Uri apiAddToCart() => Uri.parse("$baseUrl/api/cart/add-to-cart");
   Uri apiGetCart(int userId) => Uri.parse("$baseUrl/api/cart/$userId");

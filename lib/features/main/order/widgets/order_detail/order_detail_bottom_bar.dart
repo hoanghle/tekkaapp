@@ -4,10 +4,14 @@ import 'package:tekka_flutter_project/core/constants/ui_values.dart';
 import 'package:tekka_flutter_project/features/main/order/bloc/order_bloc.dart';
 import 'package:tekka_flutter_project/features/main/order/widgets/order_page/reject_reason_dialog.dart';
 import 'package:tekka_flutter_project/models/order/order_model.dart';
+import 'package:tekka_flutter_project/usecases/review_usecase.dart';
 import 'package:tekka_flutter_project/widgets/cart/confirm_dialog.dart';
 import 'package:tekka_flutter_project/widgets/my_button.dart';
 
-class OrderDetailBottomBar extends StatelessWidget {
+import '../../../product_review/bloc/review_bloc.dart';
+import '../../../product_review/presentation/order_review_page.dart';
+
+class OrderDetailBottomBar extends StatefulWidget {
   final Order order;
   final bool isAdmin;
 
@@ -18,22 +22,76 @@ class OrderDetailBottomBar extends StatelessWidget {
   });
 
   @override
+  State<OrderDetailBottomBar> createState() => _OrderDetailBottomBarState();
+}
+
+class _OrderDetailBottomBarState extends State<OrderDetailBottomBar> {
+  bool _isCheckingReviews = false;
+  bool _allReviewed = false;
+  final ReviewUseCase _reviewUseCase = ReviewUseCase();
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.order.status == 'completed' && !widget.isAdmin) {
+      _checkAllReviewed();
+    }
+  }
+
+  Future<void> _checkAllReviewed() async {
+    setState(() => _isCheckingReviews = true);
+    
+    try {
+      bool allReviewed = true;
+      
+      for (var item in widget.order.items) {
+        final product = item.product;
+        if (product != null) {
+          final isReviewed = await _reviewUseCase.checkReviewed(
+            orderId: widget.order.id,
+            productId: product.id,
+          );
+          
+          if (!isReviewed) {
+            allReviewed = false;
+            break;
+          }
+        }
+      }
+      
+      if (mounted) {
+        setState(() {
+          _allReviewed = allReviewed;
+          _isCheckingReviews = false;
+        });
+      }
+    } catch (e) {
+      if (mounted) {
+        setState(() => _isCheckingReviews = false);
+      }
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
-    if (!isAdmin) {
-      if (order.status == 'pending') {
+    if (!widget.isAdmin) {
+      if (widget.order.status == 'pending') {
         return _buildUserCancelButton(context);
       }
-      if (order.status == 'delivered') {
+      if (widget.order.status == 'delivered') {
         return _buildUserConfirmReceivedButton(context);
+      }
+      if (widget.order.status == 'completed') {
+        return _buildUserReviewButton(context);
       }
       return const SizedBox.shrink();
     }
     
-    if (order.status == 'confirmed') {
+    if (widget.order.status == 'confirmed') {
       return _buildAdminConfirmedButtons(context);
     }
     
-    if (order.status == 'shipping') {
+    if (widget.order.status == 'shipping') {
       return _buildAdminShippingButton(context);
     }
     
@@ -195,7 +253,7 @@ class OrderDetailBottomBar extends StatelessWidget {
     if (reason != null && context.mounted) {
       context.read<OrderBloc>().add(
         OrderEvent.adminUpdateOrderStatus(
-          orderId: order.id,
+          orderId: widget.order.id,
           status: 'cancelled',
           cancelReason: reason,
         ),
@@ -219,7 +277,7 @@ class OrderDetailBottomBar extends StatelessWidget {
     if (confirmed && context.mounted) {
       context.read<OrderBloc>().add(
         OrderEvent.adminUpdateOrderStatus(
-          orderId: order.id,
+          orderId: widget.order.id,
           status: 'shipping',
         ),
       );
@@ -239,7 +297,7 @@ class OrderDetailBottomBar extends StatelessWidget {
     if (reason != null && context.mounted) {
       context.read<OrderBloc>().add(
         OrderEvent.adminUpdateOrderStatus(
-          orderId: order.id,
+          orderId: widget.order.id,
           status: 'cancelled',
           cancelReason: reason,
         ),
@@ -263,7 +321,7 @@ class OrderDetailBottomBar extends StatelessWidget {
     if (confirmed && context.mounted) {
       context.read<OrderBloc>().add(
         OrderEvent.adminUpdateOrderStatus(
-          orderId: order.id,
+          orderId: widget.order.id,
           status: 'delivered',
         ),
       );
@@ -285,7 +343,7 @@ class OrderDetailBottomBar extends StatelessWidget {
 
     if (confirmed && context.mounted) {
       context.read<OrderBloc>().add(
-        OrderEvent.cancelOrder(orderId: order.id),
+        OrderEvent.cancelOrder(orderId: widget.order.id),
       );
       Navigator.pop(context);
     }
@@ -302,9 +360,58 @@ class OrderDetailBottomBar extends StatelessWidget {
 
     if (confirmed && context.mounted) {
       context.read<OrderBloc>().add(
-        OrderEvent.userConfirmReceived(orderId: order.id),
+        OrderEvent.userConfirmReceived(orderId: widget.order.id),
       );
       Navigator.pop(context);
     }
+  }
+
+  Widget _buildUserReviewButton(BuildContext context) {
+    if (_isCheckingReviews) {
+      return Container(
+        padding: const EdgeInsets.all(16),
+        decoration: const BoxDecoration(
+          color: Colors.white,
+          border: Border(top: BorderSide(color: Colors.black12)),
+        ),
+        child: const SafeArea(
+          child: Center(
+            child: CircularProgressIndicator(
+              color: AppColor.primaryColor,
+            ),
+          ),
+        ),
+      );
+    }
+
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: const BoxDecoration(
+        color: Colors.white,
+        border: Border(top: BorderSide(color: Colors.black12)),
+      ),
+      child: SafeArea(
+        child: MyButton(
+          onTap: _allReviewed ? null : () => _navigateToReviewPage(context),
+          label: _allReviewed ? 'ĐÃ ĐÁNH GIÁ' : 'ĐÁNH GIÁ ĐƠN HÀNG',
+          buttonColor: _allReviewed ? AppColor.greyIconColor : AppColor.primaryColor,
+        ),
+      ),
+    );
+  }
+
+  void _navigateToReviewPage(BuildContext context) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => BlocProvider(
+          create: (_) => ReviewBloc(),
+          child: OrderReviewPage(
+            orderId: widget.order.id,
+            orderItems: widget.order.items,
+          ),
+        ),
+      ),
+    );
   }
 }
