@@ -10,9 +10,10 @@ class Notification with _$Notification {
     @JsonKey(name: 'title') @Default('') String title,
     @JsonKey(name: 'body') @Default('') String body,
     @JsonKey(name: 'data') NotificationData? notiData,
-    @JsonKey(name: 'user_id') @Default(0) int userId,
     @JsonKey(name: 'is_global') @Default(false) bool isGlobal,
     @JsonKey(name: 'is_read') @Default(false) bool isRead,
+    @JsonKey(name: 'read_at') String? readAt,
+    @JsonKey(name: 'user_notification_id') @Default(0) int userNotificationId,
     @JsonKey(name: 'createdAt') @Default('') String createdAt,
     @JsonKey(name: 'updatedAt') @Default('') String updatedAt,
   }) = _Notification;

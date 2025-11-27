@@ -23,6 +23,7 @@ class NotiBloc extends Bloc<NotiEvent, NotiState> {
     on<_ReadNoti>(_handleReadNoti);
     on<_ReadAllNoti>(_handleReadAllNoti);
     on<_RefreshListNoti>(_handleRefreshListNoti);
+    on<_GetOrder>(_handleGetOrder);
   }
 
   FutureOr<void> _handleStarted(
@@ -111,7 +112,14 @@ class NotiBloc extends Bloc<NotiEvent, NotiState> {
               orderNotiList: newOrderList,
               unreadOrderCount: loadedState.unreadOrderCount - 1,
             ));
+
+            // get order detail to navigate to detail page
+            final Order selectedOrder =
+                await _orderUsecases.getDetailedOrderById(event.id);
+            emit(loadedState.copyWith(selectedOrder: selectedOrder));
+            emit(loadedState.copyWith(selectedOrder: null));
           } else if (loadedState.selectedTabIndex == 1) {
+            print("Reading system notification");
             final List<Notification> newSystemList =
                 loadedState.systemNotiList.map((noti) {
               if (noti.id == event.id) {
@@ -124,11 +132,6 @@ class NotiBloc extends Bloc<NotiEvent, NotiState> {
               unreadSystemCount: loadedState.unreadSystemCount - 1,
             ));
           }
-
-          final Order selectedOrder =
-              await _orderUsecases.getDetailedOrderById(event.id);
-          emit(loadedState.copyWith(selectedOrder: selectedOrder));
-          emit(loadedState.copyWith(selectedOrder: null));
         }
       }
     } catch (e) {
@@ -197,6 +200,25 @@ class NotiBloc extends Bloc<NotiEvent, NotiState> {
       }
     } catch (e) {
       print("Error at _handleRefreshListNoti: $e");
+      emit(const NotiState.error(
+          errorMessage: "Đã có lỗi xảy ra, vui lòng thử lại"));
+    }
+  }
+
+  FutureOr<void> _handleGetOrder(
+    _GetOrder event,
+    Emitter<NotiState> emit,
+  ) async {
+    try {
+      if (state is Loaded) {
+        final loadedState = state as Loaded;
+        final Order selectedOrder =
+            await _orderUsecases.getDetailedOrderById(event.orderId);
+        emit(loadedState.copyWith(selectedOrder: selectedOrder));
+        emit(loadedState.copyWith(selectedOrder: null));
+      }
+    } catch (e) {
+      print("Error at _handleGetOrder: $e");
       emit(const NotiState.error(
           errorMessage: "Đã có lỗi xảy ra, vui lòng thử lại"));
     }

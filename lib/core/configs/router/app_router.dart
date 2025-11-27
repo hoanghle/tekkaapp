@@ -19,6 +19,7 @@ import 'package:tekka_flutter_project/features/main/home/home_page.dart';
 import 'package:tekka_flutter_project/features/main/person_page.dart';
 import 'package:tekka_flutter_project/features/person/logic/attribute_management/attribute_management_bloc.dart';
 import 'package:tekka_flutter_project/features/person/logic/category_management/category_management_bloc.dart';
+import 'package:tekka_flutter_project/features/person/logic/noti_management/noti_management_bloc.dart';
 import 'package:tekka_flutter_project/features/person/logic/update_address/update_address_bloc.dart';
 import 'package:tekka_flutter_project/features/person/logic/user_management/user_management_bloc.dart';
 import 'package:tekka_flutter_project/features/person/logic/voucher/admin_voucher/admin_voucher_bloc.dart';
@@ -31,6 +32,7 @@ import 'package:tekka_flutter_project/features/person/presentation/admin/voucher
 import 'package:tekka_flutter_project/features/person/presentation/admin/user_management_page.dart';
 import 'package:tekka_flutter_project/features/person/presentation/admin/voucher/voucher_management_page.dart';
 import 'package:tekka_flutter_project/features/person/presentation/change_password_page.dart';
+import 'package:tekka_flutter_project/features/person/presentation/noti/noti_management_page.dart';
 import 'package:tekka_flutter_project/features/person/presentation/policy_page.dart';
 import 'package:tekka_flutter_project/features/person/presentation/profile_page.dart';
 import 'package:tekka_flutter_project/features/person/presentation/support_page.dart';
@@ -369,14 +371,6 @@ final GoRouter routers = GoRouter(
             return PersonPage(userRole: userRole);
           },
         ),
-        GoRoute(
-          name: 'noti-page',
-          path: '/noti',
-          builder: (context, state) => BlocProvider(
-            create: (context) => NotiBloc()..add(const NotiEvent.started()),
-            child: const NotiPage(),
-          ),
-        ),
       ],
     ),
     GoRoute(
@@ -551,6 +545,24 @@ final GoRouter routers = GoRouter(
           create: (context) => AttributeManagementBloc()
             ..add(const AttributeManagementEvent.started()),
           child: const AttributeManagementPage(),
+        );
+      },
+    ),
+    GoRoute(
+      name: 'noti-page',
+      path: '/noti',
+      builder: (context, state) => BlocProvider(
+        create: (context) => NotiBloc()..add(const NotiEvent.started()),
+        child: const NotiPage(),
+      ),
+    ),
+    GoRoute(
+      name: 'noti-management-page',
+      path: '/noti-management',
+      builder: (context, state) {
+        return BlocProvider(
+          create: (context) => NotiManagementBloc()..add(const NotiManagementEvent.started()),
+          child: const NotiManagementPage(),
         );
       },
     ),

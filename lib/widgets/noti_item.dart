@@ -1,4 +1,5 @@
 import 'package:flutter/widgets.dart';
+import 'package:intl/intl.dart';
 import 'package:tekka_flutter_project/core/constants/ui_values.dart';
 import 'package:tekka_flutter_project/models/noti/notification.dart';
 
@@ -9,6 +10,8 @@ class NotiItem extends StatelessWidget {
   final bool isRead;
   final VoidCallback? onTap;
   final bool isGlobalNoti;
+  final DateTime? createdAt;
+  final bool isAdminSystemNoti;
   const NotiItem({
     super.key,
     required this.title,
@@ -17,6 +20,8 @@ class NotiItem extends StatelessWidget {
     this.isGlobalNoti = true,
     this.onTap,
     this.data,
+    this.createdAt,
+    this.isAdminSystemNoti = false,
   });
 
   @override
@@ -28,8 +33,11 @@ class NotiItem extends StatelessWidget {
         width: double.infinity,
         decoration: BoxDecoration(
           borderRadius: AppBoxDecoration.cardBorderRadius,
-          color: isRead ? AppColor.whiteColor : AppColor.primaryColor.withOpacity(0.1),
-          border: Border.all(color: isRead ? AppColor.greyBorderColor : AppColor.primaryColor),
+          color: isRead
+              ? AppColor.whiteColor
+              : AppColor.primaryColor.withOpacity(0.1),
+          border: Border.all(
+              color: isRead ? AppColor.greyBorderColor : AppColor.primaryColor),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -59,10 +67,15 @@ class NotiItem extends StatelessWidget {
                   )
                 : Text(content, style: AppTextStyle.contentStyle),
             const SizedBox(height: 4),
-            const Text(
-              "Cảm ơn quý khách đã mua hàng tại Tekka!",
-              style: AppTextStyle.contentStyle,
-            ),
+            createdAt != null
+                ? Text(
+                    "Ngày tạo: ${DateFormat('dd/MM/yyyy HH:mm').format(createdAt!)}",
+                    style: AppTextStyle.contentStyle.copyWith(
+                      fontSize: 12,
+                      color: AppColor.greyContentColor,
+                    ),
+                  )
+                : const SizedBox.shrink(),
           ],
         ),
       ),

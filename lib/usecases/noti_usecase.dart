@@ -16,7 +16,6 @@ class NotiUsecases {
       final Response response =
           await ApiService().get(ApiUrls().apiGetNotifications(false));
       final Map<String, dynamic> data = json.decode(response.body);
-      print("data: $data");
       if (data["success"] == true) {
         return (data["data"] as List)
             .map((e) => Notification.fromJson(e))
@@ -37,7 +36,7 @@ class NotiUsecases {
           await ApiService().get(ApiUrls().apiGetNotifications(true));
       final Map<String, dynamic> data = json.decode(response.body);
       if (data["success"] == true) {
-        return (data["notifications"] as List)
+        return (data["data"] as List)
             .map((e) => Notification.fromJson(e))
             .toList();
       } else {
@@ -102,6 +101,39 @@ class NotiUsecases {
     } catch (e) {
       print("Error at getUnreadNotis usecase: $e");
       Exception("Error at getUnreadNotis usecase: $e");
+      rethrow;
+    }
+  }
+
+  Future<List<Notification>> getAdminSystemNotis({
+    int limit = 20,
+    int page = 1,
+    String search = "",
+    String fromDate = "",
+    String toDate = "",
+  }) async {
+    try {
+      final Response response = await ApiService().get(
+        ApiUrls().apiGetAdminSystemNotifications(
+          limit: limit,
+          page: page,
+          search: search,
+          fromDate: fromDate,
+          toDate: toDate,
+        ),
+      );
+      final Map<String, dynamic> data = json.decode(response.body);
+      print("data: $data");
+      if (data["success"] == true) {
+        return (data["data"] as List)
+            .map((e) => Notification.fromJson(e))
+            .toList();
+      } else {
+        return [];
+      }
+    } catch (e) {
+      print("Error at getAdminSystemNotis usecase: $e");
+      Exception("Error at getAdminSystemNotis usecase: $e");
       rethrow;
     }
   }

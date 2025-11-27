@@ -40,6 +40,7 @@ class WelcomeSection extends StatelessWidget {
                   SessionData.mine!.username,
                   style: const TextStyle(
                     fontSize: 18,
+                    fontWeight: FontWeight.w500,
                   ),
                 ),
           const SizedBox(height: 20),

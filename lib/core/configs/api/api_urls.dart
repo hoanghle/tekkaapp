@@ -134,9 +134,17 @@ class ApiUrls {
   Uri apiDeleteFCMToken() => Uri.parse("$baseUrl/api/fcm-token/delete-fcm-token");
 
   // notification
-  Uri apiGetNotifications(bool isGlobal) =>  Uri.parse("$baseUrl/api/notification/get-notifications?is_global=$isGlobal");
+  Uri apiGetNotifications(bool isSystem) =>  Uri.parse("$baseUrl/api/notification/get-notifications?is_system=$isSystem");
   Uri apiCreateNotification() => Uri.parse("$baseUrl/api/notification/create-notification");
   Uri apiReadNotification(int notiId) => Uri.parse("$baseUrl/api/notification/read-noti/$notiId");
-  Uri apiReadAllNotifications(bool isGlobal) => Uri.parse("$baseUrl/api/notification/read-all-noti?is_global=$isGlobal");
+  Uri apiReadAllNotifications(bool isGlobal) => Uri.parse("$baseUrl/api/notification/read-all-noti?is_system=$isGlobal");
   Uri apiCountUnreadNoti() => Uri.parse("$baseUrl/api/notification/count-unread-summary");
+  Uri apiGetAdminSystemNotifications({
+    int limit = AppNumber.limitLoad,
+    int page = 1,
+    String search = "",
+    String fromDate = "",
+    String toDate = "",
+  }) 
+    => Uri.parse("$baseUrl/api/notification/get-system-notifications?page=$page&limit=$limit&search=$search&start_date=$fromDate&end_date=$toDate");
 }

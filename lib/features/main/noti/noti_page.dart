@@ -6,6 +6,7 @@ import 'package:tekka_flutter_project/features/main/noti/bloc/noti_bloc.dart'
 import 'package:tekka_flutter_project/features/main/order/bloc/order_bloc.dart'
     as orderBloc;
 import 'package:tekka_flutter_project/features/main/order/order_detail_page.dart';
+import 'package:tekka_flutter_project/widgets/my_app_bar.dart';
 import 'package:tekka_flutter_project/widgets/my_tab_item.dart';
 import 'package:tekka_flutter_project/widgets/noti_item.dart';
 
@@ -23,6 +24,7 @@ class _NotiPageState extends State<NotiPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      appBar: const MyAppBar(),
       backgroundColor: AppColor.whiteColor,
       body: Padding(
         padding: AppPadding.pageHorizontalPadding,
@@ -72,7 +74,6 @@ class _NotiPageState extends State<NotiPage> {
               return Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const SizedBox(height: 64),
                   const Text("THÔNG BÁO", style: AppTextStyle.headerStyle),
                   const SizedBox(height: 24),
                   SizedBox(
@@ -103,6 +104,7 @@ class _NotiPageState extends State<NotiPage> {
                       ),
                     ),
                   ),
+                  const SizedBox(height: 16),
                   Expanded(
                     child: PageView(
                       controller: _pageController,
@@ -130,6 +132,25 @@ class _NotiPageState extends State<NotiPage> {
   }
 
   Widget _buildNotiSection(notiBloc.NotiState state) {
+    if (state.selectedTabIndex == 0) {
+      if (state.orderNotiList.isEmpty) {
+        return const Center(
+          child: Text(
+            "Không có thông báo nào",
+            style: AppTextStyle.contentStyle,
+          ),
+        );
+      }
+    } else if (state.selectedTabIndex == 1) {
+      if (state.systemNotiList.isEmpty) {
+        return const Center(
+          child: Text(
+            "Không có thông báo nào",
+            style: AppTextStyle.contentStyle,
+          ),
+        );
+      }
+    }
     return RefreshIndicator(
       onRefresh: () async {
         context
@@ -152,9 +173,16 @@ class _NotiPageState extends State<NotiPage> {
               content: noti.body,
               data: noti.notiData,
               onTap: () {
-                context
-                    .read<notiBloc.NotiBloc>()
-                    .add(notiBloc.NotiEvent.readNoti(noti.id));
+                if (!noti.isRead) {
+                  context
+                      .read<notiBloc.NotiBloc>()
+                      .add(notiBloc.NotiEvent.readNoti(noti.id));
+                } else {
+                  if (noti.notiData != null) {
+                    context.read<notiBloc.NotiBloc>().add(
+                        notiBloc.NotiEvent.getOrder(noti.notiData!.orderId));
+                  }
+                }
               },
             );
           } else if (state.selectedTabIndex == 1) {
@@ -166,9 +194,11 @@ class _NotiPageState extends State<NotiPage> {
               content: noti.body,
               data: noti.notiData,
               onTap: () {
-                context
-                    .read<notiBloc.NotiBloc>()
-                    .add(notiBloc.NotiEvent.readNoti(noti.id));
+                if (!noti.isRead) {
+                  context
+                      .read<notiBloc.NotiBloc>()
+                      .add(notiBloc.NotiEvent.readNoti(noti.id));
+                }
               },
             );
           } else {

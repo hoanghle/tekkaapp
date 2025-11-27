@@ -13,4 +13,5 @@ class NotiEvent with _$NotiEvent {
   }) = _ReadAllNoti;
   const factory NotiEvent.changeTab(int index) = _ChangeTab;
   const factory NotiEvent.refreshListNoti(int tabIndex) = _RefreshListNoti;
+  const factory NotiEvent.getOrder(int orderId) = _GetOrder;
 }
