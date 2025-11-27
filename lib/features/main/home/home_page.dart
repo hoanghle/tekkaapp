@@ -3,6 +3,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:tekka_flutter_project/core/constants/strings.dart';
 import 'package:tekka_flutter_project/core/constants/ui_values.dart';
+import 'package:tekka_flutter_project/core/services/session_data.dart';
+import 'package:tekka_flutter_project/core/utils/login_helper.dart';
 import 'package:tekka_flutter_project/widgets/home/welcome_section.dart';
 import 'package:tekka_flutter_project/widgets/my_icon_button.dart';
 import 'package:tekka_flutter_project/widgets/my_search_button.dart';
@@ -74,13 +76,19 @@ class _HomePageState extends State<HomePage> {
                               iconUrl: AppString.cart,
                               size: 32,
                               onTap: () async {
-                                final bool shouldRefresh =
-                                    await context.pushNamed("cart-page") ??
-                                        false;
-                                if (shouldRefresh) {
-                                  context
-                                      .read<HomeBloc>()
-                                      .add(const HomeEvent.fetchCartLength());
+                                if (SessionData.mine != null) {
+                                  final bool shouldRefresh =
+                                      await context.pushNamed("cart-page") ??
+                                          false;
+                                  if (shouldRefresh) {
+                                    context
+                                        .read<HomeBloc>()
+                                        .add(const HomeEvent.fetchCartLength());
+                                  }
+                                } else {
+                                  showLoginRequiredDialog(context, onLogin: () {
+                                    context.pushNamed('login-page');
+                                  });
                                 }
                               },
                             )
@@ -90,13 +98,20 @@ class _HomePageState extends State<HomePage> {
                                   iconUrl: AppString.cart,
                                   size: 32,
                                   onTap: () async {
-                                    final bool shouldRefresh =
-                                        await context.pushNamed("cart-page") ??
-                                            false;
-                                    if (shouldRefresh) {
-                                      context
-                                          .read<HomeBloc>()
-                                          .add(const HomeEvent.fetchCartLength());
+                                    if (SessionData.mine != null) {
+                                      final bool shouldRefresh =
+                                          await context
+                                                  .pushNamed("cart-page") ??
+                                              false;
+                                      if (shouldRefresh) {
+                                        context.read<HomeBloc>().add(
+                                            const HomeEvent.fetchCartLength());
+                                      }
+                                    } else {
+                                      showLoginRequiredDialog(context,
+                                          onLogin: () {
+                                        context.pushNamed('login-page');
+                                      });
                                     }
                                   },
                                 ),
@@ -129,13 +144,19 @@ class _HomePageState extends State<HomePage> {
                               iconUrl: AppString.bellIcon,
                               size: 32,
                               onTap: () async {
-                                final bool shouldRefresh =
-                                    await context.pushNamed("noti-page") ??
-                                        false;
-                                if (shouldRefresh) {
-                                  context
-                                      .read<HomeBloc>()
-                                      .add(const HomeEvent.fetchUnreadNotiLength());
+                                if (SessionData.mine != null) {
+                                  final bool shouldRefresh =
+                                      await context.pushNamed("noti-page") ??
+                                          false;
+                                  if (shouldRefresh) {
+                                    context
+                                        .read<HomeBloc>()
+                                        .add(const HomeEvent.fetchUnreadNotiLength());
+                                  }
+                                } else {
+                                  showLoginRequiredDialog(context, onLogin: () {
+                                    context.pushNamed('login-page');
+                                  });
                                 }
                               },
                             )
@@ -145,13 +166,21 @@ class _HomePageState extends State<HomePage> {
                                   iconUrl: AppString.bellIcon,
                                   size: 32,
                                   onTap: () async {
-                                    final bool shouldRefresh =
-                                        await context.pushNamed("noti-page") ??
-                                            false;
-                                    if (shouldRefresh) {
-                                      context
-                                          .read<HomeBloc>()
-                                          .add(const HomeEvent.fetchUnreadNotiLength());
+                                    if (SessionData.mine != null) {
+                                      final bool shouldRefresh =
+                                          await context
+                                                  .pushNamed("noti-page") ??
+                                              false;
+                                      if (shouldRefresh) {
+                                        context.read<HomeBloc>().add(
+                                            const HomeEvent
+                                                .fetchUnreadNotiLength());
+                                      }
+                                    } else {
+                                      showLoginRequiredDialog(context,
+                                          onLogin: () {
+                                        context.pushNamed('login-page');
+                                      });
                                     }
                                   },
                                 ),
@@ -293,10 +322,16 @@ class _HomePageState extends State<HomePage> {
                         sold: product.totalSold,
                         discount: product.discount,
                         onTap: () async {
-                          final bool shouldRefresh = await context.pushNamed("product-detail-page",
-                              pathParameters: {"id": product.id.toString()}) ?? false;
+                          final bool shouldRefresh = await context.pushNamed(
+                                  "product-detail-page",
+                                  pathParameters: {
+                                    "id": product.id.toString()
+                                  }) ??
+                              false;
                           if (shouldRefresh) {
-                            context.read<HomeBloc>().add(const HomeEvent.fetchCartLength());
+                            context
+                                .read<HomeBloc>()
+                                .add(const HomeEvent.fetchCartLength());
                           }
                         },
                       );

@@ -45,8 +45,9 @@ class _MyBottomNavBarState extends State<MyBottomNavBar> {
           label: "Danh mục",
           iconPath: AppString.categoryIcon,
           route: '/product'),
-      _TabItem(
-          label: "Đơn hàng", iconPath: AppString.orderIcon, route: '/order'),
+      if (SessionData.mine != null)
+        _TabItem(
+            label: "Đơn hàng", iconPath: AppString.orderIcon, route: '/order'),
       _TabItem(
           label: "Cá nhân", iconPath: AppString.personIcon, route: '/person'),
     ];
