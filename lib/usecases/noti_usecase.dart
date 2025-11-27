@@ -123,7 +123,6 @@ class NotiUsecases {
         ),
       );
       final Map<String, dynamic> data = json.decode(response.body);
-      print("data: $data");
       if (data["success"] == true) {
         return (data["data"] as List)
             .map((e) => Notification.fromJson(e))
@@ -134,6 +133,63 @@ class NotiUsecases {
     } catch (e) {
       print("Error at getAdminSystemNotis usecase: $e");
       Exception("Error at getAdminSystemNotis usecase: $e");
+      rethrow;
+    }
+  }
+
+  Future<Notification?> createSystemNotification({
+    required String title,
+    required String content,
+    required bool isGlobal,
+    NotificationData? notiData,
+    List<int>? recipientIds,
+  }) async {
+    try {
+      if (isGlobal == false && (recipientIds == null || recipientIds.isEmpty)) {
+        throw Exception("Cần phải có danh sách người nhận!");
+      }
+      final Map<String, dynamic> bodyRequest = {
+        "title": title,
+        "body": content,
+        "is_global": isGlobal,
+        "data": notiData?.toJson() ?? {},
+        "target_user_ids": recipientIds ?? [],
+      };
+      final Response response = await ApiService().post(
+        ApiUrls().apiCreateNotification(),
+        bodyRequest,
+      );
+      final Map<String, dynamic> data = json.decode(response.body);
+      if (data["success"] == true) {
+        return Notification.fromJson(data["data"]);
+      } else {
+        return null;
+      }
+    } catch (e) {
+      print("Error at createSystemNotification usecase: $e");
+      Exception("Error at createSystemNotification usecase: $e");
+      rethrow;
+    }
+  }
+
+  Future<bool> updateNotificationStatus({
+    required int notiId,
+    required bool isActive,
+  }) async {
+    try {
+      final Map<String, dynamic> bodyRequest = {
+        "is_active": isActive,
+      };
+      final Response response = await ApiService().patch(
+        ApiUrls().apiUpdateNotification(notiId),
+        bodyRequest,
+      );
+      final Map<String, dynamic> data = json.decode(response.body);
+      print("Update noti status response data: $data");
+      return data["success"];
+    } catch (e) {
+      print("Error at updateNotificationStatus usecase: $e");
+      Exception("Error at updateNotificationStatus usecase: $e");
       rethrow;
     }
   }

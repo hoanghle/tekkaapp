@@ -147,4 +147,6 @@ class ApiUrls {
     String toDate = "",
   }) 
     => Uri.parse("$baseUrl/api/notification/get-system-notifications?page=$page&limit=$limit&search=$search&start_date=$fromDate&end_date=$toDate");
+
+  Uri apiUpdateNotification(int notiId) => Uri.parse("$baseUrl/api/notification/update-notification/$notiId");
 }

@@ -1,7 +1,10 @@
+import 'package:flutter/material.dart';
 import 'package:flutter/widgets.dart';
 import 'package:intl/intl.dart';
+import 'package:tekka_flutter_project/core/constants/strings.dart';
 import 'package:tekka_flutter_project/core/constants/ui_values.dart';
 import 'package:tekka_flutter_project/models/noti/notification.dart';
+import 'package:tekka_flutter_project/widgets/my_icon_button.dart';
 
 class NotiItem extends StatelessWidget {
   final String title;
@@ -12,6 +15,8 @@ class NotiItem extends StatelessWidget {
   final bool isGlobalNoti;
   final DateTime? createdAt;
   final bool isAdminSystemNoti;
+  final bool isActive;
+  final VoidCallback? onLockTap;
   const NotiItem({
     super.key,
     required this.title,
@@ -22,6 +27,8 @@ class NotiItem extends StatelessWidget {
     this.data,
     this.createdAt,
     this.isAdminSystemNoti = false,
+    this.isActive = true,
+    this.onLockTap,
   });
 
   @override
@@ -42,12 +49,65 @@ class NotiItem extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-              title,
-              style: AppTextStyle.lableStyle.copyWith(
-                fontSize: 15,
-                fontWeight: FontWeight.w700,
+            if (isAdminSystemNoti)
+              Row(
+                children: [
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 2,
+                    ),
+                    decoration: BoxDecoration(
+                      color: isActive
+                          ? AppColor.primaryColor.withOpacity(0.1)
+                          : Colors.grey.withOpacity(0.4),
+                      borderRadius: BorderRadius.circular(50),
+                    ),
+                    child: Row(
+                      children: [
+                        Container(
+                          width: 8,
+                          height: 8,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            color: isActive ? Colors.green : Colors.grey,
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Text(
+                          isActive ? "Đang hoạt động" : "Vô hiệu hóa",
+                          style: AppTextStyle.lableStyle.copyWith(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w600,
+                            color: isActive
+                                ? AppColor.blackColor
+                                : AppColor.greyContentColor,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const Spacer(),
+                  MyIconButton(
+                    iconUrl:
+                        isActive ? AppString.lockOpenIcon : AppString.lockIcon,
+                    size: 20,
+                    onTap: onLockTap,
+                  ),
+                ],
               ),
+            if (isAdminSystemNoti) const SizedBox(height: 12),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text(
+                  title,
+                  style: AppTextStyle.lableStyle.copyWith(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ],
             ),
             const SizedBox(height: 4),
             (!isGlobalNoti && data != null)

@@ -14,6 +14,7 @@ class NotiManagementEvent with _$NotiManagementEvent {
   const factory NotiManagementEvent.createNoti({
     required String title,
     required String content,
+    required bool isSendAllUser,
     @Default([]) List<int> recipientIds,
   }) = _CreateNoti;
   const factory NotiManagementEvent.updateNoti({
@@ -24,4 +25,13 @@ class NotiManagementEvent with _$NotiManagementEvent {
   }) = _UpdateNoti;
   const factory NotiManagementEvent.deleteNoti(int notiId) = _DeleteNoti;
   const factory NotiManagementEvent.checkSendAllUser(bool isSendAll) = _CheckSendAllUser;
+  const factory NotiManagementEvent.getAllUsers() = _GetAllUsers;
+  const factory NotiManagementEvent.updateNewSelectedUserIdsList({
+    required List<int> selectedUserIds,
+  }) = _UpdateNewSelectedUserIdsList;
+  const factory NotiManagementEvent.clearError() = _ClearError;
+  const factory NotiManagementEvent.updateNotiStatus({
+    required int notiId,
+    required bool isActive,
+  }) = _UpdateNotiStatus;
 }

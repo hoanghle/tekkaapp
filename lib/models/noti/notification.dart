@@ -12,6 +12,8 @@ class Notification with _$Notification {
     @JsonKey(name: 'data') NotificationData? notiData,
     @JsonKey(name: 'is_global') @Default(false) bool isGlobal,
     @JsonKey(name: 'is_read') @Default(false) bool isRead,
+    @JsonKey(name: 'is_system') @Default(false) bool isSystem,
+    @JsonKey(name: 'is_active') @Default(true) bool isActive,
     @JsonKey(name: 'read_at') String? readAt,
     @JsonKey(name: 'user_notification_id') @Default(0) int userNotificationId,
     @JsonKey(name: 'createdAt') @Default('') String createdAt,

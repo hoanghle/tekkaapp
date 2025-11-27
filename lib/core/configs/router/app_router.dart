@@ -32,6 +32,7 @@ import 'package:tekka_flutter_project/features/person/presentation/admin/voucher
 import 'package:tekka_flutter_project/features/person/presentation/admin/user_management_page.dart';
 import 'package:tekka_flutter_project/features/person/presentation/admin/voucher/voucher_management_page.dart';
 import 'package:tekka_flutter_project/features/person/presentation/change_password_page.dart';
+import 'package:tekka_flutter_project/features/person/presentation/noti/add_users_to_noti_page.dart';
 import 'package:tekka_flutter_project/features/person/presentation/noti/noti_management_page.dart';
 import 'package:tekka_flutter_project/features/person/presentation/policy_page.dart';
 import 'package:tekka_flutter_project/features/person/presentation/profile_page.dart';
@@ -557,15 +558,32 @@ final GoRouter routers = GoRouter(
       ),
     ),
     GoRoute(
-      name: 'noti-management-page',
-      path: '/noti-management',
-      builder: (context, state) {
-        return BlocProvider(
-          create: (context) => NotiManagementBloc()..add(const NotiManagementEvent.started()),
-          child: const NotiManagementPage(),
-        );
-      },
-    ),
+        name: 'noti-management-page',
+        path: '/noti-management',
+        builder: (context, state) {
+          return BlocProvider(
+            create: (context) =>
+                NotiManagementBloc()..add(const NotiManagementEvent.started()),
+            child: const NotiManagementPage(),
+          );
+        },
+        routes: [
+          GoRoute(
+            name: 'add-users-for-noti-page',
+            path: '/add-users-for-noti',
+            builder: (context, state) {
+              final result = state.extra as Map<String, dynamic>;
+              final selectedUserIds = result['selectedUserIds'] as List<int>?;
+              final bloc = result['bloc'] as NotiManagementBloc;
+              return BlocProvider.value(
+                value: bloc..add(const NotiManagementEvent.getAllUsers()),
+                child: AddUsersToNotiPage(
+                  selectedUserIds: selectedUserIds,
+                ),
+              );
+            },
+          ),
+        ]),
     GoRoute(
       name: 'ai-compare-selection-page',
       path: '/ai-compare-selection',
