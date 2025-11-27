@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "457048416840",
+    "project_id": "tekka-app-2025",
+    "storage_bucket": "tekka-app-2025.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:457048416840:android:8f2d30c53a26624a41ae7d",
+        "android_client_info": {
+          "package_name": "com.example.tekka_flutter_project"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAmHf5d3rFfcN-_XMLExrSlzLSvHpujHLk"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

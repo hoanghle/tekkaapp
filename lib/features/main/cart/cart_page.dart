@@ -1,9 +1,6 @@
-import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_slidable/flutter_slidable.dart';
-import 'package:go_router/go_router.dart';
-import 'package:intl/intl.dart';
 import 'package:tekka_flutter_project/core/constants/ui_values.dart';
 import '../../../widgets/cart/bottom_checkout_bar.dart';
 import '../../../widgets/cart/cart_item_card.dart';
@@ -86,7 +83,7 @@ class _CartPageState extends State<CartPage> {
                     left: 12,
                     right: 12,
                     child: HeaderActionButtons(
-                      onBack: () => Navigator.pop(context),
+                      onBack: () => Navigator.pop(context, true),
                       showCart: false,
                       showNotification: false,
                       showEditCart: true,
@@ -127,9 +124,9 @@ class _CartPageState extends State<CartPage> {
               ),
             ),
           ),
-        )
-    );
+        ));
   }
+
   Widget _buildCartItem(
       BuildContext context, CartItem item, Set<int> selectedIds) {
     return Padding(
@@ -164,13 +161,13 @@ class _CartPageState extends State<CartPage> {
                 ],
               ),
         child: CartItemCard(
-        item: item,
-        isSelected: selectedIds.contains(item.id),
-        onToggleSelected: () {
-          context.read<CartBloc>().add(CartEvent.toggleSelect(item.id));
-        },
+          item: item,
+          isSelected: selectedIds.contains(item.id),
+          onToggleSelected: () {
+            context.read<CartBloc>().add(CartEvent.toggleSelect(item.id));
+          },
           isEditing: isEditing,
-      ),
+        ),
       ),
     );
   }

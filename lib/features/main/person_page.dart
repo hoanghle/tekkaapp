@@ -93,6 +93,12 @@ class PersonPage extends StatelessWidget {
           },
         ),
         PersonOption(
+          title: 'Quản lý thông báo',
+          onTap: () {
+            context.pushNamed('noti-management-page');
+          },
+        ),
+        PersonOption(
           title: 'Đăng xuất',
           onTap: () {
             SessionData.logout();

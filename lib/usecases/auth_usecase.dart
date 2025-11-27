@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:http/http.dart';
 import 'package:tekka_flutter_project/core/configs/api/api_urls.dart';
 import 'package:tekka_flutter_project/core/services/api_service.dart';
+import 'package:tekka_flutter_project/core/services/firebase_management.dart';
 import 'package:tekka_flutter_project/core/services/session_data.dart';
 import 'package:tekka_flutter_project/models/auth/auth_response.dart';
 import 'package:tekka_flutter_project/models/user/user_model.dart';
@@ -16,9 +17,11 @@ class AuthUsecases {
     required String email,
     required String password,
   }) async {
+    final String fcmToken = await FirebaseManagementService().getCurrentFCMToken();
     final bodyRequest = {
       "email": email,
       "password": password,
+      if (fcmToken != '') "fcm_token": fcmToken,
     };
     try {
       final Response response = await ApiService().post(
@@ -32,6 +35,7 @@ class AuthUsecases {
           statusCode: response.statusCode,
           status: data["success"],
           message: data["message"],
+          accessToken: data["data"]["token"],
           user: User.fromJson(
             data["data"]["user"],
           ),

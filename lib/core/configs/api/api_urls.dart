@@ -142,4 +142,25 @@ class ApiUrls {
   Uri apiGetChatBotHistory({required int sessionId, int page = 1, int limit = AppNumber.limitLoad}) 
   => Uri.parse("$n8nBaseUrl/ai-agent/get-chat-histories?page=$page&limit=$limit&session_id=$sessionId");
   Uri apiAICompare() => Uri.parse("$n8nBaseUrl/ai-agent/ai-compare");
+
+  // fcm
+  Uri apiCreateFCMToken() => Uri.parse("$baseUrl/api/fcm-token/create-fcm-token");
+  Uri apiDeleteFCMToken() => Uri.parse("$baseUrl/api/fcm-token/delete-fcm-token");
+
+  // notification
+  Uri apiGetNotifications(bool isSystem) =>  Uri.parse("$baseUrl/api/notification/get-notifications?is_system=$isSystem");
+  Uri apiCreateNotification() => Uri.parse("$baseUrl/api/notification/create-notification");
+  Uri apiReadNotification(int notiId) => Uri.parse("$baseUrl/api/notification/read-noti/$notiId");
+  Uri apiReadAllNotifications(bool isGlobal) => Uri.parse("$baseUrl/api/notification/read-all-noti?is_system=$isGlobal");
+  Uri apiCountUnreadNoti() => Uri.parse("$baseUrl/api/notification/count-unread-summary");
+  Uri apiGetAdminSystemNotifications({
+    int limit = AppNumber.limitLoad,
+    int page = 1,
+    String search = "",
+    String fromDate = "",
+    String toDate = "",
+  }) 
+    => Uri.parse("$baseUrl/api/notification/get-system-notifications?page=$page&limit=$limit&search=$search&start_date=$fromDate&end_date=$toDate");
+
+  Uri apiUpdateNotification(int notiId) => Uri.parse("$baseUrl/api/notification/update-notification/$notiId");
 }

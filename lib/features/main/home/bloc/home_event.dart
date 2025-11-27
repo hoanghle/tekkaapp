@@ -7,4 +7,6 @@ class HomeEvent with _$HomeEvent {
   const factory HomeEvent.fetchInitial() = _FetchInitialProducts;
   const factory HomeEvent.fetchMore() = _FetchMoreProducts;
   const factory HomeEvent.searchProducts(String query) = _SearchProducts;
+  const factory HomeEvent.fetchUnreadNotiLength() = _FetchUnreadNotiLength;
+  const factory HomeEvent.fetchCartLength() = _FetchCartLength;
 }

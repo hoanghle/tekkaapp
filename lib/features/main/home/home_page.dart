@@ -3,6 +3,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:tekka_flutter_project/core/constants/strings.dart';
 import 'package:tekka_flutter_project/core/constants/ui_values.dart';
+import 'package:tekka_flutter_project/core/services/session_data.dart';
+import 'package:tekka_flutter_project/core/utils/login_helper.dart';
 import 'package:tekka_flutter_project/widgets/home/welcome_section.dart';
 import 'package:tekka_flutter_project/widgets/my_icon_button.dart';
 import 'package:tekka_flutter_project/widgets/my_search_button.dart';
@@ -59,35 +61,162 @@ class _HomePageState extends State<HomePage> {
             titleSpacing: 0,
             title: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: Row(
-                children: [
-                  Image.asset(
-                    'assets/images/tekka_logo.png',
-                    height: 100,
-                    filterQuality: FilterQuality.high,
-                  ),
-                  const Spacer(),
-                  MyIconButton(
-                    iconUrl: AppString.cartIcon,
-                    size: 27,
-                    onTap: () {
-                      context.pushNamed("cart-page");
-                    },
-                  ),
-                  const SizedBox(width: 24),
-                  MyIconButton(
-                    iconUrl: AppString.notiIcon,
-                    size: 31,
-                    onTap: () {},
-                  ),
-                  // HeaderActionButtons(
-                  //   showBack: false,
-                  //   showCart: true,
-                  //   showNotification: true,
-                  //   onCart: () => context.pushNamed("cart-page"),
-                  //   onNotification: () => print('Go to notification'),
-                  // ),
-                ],
+              child: BlocBuilder<HomeBloc, HomeState>(
+                builder: (context, state) {
+                  return Row(
+                    children: [
+                      Image.asset(
+                        'assets/images/tekka_logo.png',
+                        height: 100,
+                        filterQuality: FilterQuality.high,
+                      ),
+                      const Spacer(),
+                      state.cartLength <= 0
+                          ? MyIconButton(
+                              iconUrl: AppString.cart,
+                              size: 32,
+                              onTap: () async {
+                                if (SessionData.mine != null) {
+                                  final bool shouldRefresh =
+                                      await context.pushNamed("cart-page") ??
+                                          false;
+                                  if (shouldRefresh) {
+                                    context
+                                        .read<HomeBloc>()
+                                        .add(const HomeEvent.fetchCartLength());
+                                  }
+                                } else {
+                                  showLoginRequiredDialog(context, onLogin: () {
+                                    context.pushNamed('login-page');
+                                  });
+                                }
+                              },
+                            )
+                          : Stack(
+                              children: [
+                                MyIconButton(
+                                  iconUrl: AppString.cart,
+                                  size: 32,
+                                  onTap: () async {
+                                    if (SessionData.mine != null) {
+                                      final bool shouldRefresh =
+                                          await context
+                                                  .pushNamed("cart-page") ??
+                                              false;
+                                      if (shouldRefresh) {
+                                        context.read<HomeBloc>().add(
+                                            const HomeEvent.fetchCartLength());
+                                      }
+                                    } else {
+                                      showLoginRequiredDialog(context,
+                                          onLogin: () {
+                                        context.pushNamed('login-page');
+                                      });
+                                    }
+                                  },
+                                ),
+                                Positioned(
+                                  top: 0,
+                                  right: 0,
+                                  child: Container(
+                                    height: 16,
+                                    width: 16,
+                                    decoration: const BoxDecoration(
+                                      color: AppColor.alertColor,
+                                      shape: BoxShape.circle,
+                                    ),
+                                    child: Center(
+                                      child: Text(
+                                        state.cartLength.toString(),
+                                        style: const TextStyle(
+                                          fontSize: 10,
+                                          color: AppColor.whiteColor,
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                      const SizedBox(width: 24),
+                      state.unreadNotiLength <= 0
+                          ? MyIconButton(
+                              iconUrl: AppString.bellIcon,
+                              size: 32,
+                              onTap: () async {
+                                if (SessionData.mine != null) {
+                                  final bool shouldRefresh =
+                                      await context.pushNamed("noti-page") ??
+                                          false;
+                                  if (shouldRefresh) {
+                                    context
+                                        .read<HomeBloc>()
+                                        .add(const HomeEvent.fetchUnreadNotiLength());
+                                  }
+                                } else {
+                                  showLoginRequiredDialog(context, onLogin: () {
+                                    context.pushNamed('login-page');
+                                  });
+                                }
+                              },
+                            )
+                          : Stack(
+                              children: [
+                                MyIconButton(
+                                  iconUrl: AppString.bellIcon,
+                                  size: 32,
+                                  onTap: () async {
+                                    if (SessionData.mine != null) {
+                                      final bool shouldRefresh =
+                                          await context
+                                                  .pushNamed("noti-page") ??
+                                              false;
+                                      if (shouldRefresh) {
+                                        context.read<HomeBloc>().add(
+                                            const HomeEvent
+                                                .fetchUnreadNotiLength());
+                                      }
+                                    } else {
+                                      showLoginRequiredDialog(context,
+                                          onLogin: () {
+                                        context.pushNamed('login-page');
+                                      });
+                                    }
+                                  },
+                                ),
+                                Positioned(
+                                  top: 0,
+                                  right: 0,
+                                  child: Container(
+                                    height: 16,
+                                    width: 16,
+                                    decoration: const BoxDecoration(
+                                      color: AppColor.alertColor,
+                                      shape: BoxShape.circle,
+                                    ),
+                                    child: Center(
+                                      child: Text(
+                                        state.unreadNotiLength.toString(),
+                                        style: const TextStyle(
+                                          fontSize: 10,
+                                          color: AppColor.whiteColor,
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                      // HeaderActionButtons(
+                      //   showBack: false,
+                      //   showCart: true,
+                      //   showNotification: true,
+                      //   onCart: () => context.pushNamed("cart-page"),
+                      //   onNotification: () => print('Go to notification'),
+                      // ),
+                    ],
+                  );
+                },
               ),
             ),
             bottom: const PreferredSize(
@@ -153,7 +282,7 @@ class _HomePageState extends State<HomePage> {
 
                 if (state.errorMessage != null &&
                     state.errorMessage!.isNotEmpty) {
-                  return SliverToBoxAdapter(
+                  return const SliverToBoxAdapter(
                     child: Center(
                       child: Padding(
                         padding: EdgeInsets.symmetric(vertical: 24),
@@ -189,12 +318,21 @@ class _HomePageState extends State<HomePage> {
                         imageUrl: product.imageUrl ??
                             'https://via.placeholder.com/150',
                         price: product.price.toInt(),
-                        rating: product.totalScore?.toDouble() ?? 4.5,
-                        sold: product.totalSold ?? 0,
-                        discount: product.discount ?? 0,
-                        onTap: () {
-                          context.pushNamed("product-detail-page",
-                              pathParameters: {"id": product.id.toString()});
+                        rating: product.totalScore.toDouble(),
+                        sold: product.totalSold,
+                        discount: product.discount,
+                        onTap: () async {
+                          final bool shouldRefresh = await context.pushNamed(
+                                  "product-detail-page",
+                                  pathParameters: {
+                                    "id": product.id.toString()
+                                  }) ??
+                              false;
+                          if (shouldRefresh) {
+                            context
+                                .read<HomeBloc>()
+                                .add(const HomeEvent.fetchCartLength());
+                          }
                         },
                       );
                     },

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import 'package:tekka_flutter_project/core/utils/login_helper.dart';
 import 'package:tekka_flutter_project/widgets/product-detail/description.dart';
 import 'package:tekka_flutter_project/widgets/product-detail/overview.dart';
 import 'package:tekka_flutter_project/widgets/product-detail/specifications.dart';
@@ -31,6 +32,7 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
     _scrollController.dispose();
     super.dispose();
   }
+
   @override
   Widget build(BuildContext context) {
     return SafeArea(
@@ -44,31 +46,34 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
                 if (state is Loading) {
                   return const Center(child: CircularProgressIndicator());
                 }
-      
+
                 if (state is ProductDetail) {
                   final p = state.product;
-      
+
                   final List<String> allImages = [];
                   final List<String> allLabels = [];
                   final List<int> allPrices = [];
-      
-                  final hasVariants = p.variants != null && p.variants!.isNotEmpty;
-      
+
+                  final hasVariants =
+                      p.variants != null && p.variants!.isNotEmpty;
+
                   if (p.imageUrl != null && p.imageUrl!.isNotEmpty) {
                     allImages.add(p.imageUrl!);
                     allLabels.add('Sản phẩm');
                     allPrices.add(p.price);
                   }
-      
+
                   if (hasVariants) {
                     for (var variant in p.variants!) {
-                      if (variant.imageUrl != null && variant.imageUrl!.isNotEmpty) {
+                      if (variant.imageUrl != null &&
+                          variant.imageUrl!.isNotEmpty) {
                         allImages.add(variant.imageUrl!);
-      
+
                         final options = variant.options ?? [];
-                        final label = options.map((opt) => opt.value ?? '').join('\n');
+                        final label =
+                            options.map((opt) => opt.value ?? '').join('\n');
                         allLabels.add(label.isNotEmpty ? label : 'Variant');
-      
+
                         allPrices.add(variant.price ?? p.price);
                       }
                     }
@@ -76,9 +81,10 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
                   final int displayPrice = hasVariants && allPrices.length > 1
                       ? allPrices.skip(1).reduce((a, b) => a < b ? a : b)
                       : p.price;
-                  
+
                   return NotificationListener<OverscrollIndicatorNotification>(
-                    onNotification: (OverscrollIndicatorNotification overscroll) {
+                    onNotification:
+                        (OverscrollIndicatorNotification overscroll) {
                       overscroll.disallowIndicator();
                       return true;
                     },
@@ -87,7 +93,8 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
                       slivers: [
                         SliverToBoxAdapter(
                           child: Overview(
-                            mainImage: allImages.isNotEmpty ? allImages.first : '',
+                            mainImage:
+                                allImages.isNotEmpty ? allImages.first : '',
                             thumbnails: allImages,
                             thumbnailLabels: allLabels,
                             thumbnailPrices: allPrices,
@@ -104,14 +111,13 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
                           SliverToBoxAdapter(
                             child: Specifications(
                               specs: {
-      
                                 for (final a in p.attributes!)
-                                  if (a.attribute != null && (a.value?.isNotEmpty ?? false))
+                                  if (a.attribute != null &&
+                                      (a.value?.isNotEmpty ?? false))
                                     a.attribute!.name: a.value!,
                               },
                             ),
                           ),
-      
                         const SliverToBoxAdapter(child: SizedBox(height: 8)),
                         if (p.description != null && p.description!.isNotEmpty)
                           SliverToBoxAdapter(
@@ -128,24 +134,28 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
                         const SliverToBoxAdapter(child: SizedBox(height: 8)),
                         SliverToBoxAdapter(
                           child: Recommend(
-                            products: state.relatedProducts.take(6).map((p) => {
-                              "name": p.name,
-                              "imageUrl": p.imageUrl ?? "",
-                              "price": p.price,
-                              "rating": 4.5,
-                              "sold": p.totalSold,
-                              "discount": p.discount,
-                              "onTap": () {
-                                context.read<ProductBloc>().add(ProductEvent.getProductById(p.id));
-                              },
-                            }).toList(),
+                            products: state.relatedProducts
+                                .take(6)
+                                .map((p) => {
+                                      "name": p.name,
+                                      "imageUrl": p.imageUrl ?? "",
+                                      "price": p.price,
+                                      "rating": 4.5,
+                                      "sold": p.totalSold,
+                                      "discount": p.discount,
+                                      "onTap": () {
+                                        context.read<ProductBloc>().add(
+                                            ProductEvent.getProductById(p.id));
+                                      },
+                                    })
+                                .toList(),
                           ),
                         ),
                       ],
                     ),
                   );
                 }
-      
+
                 if (state is Error) {
                   return Center(
                     child: Text(
@@ -154,23 +164,29 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
                     ),
                   );
                 }
-      
+
                 return const Center(child: Text("Đang tải sản phẩm..."));
               },
             ),
-      
             Positioned(
               top: MediaQuery.of(context).padding.top + 6,
               left: 12,
               right: 12,
               child: HeaderActionButtons(
-                onBack: () => Navigator.pop(context),
-                onCart: () => context.pushNamed('cart-page'),
+                onBack: () => Navigator.pop(context, true),
+                onCart: () {
+                  if (SessionData.mine == null) {
+                    showLoginRequiredDialog(context, onLogin: () {
+                      context.pushNamed('login-page');
+                    });
+                  } else {
+                    context.pushNamed('cart-page');
+                  }
+                },
               ),
             ),
           ],
         ),
-      
         bottomNavigationBar: BlocBuilder<ProductBloc, ProductState>(
           builder: (context, state) {
             if (state is! ProductDetail) {
@@ -178,48 +194,55 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
             }
 
             final product = state.product;
-            final hasVariants = product.variants != null && product.variants!.isNotEmpty;
+            final hasVariants =
+                product.variants != null && product.variants!.isNotEmpty;
 
             return BottomAction(
               onFavorite: () => ScaffoldMessenger.of(context).showSnackBar(
                 const SnackBar(content: Text('Đã thêm vào yêu thích')),
               ),
               onAddToCart: () {
-                final userId = SessionData.mine?.id ?? 0;
-                
-                if (hasVariants) {
-                  showModalBottomSheet(
-                    context: context,
-                    isScrollControlled: true,
-                    backgroundColor: Colors.transparent,
-                    builder: (sheetContext) => VariantSelectionSheet(
-                      variants: product.variants!,
-                      onVariantSelected: (variant, quantity) {
-                        context.read<CartBloc>().add(
+                if (SessionData.mine == null) {
+                  showLoginRequiredDialog(context, onLogin: () {
+                    context.pushNamed('login-page');
+                  });
+                } else {
+                  final userId = SessionData.mine?.id ?? 0;
+                  if (hasVariants) {
+                    showModalBottomSheet(
+                      context: context,
+                      isScrollControlled: true,
+                      backgroundColor: Colors.transparent,
+                      builder: (sheetContext) => VariantSelectionSheet(
+                        variants: product.variants!,
+                        onVariantSelected: (variant, quantity) {
+                          context.read<CartBloc>().add(
+                                CartEvent.addToCart(
+                                  productId: product.id,
+                                  variantId: variant.id,
+                                  quantity: quantity,
+                                  userId: userId,
+                                ),
+                              );
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(
+                                content: Text('Đã thêm vào giỏ hàng')),
+                          );
+                        },
+                      ),
+                    );
+                  } else {
+                    context.read<CartBloc>().add(
                           CartEvent.addToCart(
                             productId: product.id,
-                            variantId: variant.id,
-                            quantity: quantity,
+                            quantity: 1,
                             userId: userId,
                           ),
                         );
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(content: Text('Đã thêm vào giỏ hàng')),
-                        );
-                      },
-                    ),
-                  );
-                } else {
-                  context.read<CartBloc>().add(
-                    CartEvent.addToCart(
-                      productId: product.id,
-                      quantity: 1,
-                      userId: userId,
-                    ),
-                  );
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(content: Text('Đã thêm vào giỏ hàng ')),
-                  );
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(content: Text('Đã thêm vào giỏ hàng ')),
+                    );
+                  }
                 }
               },
             );

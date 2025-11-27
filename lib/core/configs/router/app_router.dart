@@ -12,11 +12,14 @@ import 'package:tekka_flutter_project/features/authentication/login/login_page.d
 import 'package:tekka_flutter_project/features/authentication/register/register_otp_page.dart';
 import 'package:tekka_flutter_project/features/authentication/register/register_page.dart';
 import 'package:tekka_flutter_project/features/authentication/reset_password/reset_password.dart';
+import 'package:tekka_flutter_project/features/main/noti/bloc/noti_bloc.dart';
+import 'package:tekka_flutter_project/features/main/noti/noti_page.dart';
 import 'package:tekka_flutter_project/features/main/product/presentation/product_detail_page.dart';
 import 'package:tekka_flutter_project/features/main/home/home_page.dart';
 import 'package:tekka_flutter_project/features/main/person_page.dart';
 import 'package:tekka_flutter_project/features/person/logic/attribute_management/attribute_management_bloc.dart';
 import 'package:tekka_flutter_project/features/person/logic/category_management/category_management_bloc.dart';
+import 'package:tekka_flutter_project/features/person/logic/noti_management/noti_management_bloc.dart';
 import 'package:tekka_flutter_project/features/person/logic/update_address/update_address_bloc.dart';
 import 'package:tekka_flutter_project/features/person/logic/user_management/user_management_bloc.dart';
 import 'package:tekka_flutter_project/features/person/logic/voucher/admin_voucher/admin_voucher_bloc.dart';
@@ -29,6 +32,8 @@ import 'package:tekka_flutter_project/features/person/presentation/admin/voucher
 import 'package:tekka_flutter_project/features/person/presentation/admin/user_management_page.dart';
 import 'package:tekka_flutter_project/features/person/presentation/admin/voucher/voucher_management_page.dart';
 import 'package:tekka_flutter_project/features/person/presentation/change_password_page.dart';
+import 'package:tekka_flutter_project/features/person/presentation/noti/add_users_to_noti_page.dart';
+import 'package:tekka_flutter_project/features/person/presentation/noti/noti_management_page.dart';
 import 'package:tekka_flutter_project/features/person/presentation/policy_page.dart';
 import 'package:tekka_flutter_project/features/person/presentation/profile_page.dart';
 import 'package:tekka_flutter_project/features/person/presentation/support_page.dart';
@@ -338,9 +343,7 @@ final GoRouter routers = GoRouter(
           name: 'home-page',
           path: '/home',
           builder: (context, state) => BlocProvider(
-            create: (context) => HomeBloc()
-              ..add(const HomeEvent.getHomeBanners())
-              ..add(const HomeEvent.fetchInitial()),
+            create: (context) => HomeBloc()..add(const HomeEvent.started()),
             child: const HomePage(),
           ),
         ),
@@ -546,6 +549,41 @@ final GoRouter routers = GoRouter(
         );
       },
     ),
+    GoRoute(
+      name: 'noti-page',
+      path: '/noti',
+      builder: (context, state) => BlocProvider(
+        create: (context) => NotiBloc()..add(const NotiEvent.started()),
+        child: const NotiPage(),
+      ),
+    ),
+    GoRoute(
+        name: 'noti-management-page',
+        path: '/noti-management',
+        builder: (context, state) {
+          return BlocProvider(
+            create: (context) =>
+                NotiManagementBloc()..add(const NotiManagementEvent.started()),
+            child: const NotiManagementPage(),
+          );
+        },
+        routes: [
+          GoRoute(
+            name: 'add-users-for-noti-page',
+            path: '/add-users-for-noti',
+            builder: (context, state) {
+              final result = state.extra as Map<String, dynamic>;
+              final selectedUserIds = result['selectedUserIds'] as List<int>?;
+              final bloc = result['bloc'] as NotiManagementBloc;
+              return BlocProvider.value(
+                value: bloc..add(const NotiManagementEvent.getAllUsers()),
+                child: AddUsersToNotiPage(
+                  selectedUserIds: selectedUserIds,
+                ),
+              );
+            },
+          ),
+        ]),
     GoRoute(
       name: 'ai-compare-selection-page',
       path: '/ai-compare-selection',
