@@ -203,11 +203,11 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
               ),
               onAddToCart: () {
                 if (SessionData.mine == null) {
-                } else {
-                  final userId = SessionData.mine?.id ?? 0;
                   showLoginRequiredDialog(context, onLogin: () {
                     context.pushNamed('login-page');
                   });
+                } else {
+                  final userId = SessionData.mine?.id ?? 0;
                   if (hasVariants) {
                     showModalBottomSheet(
                       context: context,
