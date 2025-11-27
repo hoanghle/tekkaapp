@@ -8,7 +8,11 @@ import 'package:tekka_flutter_project/features/main/order/order_detail_page.dart
 import 'package:tekka_flutter_project/features/main/order/widgets/order_page/order_status_chip.dart';
 import 'package:tekka_flutter_project/features/main/order/widgets/order_page/reject_reason_dialog.dart';
 import 'package:tekka_flutter_project/models/order/order_model.dart';
+import 'package:tekka_flutter_project/usecases/review_usecase.dart';
 import 'package:tekka_flutter_project/widgets/cart/confirm_dialog.dart';
+
+import '../../../product_review/bloc/review_bloc.dart';
+import '../../../product_review/presentation/order_review_page.dart';
 
 class OrderCard extends StatefulWidget {
   final Order order;
@@ -26,8 +30,53 @@ class OrderCard extends StatefulWidget {
 
 class _OrderCardState extends State<OrderCard> {
   bool _isExpanded = false;
+  bool _isCheckingReviews = false;
+  bool _allReviewed = false;
+  final ReviewUseCase _reviewUseCase = ReviewUseCase();
 
   NumberFormat get _currencyFormat => NumberFormat('#,###', 'vi_VN');
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.order.status == 'completed') {
+      _checkAllReviewed();
+    }
+  }
+
+  Future<void> _checkAllReviewed() async {
+    setState(() => _isCheckingReviews = true);
+    
+    try {
+      bool allReviewed = true;
+      
+      for (var item in widget.order.items) {
+        final product = item.product;
+        if (product != null) {
+          final isReviewed = await _reviewUseCase.checkReviewed(
+            orderId: widget.order.id,
+            productId: product.id,
+          );
+          
+          if (!isReviewed) {
+            allReviewed = false;
+            break;
+          }
+        }
+      }
+      
+      if (mounted) {
+        setState(() {
+          _allReviewed = allReviewed;
+          _isCheckingReviews = false;
+        });
+      }
+    } catch (e) {
+      if (mounted) {
+        setState(() => _isCheckingReviews = false);
+      }
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -410,6 +459,7 @@ class _OrderCardState extends State<OrderCard> {
   Widget _buildUserButtons(BuildContext context) {
     final canCancel = widget.order.status == 'pending';
     final isDelivered = widget.order.status == 'delivered';
+    final isCompleted = widget.order.status == 'completed';
     
     return Row(
       children: [
@@ -445,17 +495,23 @@ class _OrderCardState extends State<OrderCard> {
         const SizedBox(width: 12),
         Expanded(
           child: ElevatedButton(
-            onPressed: isDelivered
-                ? () => _showUserConfirmReceivedDialog(context)
-                : (canCancel
-                    ? () => _showCancelConfirmDialog(
-                          context,
-                          title: 'XÁC NHẬN HỦY ĐƠN',
-                          message: 'Bạn có chắc chắn muốn hủy đơn hàng này không?',
-                        )
-                    : null),
+            onPressed: isCompleted
+                ? (_isCheckingReviews || _allReviewed
+                    ? null
+                    : () => _navigateToReviewPage(context))
+                : (isDelivered
+                    ? () => _showUserConfirmReceivedDialog(context)
+                    : (canCancel
+                        ? () => _showCancelConfirmDialog(
+                              context,
+                              title: 'XÁC NHẬN HỦY ĐƠN',
+                              message: 'Bạn có chắc chắn muốn hủy đơn hàng này không?',
+                            )
+                        : null)),
             style: ElevatedButton.styleFrom(
-              backgroundColor: isDelivered || canCancel
+              backgroundColor: (isCompleted && !_isCheckingReviews && !_allReviewed) ||
+                      isDelivered ||
+                      canCancel
                   ? AppColor.primaryColor
                   : AppColor.greyIconColor,
               padding: const EdgeInsets.symmetric(vertical: 12),
@@ -464,13 +520,24 @@ class _OrderCardState extends State<OrderCard> {
               ),
               elevation: 0,
             ),
-            child: Text(
-              isDelivered ? 'Đã nhận hàng' : 'Hủy đơn hàng',
-              style: AppTextStyle.contentStyle.copyWith(
-                color: AppColor.whiteColor,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
+            child: _isCheckingReviews
+                ? const SizedBox(
+                    height: 16,
+                    width: 16,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2,
+                      valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+                    ),
+                  )
+                : Text(
+                    isCompleted
+                        ? (_allReviewed ? 'Đã đánh giá' : 'Đánh giá')
+                        : (isDelivered ? 'Đã nhận hàng' : 'Hủy đơn hàng'),
+                    style: AppTextStyle.contentStyle.copyWith(
+                      color: AppColor.whiteColor,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
           ),
         ),
       ],
@@ -532,5 +599,20 @@ class _OrderCardState extends State<OrderCard> {
         OrderEvent.userConfirmReceived(orderId: widget.order.id),
       );
     }
+  }
+
+  void _navigateToReviewPage(BuildContext context) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => BlocProvider(
+          create: (_) => ReviewBloc(),
+          child: OrderReviewPage(
+            orderId: widget.order.id,
+            orderItems: widget.order.items,
+          ),
+        ),
+      ),
+    );
   }
 }

@@ -104,15 +104,21 @@ class _CircleGlassButton extends StatelessWidget {
             ),
             padding: const EdgeInsets.all(8),
             child: svgAsset != null
-                ? SvgPicture.asset(
-              svgAsset!,
+                ? SizedBox(
               width: 28,
               height: 28,
-              colorFilter: const ColorFilter.mode(
-                AppColor.primaryColor,
-                BlendMode.srcIn,
+              child: FittedBox(
+                fit: BoxFit.contain,
+                child: SvgPicture.asset(
+                  svgAsset!,
+                  colorFilter: const ColorFilter.mode(
+                    AppColor.primaryColor,
+                    BlendMode.srcIn,
+                  ),
+                ),
               ),
             )
+
                 : Icon(
               icon,
               color: AppColor.primaryColor,
