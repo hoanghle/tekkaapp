@@ -29,4 +29,10 @@ class OrderEvent with _$OrderEvent {
     required String status,
     String? cancelReason,
   }) = _AdminUpdateOrderStatus;
+
+  const factory OrderEvent.createVnpayLink({
+    required int orderId,
+    required String orderCode,
+    required int amount,
+  }) = _CreateVnpayLink;
 }

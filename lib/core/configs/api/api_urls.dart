@@ -107,6 +107,9 @@ class ApiUrls {
   Uri apiCancelOrder(int orderId) => Uri.parse("$baseUrl/api/order/$orderId/cancel");
   Uri apiUserConfirmReceived(int orderId) => Uri.parse("$baseUrl/api/order/$orderId/confirm");
   Uri apiAdminUpdateOrderStatus(int orderId) => Uri.parse("$baseUrl/api/order/admin/orders/$orderId/status");
+  Uri apiCreateVnpPaymentLink() => Uri.parse("$baseUrl/api/payment/create-payment");
+  Uri apiUpdateTransaction() => Uri.parse("$baseUrl/api/payment/update-transaction");
+  
   //home
   Uri apiGetHomeProducts() => Uri.parse("$baseUrl/api/home/get-products");
   Uri apiGetHomeBanners() => Uri.parse("$baseUrl/api/home/get-banner");

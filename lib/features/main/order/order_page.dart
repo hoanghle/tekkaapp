@@ -148,7 +148,7 @@ class OrderPage extends StatelessWidget {
                           child: Column(
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
-                              Icon(Icons.shopping_bag_outlined,
+                              const Icon(Icons.shopping_bag_outlined,
                                   size: 64, color: AppColor.greyIconColor),
                               const SizedBox(height: 16),
                               Text(

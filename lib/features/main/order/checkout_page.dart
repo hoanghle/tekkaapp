@@ -4,8 +4,10 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:tekka_flutter_project/core/constants/ui_values.dart';
 import 'package:tekka_flutter_project/core/services/session_data.dart';
-import 'package:tekka_flutter_project/features/main/order/bloc/checkout_bloc.dart' as checkout;
-import 'package:tekka_flutter_project/features/main/order/bloc/order_bloc.dart' as order;
+import 'package:tekka_flutter_project/features/main/order/bloc/checkout_bloc.dart'
+    as checkout;
+import 'package:tekka_flutter_project/features/main/order/bloc/order_bloc.dart'
+    as order;
 import 'package:tekka_flutter_project/features/main/order/widgets/checkout_address_section.dart';
 import 'package:tekka_flutter_project/features/main/order/widgets/checkout_note_section.dart';
 import 'package:tekka_flutter_project/features/main/order/widgets/checkout_products_section.dart';
@@ -111,7 +113,7 @@ class _CheckoutPageState extends State<CheckoutPage> {
         '${selectedAddress.receiverAddress}, ${selectedAddress.wardName}, ${selectedAddress.districtName}, ${selectedAddress.provinceName}';
 
     final note = _noteController.text.trim();
-    
+
     context.read<order.OrderBloc>().add(
           order.OrderEvent.createOrder(
             userId: user.id,
@@ -145,7 +147,15 @@ class _CheckoutPageState extends State<CheckoutPage> {
             BlocListener<order.OrderBloc, order.OrderState>(
               listener: (context, state) {
                 if (state is order.Created) {
-                  context.goNamed('order-success-page');
+                  if (state.orderData["data"]["payment"] == "COD") {
+                    context.goNamed('order-success-page');
+                  } else if (state.orderData["data"]["payment"] == "VNPAY" &&
+                      state.paymentUrl != null) {
+                    final paymentUrl = state.paymentUrl;
+                    context.goNamed('vnp-payment-page', queryParameters: {
+                      "paymentUrl": paymentUrl,
+                    });
+                  }
                 } else if (state is order.Error) {
                   ScaffoldMessenger.of(context).showSnackBar(
                     SnackBar(
@@ -171,10 +181,11 @@ class _CheckoutPageState extends State<CheckoutPage> {
           ],
           child: BlocBuilder<checkout.CheckoutBloc, checkout.CheckoutState>(
             builder: (context, checkoutState) {
-              if (checkoutState is checkout.Initial || checkoutState is checkout.Loading) {
+              if (checkoutState is checkout.Initial ||
+                  checkoutState is checkout.Loading) {
                 return const Center(child: CircularProgressIndicator());
               }
-              
+
               if (checkoutState is checkout.Error) {
                 return Center(
                   child: Column(
@@ -198,68 +209,68 @@ class _CheckoutPageState extends State<CheckoutPage> {
                   ),
                 );
               }
-              
+
               if (checkoutState is checkout.Loaded) {
                 final addresses = checkoutState.addresses;
                 final selectedAddress = checkoutState.selectedAddress;
                 final selectedVoucher = checkoutState.selectedVoucher;
                 final paymentMethod = checkoutState.selectedPaymentMethod;
                 final deliveryMethod = checkoutState.selectedDeliveryMethod;
-                  final total = _calculateTotal();
-                  final discount = _calculateDiscount(selectedVoucher);
-                  final finalTotal = total - discount;
+                final total = _calculateTotal();
+                final discount = _calculateDiscount(selectedVoucher);
+                final finalTotal = total - discount;
 
-                  return Column(
-                    children: [
-                      Expanded(
-                        child: SingleChildScrollView(
-                          padding: AppPadding.pageHorizontalPadding,
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                'tạo đơn hàng'.toUpperCase(),
-                                style: AppTextStyle.headerStyle,
-                              ),
-                              const SizedBox(height: 20),
-                              CheckoutAddressSection(
-                                addresses: addresses,
-                                selectedAddress: selectedAddress,
-                              ),
-                              const SizedBox(height: 16),
-                              CheckoutProductsSection(
-                                selectedItems: widget.selectedItems,
-                              ),
-                              const SizedBox(height: 16),
-                              VoucherSection(
-                                selectedVoucher: selectedVoucher,
-                                orderTotal: total,
-                              ),
-                              const SizedBox(height: 16),
-                              PaymentMethodSection(
-                                selectedMethod: paymentMethod,
-                              ),
-                              const SizedBox(height: 16),
-                              CheckoutNoteSection(
-                                noteController: _noteController,
-                              ),
-                              const SizedBox(height: 16),
-                              PriceSection(
-                                total: total,
-                                discount: discount,
-                                finalTotal: finalTotal,
-                              ),
-                              const SizedBox(height: 100),
-                            ],
-                          ),
+                return Column(
+                  children: [
+                    Expanded(
+                      child: SingleChildScrollView(
+                        padding: AppPadding.pageHorizontalPadding,
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'tạo đơn hàng'.toUpperCase(),
+                              style: AppTextStyle.headerStyle,
+                            ),
+                            const SizedBox(height: 20),
+                            CheckoutAddressSection(
+                              addresses: addresses,
+                              selectedAddress: selectedAddress,
+                            ),
+                            const SizedBox(height: 16),
+                            CheckoutProductsSection(
+                              selectedItems: widget.selectedItems,
+                            ),
+                            const SizedBox(height: 16),
+                            VoucherSection(
+                              selectedVoucher: selectedVoucher,
+                              orderTotal: total,
+                            ),
+                            const SizedBox(height: 16),
+                            PaymentMethodSection(
+                              selectedMethod: paymentMethod,
+                            ),
+                            const SizedBox(height: 16),
+                            CheckoutNoteSection(
+                              noteController: _noteController,
+                            ),
+                            const SizedBox(height: 16),
+                            PriceSection(
+                              total: total,
+                              discount: discount,
+                              finalTotal: finalTotal,
+                            ),
+                            const SizedBox(height: 100),
+                          ],
                         ),
                       ),
-                      _buildBottomBar(context, selectedAddress,
-                          selectedVoucher, paymentMethod),
-                    ],
-                  );
+                    ),
+                    _buildBottomBar(context, selectedAddress, selectedVoucher,
+                        paymentMethod),
+                  ],
+                );
               }
-              
+
               return const SizedBox.shrink();
             },
           ),

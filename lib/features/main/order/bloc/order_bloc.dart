@@ -22,13 +22,13 @@ class OrderBloc extends Bloc<OrderEvent, OrderState> {
   final OrderUsecases _orderUsecases = OrderUsecases();
 
   Future<void> _onGetOrdersByUser(
-      _GetOrdersByUser event,
-      Emitter<OrderState> emit,
-      ) async {
+    _GetOrdersByUser event,
+    Emitter<OrderState> emit,
+  ) async {
     emit(const OrderState.loading());
     try {
       final List<Order> orders =
-      await _orderUsecases.getOrdersByUser(event.userId);
+          await _orderUsecases.getOrdersByUser(event.userId);
       emit(OrderState.loaded(
         orders: orders,
         filteredOrders: orders,
@@ -40,9 +40,9 @@ class OrderBloc extends Bloc<OrderEvent, OrderState> {
   }
 
   Future<void> _onCreateOrder(
-      _CreateOrder event,
-      Emitter<OrderState> emit,
-      ) async {
+    _CreateOrder event,
+    Emitter<OrderState> emit,
+  ) async {
     emit(const OrderState.loading());
     try {
       final Map<String, dynamic> result = await _orderUsecases.createOrder(
@@ -55,20 +55,35 @@ class OrderBloc extends Bloc<OrderEvent, OrderState> {
         items: event.items,
         voucher: event.voucher,
       );
-      emit(OrderState.created(result));
+      // if payment is VNPAY, create VNPAY payment link
+      print("go here");
+      String? paymentUrl;
+      if (event.payment == "VNPAY") {
+        print("go here");
+        final orderId = result["data"]["order_id"];
+        final orderCode = result["data"]["order_code"];
+        final price = result["data"]["total_price"] * (1 - result["data"]["discount"] / 100);
+        paymentUrl = await _orderUsecases.createVnpLink(
+          orderId: orderId,
+          amount: price,
+          orderInfo: "Thanh toán đơn hàng $orderCode",
+        );
+        print("paymentUrl: $paymentUrl");
+      }
+      emit(OrderState.created(result, paymentUrl));
     } catch (e) {
       emit(OrderState.error(e.toString()));
     }
   }
 
   void _onFilterByStatus(
-      _FilterByStatus event,
-      Emitter<OrderState> emit,
-      ) {
+    _FilterByStatus event,
+    Emitter<OrderState> emit,
+  ) {
     final currentState = state;
     if (currentState is Loaded) {
       List<Order> filteredOrders;
-      
+
       if (event.status == 'all') {
         filteredOrders = currentState.orders;
       } else if (event.status.contains(',')) {
@@ -83,7 +98,7 @@ class OrderBloc extends Bloc<OrderEvent, OrderState> {
             .where((order) => order.status == event.status)
             .toList();
       }
-      
+
       emit(OrderState.loaded(
         orders: currentState.orders,
         filteredOrders: filteredOrders,
@@ -93,9 +108,9 @@ class OrderBloc extends Bloc<OrderEvent, OrderState> {
   }
 
   Future<void> _onCancelOrder(
-      _CancelOrder event,
-      Emitter<OrderState> emit,
-      ) async {
+    _CancelOrder event,
+    Emitter<OrderState> emit,
+  ) async {
     try {
       await _orderUsecases.cancelOrder(event.orderId);
       emit(const OrderState.cancelled());
@@ -105,9 +120,9 @@ class OrderBloc extends Bloc<OrderEvent, OrderState> {
   }
 
   Future<void> _onUserConfirmReceived(
-      _UserConfirmReceived event,
-      Emitter<OrderState> emit,
-      ) async {
+    _UserConfirmReceived event,
+    Emitter<OrderState> emit,
+  ) async {
     try {
       await _orderUsecases.userConfirmReceived(orderId: event.orderId);
       emit(const OrderState.statusUpdated());
@@ -118,9 +133,9 @@ class OrderBloc extends Bloc<OrderEvent, OrderState> {
 
   // Admin handlers
   Future<void> _onGetAllOrders(
-      _GetAllOrders event,
-      Emitter<OrderState> emit,
-      ) async {
+    _GetAllOrders event,
+    Emitter<OrderState> emit,
+  ) async {
     emit(const OrderState.loading());
     try {
       final List<Order> orders = await _orderUsecases.getAllOrders();
@@ -135,9 +150,9 @@ class OrderBloc extends Bloc<OrderEvent, OrderState> {
   }
 
   Future<void> _onAdminUpdateOrderStatus(
-      _AdminUpdateOrderStatus event,
-      Emitter<OrderState> emit,
-      ) async {
+    _AdminUpdateOrderStatus event,
+    Emitter<OrderState> emit,
+  ) async {
     try {
       await _orderUsecases.adminUpdateOrderStatus(
         orderId: event.orderId,
@@ -150,5 +165,3 @@ class OrderBloc extends Bloc<OrderEvent, OrderState> {
     }
   }
 }
-
-

@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'package:http/http.dart';
 import 'package:tekka_flutter_project/core/configs/api/api_urls.dart';
 import 'package:tekka_flutter_project/core/services/api_service.dart';
+import 'package:tekka_flutter_project/core/services/session_data.dart';
 import '../models/order/order_model.dart';
 
 class OrderUsecases {
@@ -177,6 +178,64 @@ class OrderUsecases {
       }
     } catch (e) {
       print("Error at getDetailedOrderById usecase: $e");
+      rethrow;
+    }
+  }
+
+  Future<String> createVnpLink({
+    required int orderId,
+    required double amount,
+    required String orderInfo,
+  }) async {
+    try {
+      final Response response = await ApiService().post(
+        ApiUrls().apiCreateVnpPaymentLink(),
+        {
+          "orderId": orderId,
+          "amount": amount,
+          "orderInfo": orderInfo,
+          "userId": SessionData.mine!.id,
+        },
+      );
+      final Map<String, dynamic> data = json.decode(response.body);
+      print("data: $data");
+      
+      if (data["success"] == true) {
+        return data["paymentUrl"];
+      } else {
+        throw Exception("Không thể tạo link thanh toán");
+      }
+    } catch (e) {
+      print("Error at createVnpLink usecase: $e");
+      rethrow;
+    }
+  }
+
+  Future<bool> updatePayment({
+    required int orderId,
+    required String status,
+    required String vnpResponseCode,
+    required String vnpTransactionNo,
+    required String vnpTransactionBankCode,
+    required String vnpPayDate,
+    required String rawData,
+  }) async {
+    try {
+      final bodyRequest = {
+        "order_id": orderId,
+        "status": status,
+        "vnp_response_code": vnpResponseCode,
+        "vnp_transaction_no": vnpTransactionNo,
+        "vnp_bank_code": vnpTransactionBankCode,
+        "vnp_pay_date": vnpPayDate,
+        "raw_data": rawData
+      };
+      final Response response = await ApiService().patch(ApiUrls().apiUpdateTransaction(), bodyRequest);
+      final Map<String, dynamic> data = json.decode(response.body);
+      print("data update transaction: $data");
+      return data["success"] == true;
+    } catch (e) {
+      print("Error at updatePayment usecase: $e");
       rethrow;
     }
   }
