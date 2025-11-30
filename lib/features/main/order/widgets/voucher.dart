@@ -45,7 +45,7 @@ class VoucherSection extends StatelessWidget {
               GestureDetector(
                 onTap: () async {
                   final result = await context.pushNamed(
-                    'select-voucher-page',
+                  'select-voucher-page',
                     extra: {
                       'selectedVoucher': selectedVoucher,
                       'orderTotal': orderTotal,

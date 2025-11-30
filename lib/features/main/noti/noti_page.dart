@@ -157,54 +157,57 @@ class _NotiPageState extends State<NotiPage> {
             .read<notiBloc.NotiBloc>()
             .add(notiBloc.NotiEvent.refreshListNoti(state.selectedTabIndex));
       },
-      child: ListView.separated(
-        separatorBuilder: (context, index) => const SizedBox(height: 16),
-        shrinkWrap: true,
-        itemCount: state.selectedTabIndex == 0
-            ? state.orderNotiList.length
-            : state.systemNotiList.length,
-        itemBuilder: (context, index) {
-          if (state.selectedTabIndex == 0) {
-            final noti = state.orderNotiList[index];
-            return NotiItem(
-              isGlobalNoti: false,
-              isRead: noti.isRead,
-              title: noti.title,
-              content: noti.body,
-              data: noti.notiData,
-              onTap: () {
-                if (!noti.isRead) {
-                  context
-                      .read<notiBloc.NotiBloc>()
-                      .add(notiBloc.NotiEvent.readNoti(noti.id));
-                } else {
-                  if (noti.notiData != null) {
-                    context.read<notiBloc.NotiBloc>().add(
-                        notiBloc.NotiEvent.getOrder(noti.notiData!.orderId));
+      child: Padding(
+        padding: const EdgeInsets.only(bottom: 16.0),
+        child: ListView.separated(
+          separatorBuilder: (context, index) => const SizedBox(height: 16),
+          shrinkWrap: true,
+          itemCount: state.selectedTabIndex == 0
+              ? state.orderNotiList.length
+              : state.systemNotiList.length,
+          itemBuilder: (context, index) {
+            if (state.selectedTabIndex == 0) {
+              final noti = state.orderNotiList[index];
+              return NotiItem(
+                isGlobalNoti: false,
+                isRead: noti.isRead,
+                title: noti.title,
+                content: noti.body,
+                data: noti.notiData,
+                onTap: () {
+                  if (!noti.isRead) {
+                    context
+                        .read<notiBloc.NotiBloc>()
+                        .add(notiBloc.NotiEvent.readNoti(noti.id));
+                  } else {
+                    if (noti.notiData != null) {
+                      context.read<notiBloc.NotiBloc>().add(
+                          notiBloc.NotiEvent.getOrder(noti.notiData!.orderId));
+                    }
                   }
-                }
-              },
-            );
-          } else if (state.selectedTabIndex == 1) {
-            final noti = state.systemNotiList[index];
-            return NotiItem(
-              isGlobalNoti: true,
-              isRead: noti.isRead,
-              title: noti.title,
-              content: noti.body,
-              data: noti.notiData,
-              onTap: () {
-                if (!noti.isRead) {
-                  context
-                      .read<notiBloc.NotiBloc>()
-                      .add(notiBloc.NotiEvent.readNoti(noti.id));
-                }
-              },
-            );
-          } else {
-            return Container();
-          }
-        },
+                },
+              );
+            } else if (state.selectedTabIndex == 1) {
+              final noti = state.systemNotiList[index];
+              return NotiItem(
+                isGlobalNoti: true,
+                isRead: noti.isRead,
+                title: noti.title,
+                content: noti.body,
+                data: noti.notiData,
+                onTap: () {
+                  if (!noti.isRead) {
+                    context
+                        .read<notiBloc.NotiBloc>()
+                        .add(notiBloc.NotiEvent.readNoti(noti.id));
+                  }
+                },
+              );
+            } else {
+              return Container();
+            }
+          },
+        ),
       ),
     );
   }

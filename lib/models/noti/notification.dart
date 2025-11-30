@@ -29,6 +29,9 @@ class NotificationData with _$NotificationData {
     @JsonKey(name: 'type') @Default('') String type,
     @JsonKey(name: 'order_id') @Default(0) int orderId,
     @JsonKey(name: 'order_code') @Default('') String orderCode,
+    @JsonKey(name: 'user_id') @Default(0) int userId,
+    @JsonKey(name: 'user_name') @Default('') String userName,
+    @JsonKey(name: 'totalPrice') @Default('') String totalPrice,
   }) = _NotificationData;
 
   factory NotificationData.fromJson(Map<String, dynamic> json) => _$NotificationDataFromJson(json);

@@ -13,6 +13,7 @@ class OrderEvent with _$OrderEvent {
     String? userNote,
     required List<Map<String, dynamic>> items,
     Map<String, dynamic>? voucher,
+    required double finalPrice,
   }) = _CreateOrder;
 
   const factory OrderEvent.filterByStatus({required String status}) = _FilterByStatus;
@@ -29,4 +30,10 @@ class OrderEvent with _$OrderEvent {
     required String status,
     String? cancelReason,
   }) = _AdminUpdateOrderStatus;
+
+  const factory OrderEvent.createVnpayLink({
+    required int orderId,
+    required String orderCode,
+    required int amount,
+  }) = _CreateVnpayLink;
 }

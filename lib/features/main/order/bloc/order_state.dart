@@ -9,7 +9,7 @@ class OrderState with _$OrderState {
     required List<Order> filteredOrders,
     @Default('all') String selectedStatus,
   }) = Loaded;
-  const factory OrderState.created(Map<String, dynamic> orderData) = Created;
+  const factory OrderState.created(Map<String, dynamic> orderData, String? paymentUrl,) = Created;
   const factory OrderState.cancelled() = Cancelled;
   const factory OrderState.statusUpdated() = StatusUpdated;
   const factory OrderState.error(String message) = Error;

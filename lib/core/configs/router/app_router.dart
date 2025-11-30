@@ -14,6 +14,7 @@ import 'package:tekka_flutter_project/features/authentication/register/register_
 import 'package:tekka_flutter_project/features/authentication/reset_password/reset_password.dart';
 import 'package:tekka_flutter_project/features/main/noti/bloc/noti_bloc.dart';
 import 'package:tekka_flutter_project/features/main/noti/noti_page.dart';
+import 'package:tekka_flutter_project/features/main/order/vnp_payment_page.dart';
 import 'package:tekka_flutter_project/features/main/product/presentation/product_detail_page.dart';
 import 'package:tekka_flutter_project/features/main/home/home_page.dart';
 import 'package:tekka_flutter_project/features/main/person_page.dart';
@@ -205,7 +206,8 @@ final GoRouter routers = GoRouter(
                   int.parse(state.pathParameters['id']!))),
           ),
           BlocProvider(
-            create: (context) => CartBloc(),
+            create: (context) => CartBloc()
+              ..add(CartEvent.getCart(userId: SessionData.mine?.id ?? 0)),
           ),
         ],
         child: ProductDetailPage(id: int.parse(state.pathParameters['id']!)),
@@ -225,6 +227,14 @@ final GoRouter routers = GoRouter(
       builder: (context, state) {
         final selectedItems = state.extra as List<CartItem>;
         return CheckoutPage(selectedItems: selectedItems);
+      },
+    ),
+    GoRoute(
+      name: 'vnp-payment-page',
+      path: '/vnp-payment',
+      builder: (context, state) {
+        final paymentUrl = state.uri.queryParameters['paymentUrl'] ?? '';
+        return VnpPaymentPage(paymentUrl: paymentUrl);
       },
     ),
     GoRoute(

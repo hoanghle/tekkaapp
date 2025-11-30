@@ -33,7 +33,7 @@ class ReviewSection extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            SizedBox(height: 8,),
+            const SizedBox(height: 8,),
             ValueListenableBuilder<ReviewStats?>(
               valueListenable: statsNotifier,
               builder: (context, stats, _) {
