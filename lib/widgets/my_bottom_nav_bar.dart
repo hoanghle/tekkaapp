@@ -40,10 +40,15 @@ class _MyBottomNavBarState extends State<MyBottomNavBar> {
   @override
   Widget build(BuildContext context) {
     final isAdmin = SessionData.mine?.role == UserRole.admin;
-    
+
     final tabs = <_TabItem>[
-      _TabItem(
-          label: "Trang chủ", iconPath: AppString.homeIcon, route: '/home'),
+      !isAdmin
+          ? _TabItem(
+              label: "Trang chủ", iconPath: AppString.homeIcon, route: '/home')
+          : _TabItem(
+              label: "Thống kê",
+              iconPath: AppString.statisticsIcon,
+              route: '/statistics'),
       _TabItem(
           label: "Danh mục",
           iconPath: AppString.categoryIcon,
@@ -51,11 +56,6 @@ class _MyBottomNavBarState extends State<MyBottomNavBar> {
       if (SessionData.mine != null)
         _TabItem(
             label: "Đơn hàng", iconPath: AppString.orderIcon, route: '/order'),
-      if (isAdmin)
-        _TabItem(
-            label: "Thống kê", 
-            iconPath: AppString.statisticsIcon, 
-            route: '/statistics'),
       _TabItem(
           label: "Cá nhân", iconPath: AppString.personIcon, route: '/person'),
     ];
