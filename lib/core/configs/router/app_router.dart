@@ -40,6 +40,8 @@ import 'package:tekka_flutter_project/features/person/presentation/support_page.
 import 'package:tekka_flutter_project/features/person/presentation/voucher/detail_voucher_page.dart';
 import 'package:tekka_flutter_project/features/person/presentation/voucher/voucher_page.dart';
 import 'package:tekka_flutter_project/features/splash/splash_page.dart';
+import 'package:tekka_flutter_project/features/statistics/bloc/statistics_bloc.dart';
+import 'package:tekka_flutter_project/features/statistics/statistics_page.dart';
 import 'package:tekka_flutter_project/models/ai_agent/product_compare_response.dart';
 import 'package:tekka_flutter_project/models/category/category_model.dart';
 import 'package:tekka_flutter_project/models/role/user_role.dart';
@@ -370,6 +372,23 @@ final GoRouter routers = GoRouter(
             final UserRole userRole =
                 SessionData.mine?.role ?? UserRole.customer;
             return PersonPage(userRole: userRole);
+          },
+        ),
+        GoRoute(
+          name: 'statistics-page',
+          path: '/statistics',
+          builder: (context, state) {
+            return MultiBlocProvider(
+              providers: [
+                BlocProvider(
+                  create: (context) => StatisticsBloc(),
+                ),
+                BlocProvider(
+                  create: (context) => CategoryBloc(),
+                ),
+              ],
+              child: const StatisticsPage(),
+            );
           },
         ),
       ],
