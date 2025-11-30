@@ -5,6 +5,7 @@ import 'package:tekka_flutter_project/core/constants/strings.dart';
 import 'package:tekka_flutter_project/core/constants/ui_values.dart';
 import 'package:tekka_flutter_project/core/services/session_data.dart';
 import 'package:tekka_flutter_project/models/noti/unread_noti_response.dart';
+import 'package:tekka_flutter_project/models/role/user_role.dart';
 import 'package:tekka_flutter_project/usecases/noti_usecase.dart';
 
 class MyBottomNavBar extends StatefulWidget {
@@ -38,6 +39,8 @@ class _MyBottomNavBarState extends State<MyBottomNavBar> {
 
   @override
   Widget build(BuildContext context) {
+    final isAdmin = SessionData.mine?.role == UserRole.admin;
+    
     final tabs = <_TabItem>[
       _TabItem(
           label: "Trang chủ", iconPath: AppString.homeIcon, route: '/home'),
@@ -48,6 +51,11 @@ class _MyBottomNavBarState extends State<MyBottomNavBar> {
       if (SessionData.mine != null)
         _TabItem(
             label: "Đơn hàng", iconPath: AppString.orderIcon, route: '/order'),
+      if (isAdmin)
+        _TabItem(
+            label: "Thống kê", 
+            iconPath: AppString.statisticsIcon, 
+            route: '/statistics'),
       _TabItem(
           label: "Cá nhân", iconPath: AppString.personIcon, route: '/person'),
     ];

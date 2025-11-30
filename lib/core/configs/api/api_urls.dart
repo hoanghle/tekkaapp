@@ -166,4 +166,18 @@ class ApiUrls {
     => Uri.parse("$baseUrl/api/notification/get-system-notifications?page=$page&limit=$limit&search=$search&start_date=$fromDate&end_date=$toDate");
 
   Uri apiUpdateNotification(int notiId) => Uri.parse("$baseUrl/api/notification/update-notification/$notiId");
+
+  // statistics
+  Uri apiGetRevenueByYear(int year) => Uri.parse("$baseUrl/api/statistics/revenue/$year");
+  Uri apiGetInventoryByCategory(int categoryId) => Uri.parse("$baseUrl/api/statistics/inventory/$categoryId");
+  Uri apiGetTopProducts({int limit = 5}) => Uri.parse("$baseUrl/api/statistics/top-products?limit=$limit");
+  Uri apiGetOrderStatusStats({String range = "all"}) => Uri.parse("$baseUrl/api/statistics/orders/status?range=$range");
+  Uri apiGetMonthlyProductStats({int? year, int? month}) {
+    final queryParams = <String, String>{};
+    if (year != null) queryParams['year'] = year.toString();
+    if (month != null) queryParams['month'] = month.toString();
+    
+    final uri = Uri.parse("$baseUrl/api/statistics/products/monthly");
+    return queryParams.isEmpty ? uri : uri.replace(queryParameters: queryParams);
+  }
 }
