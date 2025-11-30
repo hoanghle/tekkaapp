@@ -36,7 +36,9 @@ class AppString {
   static const String filterPrimaryIcon = "assets/images/filter_primary_icon.png";
   static const String aiSparkleIcon = "assets/images/ai_sparkle_icon.png";
   static const String sendingIcon = "assets/svg/sending.svg";
-  static const String commentIcon = "assets/svg/comment.svg";  static const String bellIcon = "assets/images/bell_1-5.png";
+  static const String commentIcon = "assets/svg/comment.svg";
+  static const String statisticsIcon = "assets/svg/statistics_icon.svg";
+  static const String bellIcon = "assets/images/bell_1-5.png";
   static const String bellDotIcon = "assets/images/bell_dot_1-5.png";
   static const String cart = "assets/images/cart_1-5.png";
   static const String lockIcon = "assets/images/lock_icon.png";
