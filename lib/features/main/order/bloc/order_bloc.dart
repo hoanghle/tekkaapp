@@ -56,16 +56,14 @@ class OrderBloc extends Bloc<OrderEvent, OrderState> {
         voucher: event.voucher,
       );
       // if payment is VNPAY, create VNPAY payment link
-      print("go here");
       String? paymentUrl;
       if (event.payment == "VNPAY") {
-        print("go here");
         final orderId = result["data"]["order_id"];
         final orderCode = result["data"]["order_code"];
-        final price = result["data"]["total_price"] * (1 - result["data"]["discount"] / 100);
+        // final price = result["data"]["total_price"] * (1 - result["data"]["discount"] / 100);
         paymentUrl = await _orderUsecases.createVnpLink(
           orderId: orderId,
-          amount: price,
+          amount: event.finalPrice,
           orderInfo: "Thanh toán đơn hàng $orderCode",
         );
         print("paymentUrl: $paymentUrl");

@@ -13,6 +13,7 @@ class OrderEvent with _$OrderEvent {
     String? userNote,
     required List<Map<String, dynamic>> items,
     Map<String, dynamic>? voucher,
+    required double finalPrice,
   }) = _CreateOrder;
 
   const factory OrderEvent.filterByStatus({required String status}) = _FilterByStatus;

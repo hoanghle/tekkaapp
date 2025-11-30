@@ -113,7 +113,8 @@ class _CheckoutPageState extends State<CheckoutPage> {
         '${selectedAddress.receiverAddress}, ${selectedAddress.wardName}, ${selectedAddress.districtName}, ${selectedAddress.provinceName}';
 
     final note = _noteController.text.trim();
-
+    final finalTotal = _calculateTotal() - _calculateDiscount(selectedVoucher);
+    
     context.read<order.OrderBloc>().add(
           order.OrderEvent.createOrder(
             userId: user.id,
@@ -124,6 +125,7 @@ class _CheckoutPageState extends State<CheckoutPage> {
             userNote: note.isEmpty ? null : note,
             items: items,
             voucher: voucherData,
+            finalPrice: finalTotal,
           ),
         );
   }
@@ -152,7 +154,7 @@ class _CheckoutPageState extends State<CheckoutPage> {
                   } else if (state.orderData["data"]["payment"] == "VNPAY" &&
                       state.paymentUrl != null) {
                     final paymentUrl = state.paymentUrl;
-                    context.goNamed('vnp-payment-page', queryParameters: {
+                    context.pushNamed('vnp-payment-page', queryParameters: {
                       "paymentUrl": paymentUrl,
                     });
                   }
@@ -219,6 +221,8 @@ class _CheckoutPageState extends State<CheckoutPage> {
                 final total = _calculateTotal();
                 final discount = _calculateDiscount(selectedVoucher);
                 final finalTotal = total - discount;
+
+                print("final total: $finalTotal");
 
                 return Column(
                   children: [
