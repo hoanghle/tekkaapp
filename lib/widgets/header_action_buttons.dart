@@ -14,6 +14,7 @@ class HeaderActionButtons extends StatelessWidget {
   final bool showNotification;
   final bool showEditCart;
   final String editText;
+  final int cartLength;
 
   const HeaderActionButtons({
     super.key,
@@ -26,6 +27,7 @@ class HeaderActionButtons extends StatelessWidget {
     this.showNotification = false,
     this.showEditCart = false,
     this.editText = "Sửa",
+    this.cartLength = 0,
   });
 
   @override
@@ -55,9 +57,56 @@ class HeaderActionButtons extends StatelessWidget {
                   ),
                 ),
               if (showCart)
-                _CircleGlassButton(
-                  svgAsset: AppString.cartIcon,
-                  onTap: onCart,
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(50),
+                  child: BackdropFilter(
+                    filter: ImageFilter.blur(sigmaX: 8, sigmaY: 8),
+                    child: GestureDetector(
+                      onTap: onCart,
+                      child: Container(
+                        decoration: BoxDecoration(
+                          color: Colors.white.withOpacity(0.25),
+                          shape: BoxShape.circle,
+                          border: Border.all(
+                            color: Colors.white.withOpacity(0.3),
+                            width: 0.8,
+                          ),
+                        ),
+                        padding: const EdgeInsets.all(8),
+                        child: Stack(
+                          children: [
+                            Image.asset(
+                              AppString.cart,
+                              color: AppColor.primaryColor,
+                              width: 28,
+                              height: 28,
+                            ),
+                            Positioned(
+                              top: 0,
+                              right: 0,
+                              child: Container(
+                                height: 13,
+                                width: 13,
+                                decoration: const BoxDecoration(
+                                  color: AppColor.alertColor,
+                                  shape: BoxShape.circle,
+                                ),
+                                child: Center(
+                                  child: Text(
+                                    cartLength.toString(),
+                                    style: const TextStyle(
+                                      fontSize: 10,
+                                      color: AppColor.whiteColor,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
                 ),
               if (showNotification) ...[
                 const SizedBox(width: 10),
@@ -76,12 +125,12 @@ class HeaderActionButtons extends StatelessWidget {
 
 class _CircleGlassButton extends StatelessWidget {
   final String? svgAsset;
-  final IconData? icon;
+  final String? iconUrl;
   final VoidCallback? onTap;
 
   const _CircleGlassButton({
     this.svgAsset,
-    this.icon,
+    this.iconUrl,
     this.onTap,
   });
 
@@ -105,25 +154,25 @@ class _CircleGlassButton extends StatelessWidget {
             padding: const EdgeInsets.all(8),
             child: svgAsset != null
                 ? SizedBox(
-              width: 28,
-              height: 28,
-              child: FittedBox(
-                fit: BoxFit.contain,
-                child: SvgPicture.asset(
-                  svgAsset!,
-                  colorFilter: const ColorFilter.mode(
-                    AppColor.primaryColor,
-                    BlendMode.srcIn,
+                    width: 28,
+                    height: 28,
+                    child: FittedBox(
+                      fit: BoxFit.contain,
+                      child: SvgPicture.asset(
+                        svgAsset!,
+                        colorFilter: const ColorFilter.mode(
+                          AppColor.primaryColor,
+                          BlendMode.srcIn,
+                        ),
+                      ),
+                    ),
+                  )
+                : Image.asset(
+                    iconUrl ?? "",
+                    color: AppColor.primaryColor,
+                    width: 28,
+                    height: 28,
                   ),
-                ),
-              ),
-            )
-
-                : Icon(
-              icon,
-              color: AppColor.primaryColor,
-              size: 28,
-            ),
           ),
         ),
       ),

@@ -204,7 +204,8 @@ final GoRouter routers = GoRouter(
                   int.parse(state.pathParameters['id']!))),
           ),
           BlocProvider(
-            create: (context) => CartBloc(),
+            create: (context) => CartBloc()
+              ..add(CartEvent.getCart(userId: SessionData.mine?.id ?? 0)),
           ),
         ],
         child: ProductDetailPage(id: int.parse(state.pathParameters['id']!)),

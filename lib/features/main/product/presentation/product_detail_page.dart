@@ -128,10 +128,12 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
                           child: ReviewSection(productId: p.id),
                         ),
                         const SliverToBoxAdapter(child: SizedBox(height: 8)),
-                        SliverToBoxAdapter(
-                          child: CommentSection(productId: p.id),
-                        ),
-                        const SliverToBoxAdapter(child: SizedBox(height: 8)),
+                        if (SessionData.mine != null) ...[
+                          SliverToBoxAdapter(
+                            child: CommentSection(productId: p.id),
+                          ),
+                          const SliverToBoxAdapter(child: SizedBox(height: 8)),
+                        ],
                         SliverToBoxAdapter(
                           child: Recommend(
                             products: state.relatedProducts
@@ -164,7 +166,7 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
                     ),
                   );
                 }
-
+ 
                 return const Center(child: Text("Đang tải sản phẩm..."));
               },
             ),
@@ -172,16 +174,26 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
               top: MediaQuery.of(context).padding.top + 6,
               left: 12,
               right: 12,
-              child: HeaderActionButtons(
-                onBack: () => Navigator.pop(context, true),
-                onCart: () {
-                  if (SessionData.mine == null) {
-                    showLoginRequiredDialog(context, onLogin: () {
-                      context.pushNamed('login-page');
-                    });
-                  } else {
-                    context.pushNamed('cart-page');
-                  }
+              child: BlocBuilder<CartBloc, CartState>(
+                builder: (context, state) {
+                  return HeaderActionButtons(
+                    cartLength: state.when(
+                      initial: () => 0,
+                      loading: () => 0,
+                      loaded: (items, selectedIds) => items.length,
+                      error: (msg) => 0,
+                    ),
+                    onBack: () => Navigator.pop(context, true),
+                    onCart: () {
+                      if (SessionData.mine == null) {
+                        showLoginRequiredDialog(context, onLogin: () {
+                          context.pushNamed('login-page');
+                        });
+                      } else {
+                        context.pushNamed('cart-page');
+                      }
+                    },
+                  );
                 },
               ),
             ),
@@ -198,9 +210,17 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
                 product.variants != null && product.variants!.isNotEmpty;
 
             return BottomAction(
-              onFavorite: () => ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(content: Text('Đã thêm vào yêu thích')),
-              ),
+              onFavorite: () {
+                if (SessionData.mine == null) {
+                  showLoginRequiredDialog(context, onLogin: () {
+                    context.pushNamed('login-page');
+                  });
+                } else {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(content: Text('Đã thêm vào yêu thích')),
+                  );
+                }
+              },
               onAddToCart: () {
                 if (SessionData.mine == null) {
                   showLoginRequiredDialog(context, onLogin: () {

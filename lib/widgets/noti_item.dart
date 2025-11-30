@@ -100,23 +100,25 @@ class NotiItem extends StatelessWidget {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text(
-                  title,
-                  style: AppTextStyle.lableStyle.copyWith(
-                    fontSize: 15,
-                    fontWeight: FontWeight.w700,
+                Expanded(
+                  child: Text(
+                    title,
+                    style: AppTextStyle.lableStyle.copyWith(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
                 ),
               ],
             ),
             const SizedBox(height: 4),
-            (!isGlobalNoti && data != null)
+            (data != null)
                 ? RichText(
                     text: TextSpan(
                       style: AppTextStyle.contentStyle,
                       children: highlightOrderCode(
                         content,
-                        data!.orderCode,
+                        data?.orderCode ?? "",
                         AppTextStyle.contentStyle,
                         AppTextStyle.contentStyle.copyWith(
                           color: AppColor.primaryColor,
