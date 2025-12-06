@@ -20,9 +20,16 @@ class OrderDetailPage extends StatelessWidget {
     required this.order,
   });
 
+  double _calculateTotal() {
+    return order.items.fold(0.0, (sum, item) => sum + (item.price.toDouble() * item.amount));
+  }
+
   @override
   Widget build(BuildContext context) {
     final isAdmin = SessionData.mine?.role == UserRole.admin;
+    final total = _calculateTotal();
+    final discount = order.orderVoucher?.discountAmount.toDouble() ?? 0;
+    final finalTotal = order.totalPrice.toDouble();
     
     return Scaffold(
       backgroundColor: AppColor.whiteColor,
@@ -66,9 +73,9 @@ class OrderDetailPage extends StatelessWidget {
                   ),
                   const SizedBox(height: 16),
                   PriceSection(
-                    total: order.totalPrice.toDouble(),
-                    discount: order.orderVoucher?.discountAmount.toDouble() ?? 0,
-                    finalTotal: order.totalPrice.toDouble(),
+                    total: total,
+                    discount: discount,
+                    finalTotal: finalTotal,
                   ),
                   const SizedBox(height: 100),
                 ],

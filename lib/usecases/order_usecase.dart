@@ -197,16 +197,19 @@ class OrderUsecases {
           "userId": SessionData.mine!.id,
         },
       );
+      if (response.statusCode != 200) {
+        throw Exception("Backend error: ${response.statusCode}");
+      }
+      
       final Map<String, dynamic> data = json.decode(response.body);
-      print("data: $data");
       
       if (data["success"] == true) {
         return data["paymentUrl"];
       } else {
-        throw Exception("Không thể tạo link thanh toán");
+        throw Exception(data["message"] ?? "Không thể tạo link thanh toán");
       }
     } catch (e) {
-      print("Error at createVnpLink usecase: $e");
+      print("Error at createVnpLink: $e");
       rethrow;
     }
   }
