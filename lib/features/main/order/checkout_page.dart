@@ -113,7 +113,7 @@ class _CheckoutPageState extends State<CheckoutPage> {
         '${selectedAddress.receiverAddress}, ${selectedAddress.wardName}, ${selectedAddress.districtName}, ${selectedAddress.provinceName}';
 
     final note = _noteController.text.trim();
-    final finalTotal = _calculateTotal() - _calculateDiscount(selectedVoucher);
+    final finalTotal = (_calculateTotal() - _calculateDiscount(selectedVoucher)).clamp(0.0, double.infinity);
     
     context.read<order.OrderBloc>().add(
           order.OrderEvent.createOrder(
@@ -226,7 +226,7 @@ class _CheckoutPageState extends State<CheckoutPage> {
                 final deliveryMethod = checkoutState.selectedDeliveryMethod;
                 final total = _calculateTotal();
                 final discount = _calculateDiscount(selectedVoucher);
-                final finalTotal = total - discount;
+                final finalTotal = (total - discount).clamp(0.0, double.infinity);
 
                 print("final total: $finalTotal");
 

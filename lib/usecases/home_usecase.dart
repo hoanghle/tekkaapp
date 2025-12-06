@@ -44,12 +44,7 @@ class HomeUsecases {
 
       if (response.statusCode == 200 && responseData["success"] == true) {
         final List<Product> products = (responseData["data"] as List)
-            .map((e) => Product.fromJson({
-          ...e,
-          "imageUrl": e["image_url"],
-          "sold": e["total_sold"],
-          "rating": e["total_score"],
-        }))
+            .map((e) => Product.fromJson(e))
             .toList();
 
         final bool hasMore = responseData["hasMore"] ??
@@ -76,12 +71,7 @@ class HomeUsecases {
 
       if (response.statusCode == 200 && responseData["success"] == true) {
         final List<Product> products = (responseData["data"] as List)
-            .map((e) => Product.fromJson({
-          ...e,
-          "imageUrl": e["image_url"],
-          "sold": e["total_sold"],
-          "rating": e["total_score"],
-        }))
+            .map((e) => Product.fromJson(e))
             .toList();
 
         return products;

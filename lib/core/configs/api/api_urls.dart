@@ -167,6 +167,11 @@ class ApiUrls {
 
   Uri apiUpdateNotification(int notiId) => Uri.parse("$baseUrl/api/notification/update-notification/$notiId");
 
+  // favorite
+  Uri apiAddToFavorites() => Uri.parse("$baseUrl/api/favorite");
+  Uri apiRemoveFromFavorites(int productId) => Uri.parse("$baseUrl/api/favorite/$productId");
+  Uri apiGetUserFavorites() => Uri.parse("$baseUrl/api/favorite");
+
   // statistics
   Uri apiGetRevenueByYear(int year) => Uri.parse("$baseUrl/api/statistics/revenue/$year");
   Uri apiGetInventoryByCategory(int categoryId) => Uri.parse("$baseUrl/api/statistics/inventory/$categoryId");

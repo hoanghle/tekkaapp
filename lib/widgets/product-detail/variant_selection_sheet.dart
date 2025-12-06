@@ -1,15 +1,22 @@
 import 'package:flutter/material.dart';
 import '../../core/constants/ui_values.dart';
 import '../../models/variants/variant_model.dart';
+import '../../models/cart/cart_item_model.dart';
 
 class VariantSelectionSheet extends StatefulWidget {
   final List<Variant> variants;
   final Function(Variant, int) onVariantSelected;
+  final List<CartItem> cartItems;
+  final int productId;
+  final int productDiscount;
 
   const VariantSelectionSheet({
     super.key,
     required this.variants,
     required this.onVariantSelected,
+    required this.cartItems,
+    required this.productId,
+    required this.productDiscount,
   });
 
   @override
@@ -19,6 +26,20 @@ class VariantSelectionSheet extends StatefulWidget {
 class _VariantSelectionSheetState extends State<VariantSelectionSheet> {
   Variant? _selectedVariant;
   int _quantity = 1;
+
+  int _getQuantityInCart(int variantId) {
+    final cartItem = widget.cartItems.firstWhere(
+      (item) => item.productId == widget.productId && item.variantId == variantId,
+      orElse: () => const CartItem(),
+    );
+    return cartItem.quantity;
+  }
+
+  int _getAvailableAmount(Variant variant) {
+    final inCart = _getQuantityInCart(variant.id);
+    final stock = variant.amount ?? 0;
+    return stock - inCart;
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -108,15 +129,38 @@ class _VariantSelectionSheetState extends State<VariantSelectionSheet> {
                                 ),
                               ),
                               const SizedBox(height: 4),
-                              Text(
-                                '${variant.price?.toString() ?? '0'} đ',
-                                style: AppTextStyle.montStyle.copyWith(
-                                  color: AppColor.primaryColor,
-                                  fontWeight: FontWeight.bold,
-                                  fontSize: 16,
-                                ),
+                              Builder(
+                                builder: (context) {
+                                  final variantPrice = variant.price ?? 0;
+                                  final discount = widget.productDiscount;
+                                  final priceAfterDiscount = (variantPrice * (1 - discount / 100)).round();
+                                  
+                                  return Row(
+                                    children: [
+                                      if (discount > 0) ...[
+                                        Text(
+                                          '${variantPrice.toString()} đ',
+                                          style: AppTextStyle.montStyle.copyWith(
+                                            color: Colors.grey,
+                                            fontSize: 12,
+                                            decoration: TextDecoration.lineThrough,
+                                          ),
+                                        ),
+                                        const SizedBox(width: 8),
+                                      ],
+                                      Text(
+                                        '${priceAfterDiscount.toString()} đ',
+                                        style: AppTextStyle.montStyle.copyWith(
+                                          color: AppColor.primaryColor,
+                                          fontWeight: FontWeight.bold,
+                                          fontSize: 16,
+                                        ),
+                                      ),
+                                    ],
+                                  );
+                                },
                               ),
-                              if (variant.amount != null)
+                              if (variant.amount != null) ...[
                                 Text(
                                   'Còn ${variant.amount} sản phẩm',
                                   style: TextStyle(
@@ -124,6 +168,16 @@ class _VariantSelectionSheetState extends State<VariantSelectionSheet> {
                                     color: Colors.grey.shade600,
                                   ),
                                 ),
+                                if (_getQuantityInCart(variant.id) > 0)
+                                  Text(
+                                    'Trong giỏ: ${_getQuantityInCart(variant.id)}',
+                                    style: TextStyle(
+                                      fontSize: 12,
+                                      color: Colors.orange.shade700,
+                                      fontWeight: FontWeight.w500,
+                                    ),
+                                  ),
+                              ],
                             ],
                           ),
                         ),
@@ -173,8 +227,9 @@ class _VariantSelectionSheetState extends State<VariantSelectionSheet> {
               IconButton(
                 icon: const Icon(Icons.add_circle_outline),
                 onPressed: () {
-                  final maxAmount = _selectedVariant?.amount ?? 999;
-                  if (_quantity < maxAmount) {
+                  if (_selectedVariant == null) return;
+                  final availableAmount = _getAvailableAmount(_selectedVariant!);
+                  if (_quantity < availableAmount) {
                     setState(() => _quantity++);
                   }
                 },
@@ -186,7 +241,7 @@ class _VariantSelectionSheetState extends State<VariantSelectionSheet> {
           SizedBox(
             width: double.infinity,
             child: ElevatedButton(
-              onPressed: _selectedVariant != null
+              onPressed: _selectedVariant != null && _getAvailableAmount(_selectedVariant!) > 0
                   ? () {
                       Navigator.pop(context);
                       widget.onVariantSelected(_selectedVariant!, _quantity);
@@ -203,7 +258,9 @@ class _VariantSelectionSheetState extends State<VariantSelectionSheet> {
               child: Text(
                 'Thêm vào giỏ hàng',
                 style: AppTextStyle.montStyle.copyWith(
-                  color: Colors.white,
+                  color: _selectedVariant != null && _getAvailableAmount(_selectedVariant!) > 0
+                      ? Colors.white
+                      : Colors.grey.shade600,
                   fontWeight: FontWeight.bold,
                   fontSize: 16,
                 ),

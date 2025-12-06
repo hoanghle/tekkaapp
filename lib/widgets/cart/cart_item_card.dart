@@ -75,6 +75,8 @@ class CartItemCard extends StatelessWidget {
   }
 
   Widget _buildProductImage() {
+    final imageUrl = item.variant?.imageUrl ?? item.product?.imageUrl ?? '';
+    
     return Container(
       width: 100,
       height: 100,
@@ -85,8 +87,12 @@ class CartItemCard extends StatelessWidget {
       child: ClipRRect(
         borderRadius: BorderRadius.circular(7.5),
         child: Image.network(
-          item.product?.imageUrl ?? '',
+          imageUrl,
           fit: BoxFit.cover,
+          errorBuilder: (_, __, ___) => Container(
+            color: Colors.grey.shade200,
+            child: const Icon(Icons.image_not_supported),
+          ),
         ),
       ),
     );
@@ -143,6 +149,8 @@ class CartItemCard extends StatelessWidget {
   }
 
   Widget _buildQuantityButtons(BuildContext context) {
+    final maxAmount = item.variant?.amount ?? item.product?.amount ?? 999;
+    
     return Row(
       children: [
         SizedBox(
@@ -184,15 +192,29 @@ class CartItemCard extends StatelessWidget {
           width: 28,
           height: 28,
           child: IconButton(
-            icon: const Icon(Icons.add, size: 20),
+            icon: Icon(
+              Icons.add, 
+              size: 20,
+              color: item.quantity >= maxAmount 
+                ? AppColor.greyIconColor.withOpacity(0.5)
+                : null,
+            ),
             padding: EdgeInsets.zero,
             onPressed: () {
-              context.read<CartBloc>().add(
-                CartEvent.updateQuantity(
-                  cartItemId: item.id,
-                  quantity: item.quantity + 1,
-                ),
-              );
+              if (item.quantity >= maxAmount) {
+                showInfoDialog(
+                  context: context,
+                  message: 'Đã đạt số lượng tối đa của sản phẩm trong kho :(',
+                  buttonColor: AppColor.primaryColor,
+                );
+              } else {
+                context.read<CartBloc>().add(
+                  CartEvent.updateQuantity(
+                    cartItemId: item.id,
+                    quantity: item.quantity + 1,
+                  ),
+                );
+              }
             },
           ),
         ),

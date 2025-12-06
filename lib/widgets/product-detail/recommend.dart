@@ -32,7 +32,7 @@ class Recommend extends StatelessWidget {
             ),
           ),
           SizedBox(
-            height: 320,
+            height: 300,
             child: ListView.separated(
               padding: const EdgeInsets.symmetric(horizontal: 16),
               scrollDirection: Axis.horizontal,
