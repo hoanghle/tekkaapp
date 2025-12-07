@@ -113,7 +113,7 @@ class _CheckoutPageState extends State<CheckoutPage> {
         '${selectedAddress.receiverAddress}, ${selectedAddress.wardName}, ${selectedAddress.districtName}, ${selectedAddress.provinceName}';
 
     final note = _noteController.text.trim();
-    final finalTotal = _calculateTotal() - _calculateDiscount(selectedVoucher);
+    final finalTotal = (_calculateTotal() - _calculateDiscount(selectedVoucher)).clamp(0.0, double.infinity);
     
     context.read<order.OrderBloc>().add(
           order.OrderEvent.createOrder(
@@ -149,10 +149,16 @@ class _CheckoutPageState extends State<CheckoutPage> {
             BlocListener<order.OrderBloc, order.OrderState>(
               listener: (context, state) {
                 if (state is order.Created) {
-                  if (state.orderData["data"]["payment"] == "COD") {
+                  // Get payment method from CheckoutBloc state since backend doesn't return it
+                  final checkoutState = context.read<checkout.CheckoutBloc>().state;
+                  String paymentMethod = 'COD';
+                  if (checkoutState is checkout.Loaded) {
+                    paymentMethod = checkoutState.selectedPaymentMethod;
+                  }
+                  
+                  if (paymentMethod == "COD") {
                     context.goNamed('order-success-page');
-                  } else if (state.orderData["data"]["payment"] == "VNPAY" &&
-                      state.paymentUrl != null) {
+                  } else if (paymentMethod == "VNPAY" && state.paymentUrl != null) {
                     final paymentUrl = state.paymentUrl;
                     context.pushNamed('vnp-payment-page', queryParameters: {
                       "paymentUrl": paymentUrl,
@@ -220,7 +226,7 @@ class _CheckoutPageState extends State<CheckoutPage> {
                 final deliveryMethod = checkoutState.selectedDeliveryMethod;
                 final total = _calculateTotal();
                 final discount = _calculateDiscount(selectedVoucher);
-                final finalTotal = total - discount;
+                final finalTotal = (total - discount).clamp(0.0, double.infinity);
 
                 print("final total: $finalTotal");
 

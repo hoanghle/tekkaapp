@@ -4,11 +4,13 @@ import 'package:tekka_flutter_project/core/constants/ui_values.dart';
 class BottomAction extends StatelessWidget {
   final VoidCallback? onAddToCart;
   final VoidCallback? onFavorite;
+  final bool isFavorited;
 
   const BottomAction({
     super.key,
     this.onAddToCart,
     this.onFavorite,
+    this.isFavorited = false,
   });
 
   @override
@@ -41,9 +43,14 @@ class BottomAction extends StatelessWidget {
                   border: Border.all(
                     color: AppColor.primaryColor.withOpacity(0.2),
                   ),
+                  color: isFavorited 
+                      ? AppColor.primaryColor.withOpacity(0.1) 
+                      : Colors.transparent,
                 ),
-                child: const Icon(Icons.favorite_border,
-                    color: AppColor.primaryColor),
+                child: Icon(
+                  isFavorited ? Icons.favorite : Icons.favorite_border,
+                  color: AppColor.primaryColor,
+                ),
               ),
             ),
             const SizedBox(width: 12),

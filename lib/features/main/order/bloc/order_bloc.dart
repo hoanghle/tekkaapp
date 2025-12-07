@@ -60,13 +60,13 @@ class OrderBloc extends Bloc<OrderEvent, OrderState> {
       if (event.payment == "VNPAY") {
         final orderId = result["data"]["order_id"];
         final orderCode = result["data"]["order_code"];
-        // final price = result["data"]["total_price"] * (1 - result["data"]["discount"] / 100);
+        // VNPay requires amount as integer (no decimal), round to nearest VND
+        final roundedAmount = event.finalPrice.round().toDouble();
         paymentUrl = await _orderUsecases.createVnpLink(
           orderId: orderId,
-          amount: event.finalPrice,
+          amount: roundedAmount,
           orderInfo: "Thanh toán đơn hàng $orderCode",
         );
-        print("paymentUrl: $paymentUrl");
       }
       emit(OrderState.created(result, paymentUrl));
     } catch (e) {

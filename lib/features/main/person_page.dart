@@ -35,6 +35,12 @@ class PersonPage extends StatelessWidget {
           },
         ),
         PersonOption(
+          title: 'Yêu thích',
+          onTap: () {
+            context.pushNamed('favorite-page');
+          },
+        ),
+        PersonOption(
           title: 'Đổi mật khẩu',
           onTap: () {
             context.pushNamed('change-password-page');

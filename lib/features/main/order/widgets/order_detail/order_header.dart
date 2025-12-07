@@ -25,7 +25,7 @@ class OrderHeader extends StatelessWidget {
         ),
         const SizedBox(height: 4),
         Text(
-          'Thời gian đặt hàng: ${DateFormat('dd-MM-yyyy HH:mm').format(order.createdAt)}',
+          'Thời gian đặt hàng: ${DateFormat('dd-MM-yyyy HH:mm').format(order.createdAt.toLocal())}',
           style: AppTextStyle.montStyle.copyWith(
             fontWeight: FontWeight.w500,
             fontSize: 16,
@@ -34,7 +34,7 @@ class OrderHeader extends StatelessWidget {
         if (order.completedAt != null) ...[
           const SizedBox(height: 4),
           Text(
-            'Hoàn thành đơn hàng: ${DateFormat('dd-MM-yyyy HH:mm').format(order.completedAt!)}',
+            'Hoàn thành đơn hàng: ${DateFormat('dd-MM-yyyy HH:mm').format(order.completedAt!.toLocal())}',
             style: AppTextStyle.montStyle.copyWith(
               fontWeight: FontWeight.w500,
               fontSize: 16,

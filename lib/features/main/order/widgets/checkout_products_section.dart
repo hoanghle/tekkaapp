@@ -120,20 +120,25 @@ class _CheckoutProductsSectionState extends State<CheckoutProductsSection> {
             borderRadius: BorderRadius.circular(8),
             color: AppColor.greyD9Color,
           ),
-          child: item.product?.imageUrl != null &&
-                  item.product!.imageUrl!.isNotEmpty
-              ? ClipRRect(
-                  borderRadius: BorderRadius.circular(8),
-                  child: Image.network(
-                    item.product!.imageUrl!,
-                    fit: BoxFit.cover,
-                    errorBuilder: (context, error, stackTrace) {
-                      return const Icon(Icons.image,
-                          color: AppColor.greyIconColor);
-                    },
-                  ),
-                )
-              : const Icon(Icons.image, color: AppColor.greyIconColor),
+          child: Builder(
+            builder: (context) {
+              final imageUrl = item.variant?.imageUrl ?? item.product?.imageUrl ?? '';
+              
+              return imageUrl.isNotEmpty
+                  ? ClipRRect(
+                      borderRadius: BorderRadius.circular(8),
+                      child: Image.network(
+                        imageUrl,
+                        fit: BoxFit.cover,
+                        errorBuilder: (context, error, stackTrace) {
+                          return const Icon(Icons.image,
+                              color: AppColor.greyIconColor);
+                        },
+                      ),
+                    )
+                  : const Icon(Icons.image, color: AppColor.greyIconColor);
+            },
+          ),
         ),
         const SizedBox(width: 12),
         Expanded(

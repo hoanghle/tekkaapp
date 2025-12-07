@@ -218,16 +218,22 @@ class _OrderCardState extends State<OrderCard> {
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(8),
               border: Border.all(color: AppColor.greyBorderColor),
-              image: product?.imageUrl != null
-                  ? DecorationImage(
-                image: NetworkImage(product!.imageUrl!),
-                fit: BoxFit.cover,
-              )
-                  : null,
+              image: () {
+                final imageUrl = variant?.imageUrl ?? product?.imageUrl;
+                return imageUrl != null
+                    ? DecorationImage(
+                        image: NetworkImage(imageUrl),
+                        fit: BoxFit.cover,
+                      )
+                    : null;
+              }(),
             ),
-            child: product?.imageUrl == null
-                ? const Icon(Icons.image, color: AppColor.greyIconColor)
-                : null,
+            child: () {
+              final imageUrl = variant?.imageUrl ?? product?.imageUrl;
+              return imageUrl == null
+                  ? const Icon(Icons.image, color: AppColor.greyIconColor)
+                  : null;
+            }(),
           ),
           const SizedBox(width: 12),
           Expanded(

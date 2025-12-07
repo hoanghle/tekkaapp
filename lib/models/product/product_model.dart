@@ -18,7 +18,7 @@ class Product with _$Product {
     @JsonKey(name: "price") @Default(0) int price,
     @JsonKey(name: "description") String? description,
     @JsonKey(name: "discount") @Default(0) int discount,
-    @JsonKey(name: "total_score") @Default(0) int totalScore,
+    @JsonKey(name: "total_score") @Default(0) double totalScore,
     @JsonKey(name: "total_sold") @Default(0) int totalSold,
     @JsonKey(name: "category") Category? category,
     @JsonKey(name: "attributes") List<ProductAttribute>? attributes,

@@ -78,7 +78,7 @@ class OrderStatusTimeline extends StatelessWidget {
                     if (cancelledAt != null) ...[
                       const SizedBox(height: 4),
                       Text(
-                        'Thời gian: ${DateFormat('dd/MM/yyyy HH:mm').format(cancelledAt!)}',
+                        'Thời gian: ${DateFormat('dd/MM/yyyy HH:mm').format(cancelledAt!.toLocal())}',
                         style: AppTextStyle.contentStyle.copyWith(
                           fontSize: 13,
                           color: AppColor.greyIconColor,

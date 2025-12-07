@@ -313,12 +313,24 @@ class _HomePageState extends State<HomePage> {
                   delegate: SliverChildBuilderDelegate(
                     (context, index) {
                       final product = products[index];
+                      int displayPrice = product.price;
+                      
+                      if (product.variants != null && product.variants!.isNotEmpty) {
+                        final variantPrices = product.variants!
+                            .where((v) => v.price != null)
+                            .map((v) => v.price!)
+                            .toList();
+                        if (variantPrices.isNotEmpty) {
+                          displayPrice = variantPrices.reduce((a, b) => a < b ? a : b);
+                        }
+                      }
+                      
                       return ProductCard(
                         name: product.name,
                         imageUrl: product.imageUrl ??
                             'https://via.placeholder.com/150',
-                        price: product.price.toInt(),
-                        rating: product.totalScore.toDouble(),
+                        price: displayPrice,
+                        rating: product.totalScore,
                         sold: product.totalSold,
                         discount: product.discount,
                         onTap: () async {

@@ -53,6 +53,7 @@ import 'package:tekka_flutter_project/widgets/my_floating_mascot.dart';
 import '../../../features/main/cart/bloc/cart_bloc.dart';
 import '../../../features/main/cart/cart_page.dart';
 import '../../../features/main/category/bloc/category_bloc.dart';
+import '../../../features/main/order/bloc/favorite_bloc.dart';
 import '../../../features/main/category/category_page/add_attribute_to_category_page.dart';
 import '../../../features/main/category/category_page/create_category_page.dart';
 import '../../../features/main/home/bloc/home_bloc.dart';
@@ -70,6 +71,7 @@ import '../../../features/main/order/checkout_page.dart';
 import '../../../features/main/order/order_success_page.dart';
 import '../../../features/main/order/select_address_page.dart';
 import '../../../features/main/order/select_voucher_page.dart';
+import '../../../features/person/presentation/favorite-page.dart';
 import '../../../models/address/user_address_model.dart';
 import '../../../models/product/product_model.dart';
 import '../../../models/product/product_temp_info.dart';
@@ -209,6 +211,9 @@ final GoRouter routers = GoRouter(
             create: (context) => CartBloc()
               ..add(CartEvent.getCart(userId: SessionData.mine?.id ?? 0)),
           ),
+          BlocProvider(
+            create: (context) => FavoriteBloc(),
+          ),
         ],
         child: ProductDetailPage(id: int.parse(state.pathParameters['id']!)),
       ),
@@ -220,6 +225,14 @@ final GoRouter routers = GoRouter(
         final userId = SessionData.mine?.id ?? 0;
         return CartPage(userId: userId);
       },
+    ),
+    GoRoute(
+      name: 'favorite-page',
+      path: '/favorite',
+      builder: (context, state) => BlocProvider(
+        create: (_) => FavoriteBloc(),
+        child: const FavoritePage(),
+      ),
     ),
     GoRoute(
       name: 'checkout-page',

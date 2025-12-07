@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:tekka_flutter_project/core/utils/login_helper.dart';
@@ -7,11 +8,13 @@ import 'package:tekka_flutter_project/widgets/product-detail/overview.dart';
 import 'package:tekka_flutter_project/widgets/product-detail/specifications.dart';
 import '../../../../core/constants/ui_values.dart';
 import '../../../../core/services/session_data.dart';
+import '../../../../models/cart/cart_item_model.dart';
 import '../../../../widgets/header_action_buttons.dart';
 import '../../../../widgets/product-detail/bottom_action.dart';
 import '../../../../widgets/product-detail/recommend.dart';
 import '../../../../widgets/product-detail/variant_selection_sheet.dart';
 import '../../cart/bloc/cart_bloc.dart';
+import '../../order/bloc/favorite_bloc.dart';
 import '../../product_review/presentation/review_section.dart';
 import '../bloc/product_bloc.dart';
 import 'comment/comment_section.dart';
@@ -28,6 +31,14 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
   final ScrollController _scrollController = ScrollController();
 
   @override
+  void initState() {
+    super.initState();
+    if (SessionData.mine != null) {
+      context.read<FavoriteBloc>().add(FavoriteEvent.checkFavoriteStatus(widget.id));
+    }
+  }
+
+  @override
   void dispose() {
     _scrollController.dispose();
     super.dispose();
@@ -35,10 +46,15 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
 
   @override
   Widget build(BuildContext context) {
-    return SafeArea(
-      child: Scaffold(
+    return Scaffold(
+        extendBodyBehindAppBar: true,
         backgroundColor: AppColor.greyBorderColor,
-        body: Stack(
+        body: AnnotatedRegion<SystemUiOverlayStyle>(
+          value: SystemUiOverlayStyle(
+            statusBarColor: Colors.transparent,
+            statusBarIconBrightness: Brightness.light,
+        ),
+        child: Stack(
           clipBehavior: Clip.none,
           children: [
             BlocBuilder<ProductBloc, ProductState>(
@@ -199,7 +215,8 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
             ),
           ],
         ),
-        bottomNavigationBar: BlocBuilder<ProductBloc, ProductState>(
+      ),
+      bottomNavigationBar: BlocBuilder<ProductBloc, ProductState>(
           builder: (context, state) {
             if (state is! ProductDetail) {
               return const SizedBox.shrink();
@@ -209,18 +226,46 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
             final hasVariants =
                 product.variants != null && product.variants!.isNotEmpty;
 
-            return BottomAction(
-              onFavorite: () {
-                if (SessionData.mine == null) {
-                  showLoginRequiredDialog(context, onLogin: () {
-                    context.pushNamed('login-page');
-                  });
-                } else {
+            return BlocConsumer<FavoriteBloc, FavoriteState>(
+              listener: (context, favoriteState) {
+                if (favoriteState is FavoriteError) {
                   ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(content: Text('Đã thêm vào yêu thích')),
+                    SnackBar(
+                      content: Text(favoriteState.message),
+                      backgroundColor: Colors.red,
+                      duration: const Duration(seconds: 2),
+                    ),
                   );
                 }
               },
+              builder: (context, favoriteState) {
+                final isFavorited = favoriteState is FavoriteLoaded &&
+                    favoriteState.favoritedProductIds.contains(product.id);
+
+                return BottomAction(
+                  isFavorited: isFavorited,
+                  onFavorite: () {
+                    if (SessionData.mine == null) {
+                      showLoginRequiredDialog(context, onLogin: () {
+                        context.pushNamed('login-page');
+                      });
+                    } else {
+                      context.read<FavoriteBloc>().add(
+                        FavoriteEvent.toggleFavorite(product.id),
+                      );
+
+                      final message = isFavorited
+                          ? 'Đã bỏ yêu thích'
+                          : 'Đã thêm vào yêu thích';
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(
+                          content: Text(message),
+                          backgroundColor: Colors.green,
+                          duration: const Duration(seconds: 2),
+                        ),
+                      );
+                    }
+                  },
               onAddToCart: () {
                 if (SessionData.mine == null) {
                   showLoginRequiredDialog(context, onLogin: () {
@@ -229,12 +274,23 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
                 } else {
                   final userId = SessionData.mine?.id ?? 0;
                   if (hasVariants) {
+                    final cartState = context.read<CartBloc>().state;
+                    final cartItems = cartState.when(
+                      initial: () => <CartItem>[],
+                      loading: () => <CartItem>[],
+                      loaded: (items, selectedIds) => items,
+                      error: (msg) => <CartItem>[],
+                    );
+                    
                     showModalBottomSheet(
                       context: context,
                       isScrollControlled: true,
                       backgroundColor: Colors.transparent,
                       builder: (sheetContext) => VariantSelectionSheet(
                         variants: product.variants!,
+                        cartItems: cartItems,
+                        productId: product.id,
+                        productDiscount: product.discount,
                         onVariantSelected: (variant, quantity) {
                           context.read<CartBloc>().add(
                                 CartEvent.addToCart(
@@ -252,6 +308,32 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
                       ),
                     );
                   } else {
+                    final cartState = context.read<CartBloc>().state;
+                    final cartItems = cartState.when(
+                      initial: () => <CartItem>[],
+                      loading: () => <CartItem>[],
+                      loaded: (items, selectedIds) => items,
+                      error: (msg) => <CartItem>[],
+                    );
+                    
+                    final existingItem = cartItems.firstWhere(
+                      (item) => item.productId == product.id && item.variantId == null,
+                      orElse: () => const CartItem(),
+                    );
+                    
+                    final quantityInCart = existingItem.quantity;
+                    final stockAmount = product.amount;
+                    
+                    if (quantityInCart >= stockAmount) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(
+                          content: Text('Đã đủ số lượng trong giỏ hàng'),
+                          backgroundColor: Colors.orange,
+                        ),
+                      );
+                      return;
+                    }
+                    
                     context.read<CartBloc>().add(
                           CartEvent.addToCart(
                             productId: product.id,
@@ -265,10 +347,11 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
                   }
                 }
               },
+                );
+              },
             );
           },
         ),
-      ),
     );
   }
 }
