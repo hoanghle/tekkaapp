@@ -132,6 +132,8 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
     Emitter<HomeState> emit,
   ) async {
     try {
+      emit(state.copyWith(isLoadingBanners: true));
+      emit(state.copyWith(isLoadingProducts: true));
       final banners = await _usecase.getHomeBanners();
       final products = await _usecase.getHomeProducts(page: 1, limit: 10);
       int unreadNotiCount = 0;

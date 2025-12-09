@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import 'package:shimmer/shimmer.dart';
 import 'package:tekka_flutter_project/core/constants/strings.dart';
 import 'package:tekka_flutter_project/core/constants/ui_values.dart';
 import 'package:tekka_flutter_project/core/services/session_data.dart';
@@ -8,6 +9,7 @@ import 'package:tekka_flutter_project/core/utils/login_helper.dart';
 import 'package:tekka_flutter_project/widgets/home/welcome_section.dart';
 import 'package:tekka_flutter_project/widgets/my_icon_button.dart';
 import 'package:tekka_flutter_project/widgets/my_search_button.dart';
+import 'package:tekka_flutter_project/widgets/product_shimmer.dart';
 
 import '../../../widgets/home/banner.dart';
 import '../../../widgets/product_card.dart';
@@ -99,10 +101,9 @@ class _HomePageState extends State<HomePage> {
                                   size: 32,
                                   onTap: () async {
                                     if (SessionData.mine != null) {
-                                      final bool shouldRefresh =
-                                          await context
-                                                  .pushNamed("cart-page") ??
-                                              false;
+                                      final bool shouldRefresh = await context
+                                              .pushNamed("cart-page") ??
+                                          false;
                                       if (shouldRefresh) {
                                         context.read<HomeBloc>().add(
                                             const HomeEvent.fetchCartLength());
@@ -149,9 +150,8 @@ class _HomePageState extends State<HomePage> {
                                       await context.pushNamed("noti-page") ??
                                           false;
                                   if (shouldRefresh) {
-                                    context
-                                        .read<HomeBloc>()
-                                        .add(const HomeEvent.fetchUnreadNotiLength());
+                                    context.read<HomeBloc>().add(const HomeEvent
+                                        .fetchUnreadNotiLength());
                                   }
                                 } else {
                                   showLoginRequiredDialog(context, onLogin: () {
@@ -167,10 +167,9 @@ class _HomePageState extends State<HomePage> {
                                   size: 32,
                                   onTap: () async {
                                     if (SessionData.mine != null) {
-                                      final bool shouldRefresh =
-                                          await context
-                                                  .pushNamed("noti-page") ??
-                                              false;
+                                      final bool shouldRefresh = await context
+                                              .pushNamed("noti-page") ??
+                                          false;
                                       if (shouldRefresh) {
                                         context.read<HomeBloc>().add(
                                             const HomeEvent
@@ -240,11 +239,20 @@ class _HomePageState extends State<HomePage> {
                   BlocBuilder<HomeBloc, HomeState>(
                     builder: (context, state) {
                       if (state.isLoadingBanners) {
-                        return const SizedBox(
-                          height: 160,
-                          child: Center(child: CircularProgressIndicator()),
+                        return Shimmer.fromColors(
+                          baseColor: Colors.grey.shade200,
+                          highlightColor: Colors.grey.shade50,
+                          child: Container(
+                            width: double.infinity,
+                            height: 160,
+                            decoration: BoxDecoration(
+                              color: Colors.grey.shade300,
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                          ),
                         );
                       }
+
                       if (state.banners.isNotEmpty) {
                         return BannerCarousel(banners: state.banners);
                       }
@@ -270,12 +278,17 @@ class _HomePageState extends State<HomePage> {
                 final products = state.products;
 
                 if (state.isLoadingProducts && products.isEmpty) {
-                  return const SliverToBoxAdapter(
-                    child: Center(
-                      child: Padding(
-                        padding: EdgeInsets.symmetric(vertical: 24),
-                        child: CircularProgressIndicator(),
-                      ),
+                  return SliverGrid(
+                    gridDelegate:
+                        const SliverGridDelegateWithFixedCrossAxisCount(
+                      crossAxisCount: 2,
+                      mainAxisSpacing: 12,
+                      crossAxisSpacing: 12,
+                      childAspectRatio: 0.56,
+                    ),
+                    delegate: SliverChildBuilderDelegate(
+                      (context, index) => const ProductCardShimmer(),
+                      childCount: 8,
                     ),
                   );
                 }
@@ -314,17 +327,19 @@ class _HomePageState extends State<HomePage> {
                     (context, index) {
                       final product = products[index];
                       int displayPrice = product.price;
-                      
-                      if (product.variants != null && product.variants!.isNotEmpty) {
+
+                      if (product.variants != null &&
+                          product.variants!.isNotEmpty) {
                         final variantPrices = product.variants!
                             .where((v) => v.price != null)
                             .map((v) => v.price!)
                             .toList();
                         if (variantPrices.isNotEmpty) {
-                          displayPrice = variantPrices.reduce((a, b) => a < b ? a : b);
+                          displayPrice =
+                              variantPrices.reduce((a, b) => a < b ? a : b);
                         }
                       }
-                      
+
                       return ProductCard(
                         name: product.name,
                         imageUrl: product.imageUrl ??

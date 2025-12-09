@@ -35,7 +35,6 @@ class NotiUsecases {
       final Response response =
           await ApiService().get(ApiUrls().apiGetNotifications(true));
       final Map<String, dynamic> data = json.decode(response.body);
-      print("Get system noti response data: $data");
       if (data["success"] == true) {
         return (data["data"] as List)
             .map((e) => Notification.fromJson(e))
