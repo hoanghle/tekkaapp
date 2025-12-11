@@ -44,9 +44,13 @@ class _CartPageState extends State<CartPage> {
                       builder: (context, state) {
                         return state.when(
                           initial: () =>
-                              const Center(child: CircularProgressIndicator()),
+                              const Center(child: CircularProgressIndicator(
+                                color: AppColor.primaryColor,
+                              )),
                           loading: () =>
-                              const Center(child: CircularProgressIndicator()),
+                              const Center(child: CircularProgressIndicator(
+                                color: AppColor.primaryColor,
+                              )),
                           error: (msg) => Center(child: Text(msg)),
                           loaded: (items, selectedIds) {
                             if (items.isEmpty) {

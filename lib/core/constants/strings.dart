@@ -43,4 +43,5 @@ class AppString {
   static const String cart = "assets/images/cart_1-5.png";
   static const String lockIcon = "assets/images/lock_icon.png";
   static const String lockOpenIcon = "assets/images/lock_open_icon.png";
+  static const String shoppingBagIcon = "assets/images/shopping_bag_icon.png";
 }

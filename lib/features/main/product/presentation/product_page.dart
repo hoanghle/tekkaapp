@@ -3,9 +3,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:go_router/go_router.dart';
+import 'package:shimmer/shimmer.dart';
 import 'package:tekka_flutter_project/core/services/session_data.dart';
 import 'package:tekka_flutter_project/models/role/user_role.dart';
 import 'package:tekka_flutter_project/widgets/my_icon_button.dart';
+import 'package:tekka_flutter_project/widgets/product_shimmer.dart';
 import '../../../../core/constants/strings.dart';
 import '../../../../core/constants/ui_values.dart';
 import '../../../../models/category/category_model.dart';
@@ -215,7 +217,7 @@ class _ProductPageState extends State<ProductPage> {
                               context
                                   .read<ProductBloc>()
                                   .add(const ProductEvent.getAllProducts());
-                            } else {
+                            } else { 
                               context.read<ProductBloc>().add(
                                   ProductEvent.getProductsByCategory(
                                       category.id));
@@ -475,14 +477,14 @@ class _ProductPageState extends State<ProductPage> {
                   child: Stack(
                     children: [
                       Builder(builder: (context) {
-                        if (products.isEmpty) {
-                          return const Center(
-                            child: Text(
-                              "Không có sản phẩm",
-                              style: TextStyle(color: Colors.grey),
-                            ),
-                          );
-                        }
+                        // if (products.isEmpty) {
+                        //   return const Center(
+                        //     child: Text(
+                        //       "Không có sản phẩm",
+                        //       style: TextStyle(color: Colors.grey),
+                        //     ),
+                        //   );
+                        // }
 
                         return GridView.builder(
                           controller: _productScrollController,
@@ -541,20 +543,34 @@ class _ProductPageState extends State<ProductPage> {
                         );
                       }),
                       BlocBuilder<ProductBloc, ProductState>(
-                        buildWhen: (previous, current) =>
-                            current is Loading || previous is Loading,
-                        builder: (context, state) {
-                          if (state is Loading) {
-                            return Container(
-                              color: Colors.black12,
-                              child: const Center(
-                                child: CircularProgressIndicator(),
-                              ),
-                            );
-                          }
-                          return const SizedBox.shrink();
-                        },
-                      ),
+                          buildWhen: (previous, current) =>
+                              current is Loading || previous is Loading,
+                          builder: (context, state) {
+                            if (state is Loading) {
+                              return CustomScrollView(
+                                slivers: [
+                                  SliverPadding(
+                                    padding: const EdgeInsets.all(16),
+                                    sliver: SliverGrid(
+                                      gridDelegate:
+                                          const SliverGridDelegateWithFixedCrossAxisCount(
+                                        crossAxisCount: 2,
+                                        mainAxisSpacing: 12,
+                                        crossAxisSpacing: 12,
+                                        childAspectRatio: 0.56,
+                                      ),
+                                      delegate: SliverChildBuilderDelegate(
+                                        (context, index) =>
+                                            const ProductCardShimmer(),
+                                        childCount: 8,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              );
+                            }
+                            return const SizedBox.shrink();
+                          }),
                     ],
                   ),
                 ),
