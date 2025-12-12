@@ -6,6 +6,7 @@ import 'package:tekka_flutter_project/features/person/logic/voucher/admin_vouche
 import 'package:tekka_flutter_project/models/voucher/voucher.dart';
 import 'package:tekka_flutter_project/widgets/my_app_bar.dart';
 import 'package:tekka_flutter_project/widgets/my_button.dart';
+import 'package:tekka_flutter_project/widgets/my_tab_item.dart';
 import 'package:tekka_flutter_project/widgets/my_voucher.dart';
 
 class VoucherManagementPage extends StatefulWidget {
@@ -16,6 +17,10 @@ class VoucherManagementPage extends StatefulWidget {
 }
 
 class _VoucherManagementPageState extends State<VoucherManagementPage> {
+  final ScrollController _tabScrollController = ScrollController();
+  final ScrollController _listScrollController = ScrollController();
+  final PageController _pageController = PageController();
+
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
@@ -32,6 +37,42 @@ class _VoucherManagementPageState extends State<VoucherManagementPage> {
               Text("Quản lý voucher".toUpperCase(),
                   style: AppTextStyle.headerStyle),
               const SizedBox(height: 24),
+
+              BlocConsumer<AdminVoucherBloc, AdminVoucherState>(
+                listener: (context, state) {
+                  if (_pageController.hasClients) {
+                    final int currentPage = _pageController.page?.round() ?? 0;
+
+                    if (state.selectedIndex != currentPage) {
+                      _pageController.jumpToPage(state.selectedIndex);
+                    }
+                  }
+
+                  // Scroll tab
+                  if (_tabScrollController.hasClients) {
+                    final offset = (state.selectedIndex * 100.0) -
+                        (MediaQuery.of(context).size.width / 2) +
+                        (100.0 / 2);
+
+                    _tabScrollController.animateTo(
+                      offset.clamp(
+                          0, _tabScrollController.position.maxScrollExtent),
+                      duration: const Duration(milliseconds: 300),
+                      curve: Curves.easeInOut,
+                    );
+                  }
+                },
+                builder: (context, state) {
+                  return SizedBox(
+                    height: 45,
+                    child: _buildTabs(
+                      context,
+                      state,
+                    ),
+                  );
+                },
+              ),
+              const SizedBox(height: 12),
               Expanded(
                 child: BlocConsumer<AdminVoucherBloc, AdminVoucherState>(
                   listener: (context, state) {
@@ -59,39 +100,29 @@ class _VoucherManagementPageState extends State<VoucherManagementPage> {
                         ),
                       );
                     }
-                    return ListView.separated(
-                      separatorBuilder: (context, index) =>
-                          const SizedBox(height: 12),
-                      shrinkWrap: true,
-                      itemCount: state.vouchers.length,
-                      itemBuilder: (context, index) {
-                        final voucher = state.vouchers[index];
-                        return MyVoucher(
-                          isMentor: true,
-                          name: voucher.name,
-                          type: voucher.type,
-                          timeStart: voucher.timeStart,
-                          timeEnd: voucher.timeEnd,
-                          minOrderValue: voucher.minOrderValue,
-                          usedQuantity: voucher.userLimit,
-                          onEditTap: () {
-                            final res = {
-                              'bloc': context.read<AdminVoucherBloc>(),
-                              'voucher': voucher
-                            };
-                            context.pushNamed(
-                              'create-voucher-page',
-                              extra: res,
-                            );
-                          },
-                          onDeleteTap: () {
-                            _showWarningDialog(context, voucher);
-                          },
-                          onDetailedInfoTap: () {
-                            context.pushNamed('detail-voucher-page', extra: voucher);
-                          },
-                        );
-                      },
+                    return Column(
+                      children: [
+                        Expanded(
+                          child: PageView(
+                            controller: _pageController,
+                            onPageChanged: (index) {
+                              context
+                                  .read<AdminVoucherBloc>()
+                                  .add(AdminVoucherEvent.changeTab(index));
+                            },
+                            children: [
+                              Padding(
+                                padding: const EdgeInsets.only(right: 8.0),
+                                child: _buildVoucherSection(state),
+                              ),
+                              Padding(
+                                padding: const EdgeInsets.only(right: 8.0),
+                                child: _buildVoucherSection(state),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
                     );
                   },
                 ),
@@ -134,14 +165,56 @@ class _VoucherManagementPageState extends State<VoucherManagementPage> {
                       height: 40,
                     ),
                   ),
-                  const SizedBox(height: 10), // ← nhích lên bằng cách thêm khoảng dưới
+                  const SizedBox(height: 10)
                 ],
               );
-
             },
           ),
         ),
       ),
+    );
+  }
+
+  Widget _buildVoucherSection(AdminVoucherState state) {
+    List<Voucher> vouchers;
+    if (state.selectedIndex == 0) {
+      vouchers = state.availableVouchers;
+    } else {
+      vouchers = state.disabledVouchers;
+    }
+    return ListView.separated(
+      controller: _listScrollController,
+      separatorBuilder: (context, index) => const SizedBox(height: 12),
+      shrinkWrap: true,
+      itemCount: vouchers.length,
+      itemBuilder: (context, index) {
+        final voucher = vouchers[index];
+        return MyVoucher(
+          isMentor: true,
+          name: voucher.name,
+          type: voucher.type,
+          timeStart: voucher.timeStart,
+          timeEnd: voucher.timeEnd,
+          minOrderValue: voucher.minOrderValue,
+          usedQuantity: voucher.userLimit,
+          onEditTap: () {
+            final res = {
+              'bloc': context.read<AdminVoucherBloc>(),
+              'voucher': voucher
+            };
+            context.pushNamed(
+              'create-voucher-page',
+              extra: res,
+            );
+          },
+          onDeleteTap: () {
+            _showWarningDialog(context, voucher);
+          },
+          onDetailedInfoTap: () {
+            context.pushNamed('detail-voucher-page', extra: voucher);
+          },
+        );
+      },
     );
   }
 
@@ -233,6 +306,31 @@ class _VoucherManagementPageState extends State<VoucherManagementPage> {
               ),
             ),
           ),
+        );
+      },
+    );
+  }
+
+  Widget _buildTabs(BuildContext context, AdminVoucherState state) {
+    return ListView.builder(
+      controller: _tabScrollController,
+      shrinkWrap: true,
+      scrollDirection: Axis.horizontal,
+      itemCount: 2,
+      itemBuilder: (context, index) {
+        return MyTabItem(
+          text: [
+            "Còn hiệu lực",
+            "Hết hạn",
+          ][index],
+          isChosen: state.selectedIndex == index,
+          itemCount: 2,
+          onTap: () {
+            print("index: $index");
+            context
+                .read<AdminVoucherBloc>()
+                .add(AdminVoucherEvent.changeTab(index));
+          },
         );
       },
     );

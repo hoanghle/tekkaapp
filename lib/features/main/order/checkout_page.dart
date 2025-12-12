@@ -267,9 +267,7 @@ class _CheckoutPageState extends State<CheckoutPage> {
                             const SizedBox(height: 16),
                             const Divider(),
                             const SizedBox(height: 16),
-                            PaymentMethodSection(
-                              selectedMethod: paymentMethod,
-                            ),
+                            PaymentMethodSection(selectedMethod: paymentMethod),
                             const SizedBox(height: 16),
                             const Divider(),
                             const SizedBox(height: 16),

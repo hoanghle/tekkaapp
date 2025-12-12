@@ -139,6 +139,8 @@ class ApiUrls {
   Uri apiUpdateVoucher(int voucherId) => Uri.parse("$baseUrl/api/voucher/update-voucher/$voucherId");
   Uri apiDeleteVoucher(int voucherId) => Uri.parse("$baseUrl/api/voucher/delete-voucher/$voucherId");
   Uri apiGetProductsInVoucher(int voucherId) => Uri.parse("$baseUrl/api/voucher/get-products-in-voucher/$voucherId");
+  Uri apiGetAvailableVouchers() => Uri.parse("$baseUrl/api/voucher/get-available-vouchers");
+  Uri apiGetDisabledVouchers() => Uri.parse("$baseUrl/api/voucher/get-disabled-vouchers");
 
   // AI
   Uri apiAIChat() => Uri.parse("$n8nBaseUrl/ai-agent/chatbot");

@@ -187,4 +187,36 @@ class VoucherUsecase {
       rethrow;
     }
   }
+
+  Future<List<Voucher>> getAvailableVouchers() async {
+    try {
+      final Response response = await ApiService().get(
+        ApiUrls().apiGetAvailableVouchers());
+      final Map<String, dynamic> data = json.decode(response.body);
+      if (data["success"] == true) {
+        return (data["data"] as List).map((e) => Voucher.fromJson(e)).toList();
+      } else {
+        return [];
+      }
+    } catch (e) {
+      print("Error at get available vouchers usecase: $e");
+      rethrow;
+    }
+  }
+
+  Future<List<Voucher>> getDisabledVouchers() async {
+    try {
+      final Response response = await ApiService().get(
+          ApiUrls().apiGetDisabledVouchers());
+      final Map<String, dynamic> data = json.decode(response.body);
+      if (data["success"] == true) {
+        return (data["data"] as List).map((e) => Voucher.fromJson(e)).toList();
+      } else {
+        return [];
+      }
+    } catch (e) {
+      print("Error at get disabled vouchers usecase: $e");
+      rethrow;
+    }
+  }
 }

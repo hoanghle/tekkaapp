@@ -7,6 +7,7 @@ import 'package:tekka_flutter_project/core/constants/ui_values.dart';
 import 'package:tekka_flutter_project/models/voucher/voucher.dart';
 import 'package:tekka_flutter_project/widgets/my_app_bar.dart';
 import 'package:tekka_flutter_project/widgets/my_button.dart';
+import 'package:tekka_flutter_project/widgets/my_text_field.dart';
 
 import 'bloc/voucher_bloc.dart';
 
@@ -60,7 +61,7 @@ class _SelectVoucherPageState extends State<SelectVoucherPage> {
         ..add(VoucherEvent.selectVoucher(voucher: widget.selectedVoucher)),
       child: Scaffold(
         backgroundColor: AppColor.whiteColor,
-        appBar: const MyAppBar(title: 'Chọn voucher'),
+        appBar: const MyAppBar(title: 'CHỌN VOUCHER'),
         body: BlocConsumer<VoucherBloc, VoucherState>(
           listener: (context, state) {
             if (state is CodeApplied) {
@@ -117,21 +118,14 @@ class _SelectVoucherPageState extends State<SelectVoucherPage> {
                       padding: const EdgeInsets.all(16),
                       color: AppColor.whiteColor,
                       child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        crossAxisAlignment: CrossAxisAlignment.center,
                         children: [
                           Expanded(
-                            child: TextField(
+                            child: MyTextField(
                               controller: _codeController,
-                              decoration: InputDecoration(
-                                hintText: 'Nhập mã voucher',
-                                border: OutlineInputBorder(
-                                  borderRadius: BorderRadius.circular(8),
-                                ),
-                                contentPadding: const EdgeInsets.symmetric(
-                                  horizontal: 16,
-                                  vertical: 12,
-                                ),
-                              ),
-                            ),
+                              hintText: "Nhập mã voucher",
+                            )
                           ),
                           const SizedBox(width: 12),
                           ElevatedButton(
@@ -166,7 +160,7 @@ class _SelectVoucherPageState extends State<SelectVoucherPage> {
                         padding: const EdgeInsets.all(16),
                         children: [
                           if (availableVouchers.isNotEmpty) ...[
-                            Text(
+                            const Text(
                               'Voucher của bạn',
                               style: AppTextStyle.titleStyle,
                             ),
@@ -176,7 +170,7 @@ class _SelectVoucherPageState extends State<SelectVoucherPage> {
                           ],
                           
                           if (allVouchers.isNotEmpty) ...[
-                            Text(
+                            const Text(
                               'Voucher khác',
                               style: AppTextStyle.titleStyle,
                             ),

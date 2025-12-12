@@ -114,8 +114,14 @@ class _NotiPageState extends State<NotiPage> {
                             .add(notiBloc.NotiEvent.changeTab(index));
                       },
                       children: [
-                        _buildNotiSection(state),
-                        _buildNotiSection(state),
+                        Padding(
+                          padding: const EdgeInsets.only(right: 8.0),
+                          child: _buildNotiSection(state),
+                        ),
+                        Padding(
+                          padding: const EdgeInsets.only(right: 8.0),
+                          child: _buildNotiSection(state),
+                        ),
                       ],
                     ),
                   ),

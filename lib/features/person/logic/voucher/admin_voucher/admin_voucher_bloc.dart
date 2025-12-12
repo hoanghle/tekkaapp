@@ -34,6 +34,9 @@ class AdminVoucherBloc extends Bloc<AdminVoucherEvent, AdminVoucherState> {
     on<_SetInitialInformations>(_handleSetInitialInformations);
     on<_SetInitialProductIds>(_handleSetInitialProductIds);
     on<_DeleteVoucher>(_handleDeleteVoucher);
+    on<_ChangeTab>(_handleChangeTab);
+    on<_GetAvailableVouchers>(_handleGetAvailableVouchers);
+    on<_GetDisabledVouchers>(_handleGetDisabledVouchers);
   }
 
   FutureOr<void> _handleStarted(
@@ -41,7 +44,15 @@ class AdminVoucherBloc extends Bloc<AdminVoucherEvent, AdminVoucherState> {
     Emitter<AdminVoucherState> emit,
   ) async {
     try {
-      add(const AdminVoucherEvent.getVouchers());
+      emit(const AdminVoucherState.loading());
+      final List<Voucher> availableVouchers =
+          await _voucherUsecase.getAvailableVouchers();
+      final List<Voucher> disabledVouchers =
+          await _voucherUsecase.getDisabledVouchers();
+      emit(AdminVoucherState.loaded(
+        availableVouchers: availableVouchers,
+        disabledVouchers: disabledVouchers,
+      ));
     } catch (e) {
       print("Error at _handleStarted: $e");
       emit(const AdminVoucherState.error("Đã có lỗi xảy ra khi tải voucher"));
@@ -436,6 +447,52 @@ class AdminVoucherBloc extends Bloc<AdminVoucherEvent, AdminVoucherState> {
     } catch (e) {
       print("Error at _handleDeleteVoucher: $e");
       emit(const AdminVoucherState.error("Đã có lỗi xảy ra khi xóa voucher"));
+    }
+  }
+
+  FutureOr<void> _handleChangeTab(
+    _ChangeTab event,
+    Emitter<AdminVoucherState> emit,
+  ) async {
+    if (state is Loaded) {
+      final loadedState = state as Loaded;
+      emit(loadedState.copyWith(selectedIndex: event.index));
+    }
+  }
+
+  FutureOr<void> _handleGetAvailableVouchers(
+    _GetAvailableVouchers event,
+    Emitter<AdminVoucherState> emit,
+  ) async {
+    try {
+      if (state is Loaded) {
+        final loadedState = state as Loaded;
+        emit(const AdminVoucherState.loading());
+        final List<Voucher> vouchers =
+            await _voucherUsecase.getAvailableVouchers();
+        emit(loadedState.copyWith(availableVouchers: vouchers));
+      }
+    } catch (e) {
+      print("Error at _handleGetAvailableVouchers: $e");
+      emit(const AdminVoucherState.error("Đã có lỗi xảy ra"));
+    }
+  }
+
+  FutureOr<void> _handleGetDisabledVouchers(
+    _GetDisabledVouchers event,
+    Emitter<AdminVoucherState> emit,
+  ) async {
+    try {
+      if (state is Loaded) {
+        final loadedState = state as Loaded;
+        emit(const AdminVoucherState.loading());
+        final List<Voucher> vouchers =
+            await _voucherUsecase.getDisabledVouchers();
+        emit(loadedState.copyWith(disabledVouchers: vouchers));
+      }
+    } catch (e) {
+      print("Error at _handleGetDisabledVouchers: $e");
+      emit(const AdminVoucherState.error("Đã có lỗi xảy ra"));
     }
   }
 }
