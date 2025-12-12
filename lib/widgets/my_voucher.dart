@@ -2,7 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:tekka_flutter_project/core/constants/strings.dart';
 import 'package:tekka_flutter_project/core/constants/ui_values.dart';
-import 'package:tekka_flutter_project/widgets/my_outline_button.dart';
+import 'package:tekka_flutter_project/widgets/my_button.dart';
+import 'package:tekka_flutter_project/widgets/my_icon_button.dart';
 
 class MyVoucher extends StatelessWidget {
   final String name;
@@ -12,7 +13,8 @@ class MyVoucher extends StatelessWidget {
   final int minOrderValue;
   final int usedQuantity;
   final int remainingQuantity;
-  final bool isMentor;
+  final bool isAdmin;
+  final bool isDisabled;
   final VoidCallback? onEditTap;
   final VoidCallback? onDeleteTap;
   final VoidCallback? onDetailedInfoTap;
@@ -25,10 +27,11 @@ class MyVoucher extends StatelessWidget {
     this.minOrderValue = 0,
     this.remainingQuantity = 0,
     this.type = '',
-    this.isMentor = false,
+    this.isAdmin = false,
     this.onDeleteTap,
     this.onEditTap,
     this.onDetailedInfoTap,
+    this.isDisabled = false,
   });
 
   @override
@@ -38,8 +41,11 @@ class MyVoucher extends StatelessWidget {
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         borderRadius: AppBoxDecoration.cardBorderRadius,
-        color: !isMentor ? AppColor.primaryColor.withOpacity(0.1) : AppColor.whiteColor,
-        border: Border.all(color: AppColor.primaryColor),
+        color: !isDisabled
+            ? AppColor.primaryColor.withOpacity(0.1)
+            : Colors.grey.withOpacity(0.2),
+        border:
+            Border.all(color: isDisabled ? Colors.grey : AppColor.primaryColor),
       ),
       child: Column(
         children: [
@@ -57,14 +63,26 @@ class MyVoucher extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      name,
-                      style: const TextStyle(
-                        fontFamily: AppTextStyle.montFont,
-                        fontSize: 16,
-                        fontWeight: FontWeight.w600,
-                        color: AppColor.blackColor,
-                      ),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            name,
+                            style: const TextStyle(
+                              fontFamily: AppTextStyle.montFont,
+                              fontSize: 16,
+                              fontWeight: FontWeight.w600,
+                              color: AppColor.blackColor,
+                            ),
+                          ),
+                        ),
+                        if (isAdmin && isDisabled) ...[
+                          const SizedBox(width: 4),
+                          MyIconButton(
+                              iconUrl: AppString.deleteIcon,
+                              onTap: onDeleteTap),
+                        ]
+                      ],
                     ),
                     const SizedBox(height: 4),
                     Text(
@@ -115,34 +133,43 @@ class MyVoucher extends StatelessWidget {
                         fontWeight: FontWeight.w500,
                       ),
                     ),
+                    const SizedBox(height: 4),
+                    Text(
+                      "Còn lại: $remainingQuantity",
+                      style: AppTextStyle.contentStyle.copyWith(
+                        fontFamily: AppTextStyle.montFont,
+                        fontSize: 13,
+                        color: AppColor.orangeColor,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
                   ],
                 ),
               ),
             ],
           ),
-          if (isMentor)
-            Column(
-              children: [
-                const SizedBox(height: 16),
-                Row(
-                  children: [
-                    Expanded(
-                      child: MyOutlineButton(
-                        label: "Chỉnh sửa",
-                        onTap: onEditTap,
-                      ),
+          if (isAdmin && !isDisabled)
+            Padding(
+              padding: const EdgeInsets.only(top: 16),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Expanded(
+                    child: MyButton(
+                      label: "Chỉnh sửa",
+                      onTap: onEditTap,
                     ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: MyOutlineButton(
-                        label: "Xoá",
-                        activeColor: AppColor.alertColor,
-                        onTap: onDeleteTap,
-                      ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: MyButton(
+                      label: "Xoá",
+                      buttonColor: AppColor.alertColor,
+                      onTap: onDeleteTap,
                     ),
-                  ],
-                ),
-              ],
+                  ),
+                ],
+              ),
             ),
         ],
       ),

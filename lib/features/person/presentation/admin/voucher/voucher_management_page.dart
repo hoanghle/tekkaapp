@@ -190,13 +190,15 @@ class _VoucherManagementPageState extends State<VoucherManagementPage> {
       itemBuilder: (context, index) {
         final voucher = vouchers[index];
         return MyVoucher(
-          isMentor: true,
+          isAdmin: true,
           name: voucher.name,
           type: voucher.type,
           timeStart: voucher.timeStart,
           timeEnd: voucher.timeEnd,
+          remainingQuantity: voucher.usageLimit - voucher.usedCount,
           minOrderValue: voucher.minOrderValue,
           usedQuantity: voucher.userLimit,
+          isDisabled: state.selectedIndex == 1,
           onEditTap: () {
             final res = {
               'bloc': context.read<AdminVoucherBloc>(),
@@ -232,7 +234,7 @@ class _VoucherManagementPageState extends State<VoucherManagementPage> {
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(20.0),
               side: const BorderSide(
-                color: AppColor.primaryColor,
+                color: AppColor.alertColor,
                 width: 1.0,
               ),
             ),
@@ -246,14 +248,14 @@ class _VoucherManagementPageState extends State<VoucherManagementPage> {
               child: BlocBuilder<AdminVoucherBloc, AdminVoucherState>(
                 builder: (context, state) {
                   return Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+                    crossAxisAlignment: CrossAxisAlignment.center,
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Align(
                         alignment: Alignment.topRight,
                         child: IconButton(
                           icon: const Icon(Icons.close,
-                              color: AppColor.primaryColor),
+                              color: AppColor.blackColor),
                           onPressed: () {
                             Navigator.of(context).pop();
                           },
@@ -265,7 +267,7 @@ class _VoucherManagementPageState extends State<VoucherManagementPage> {
                           style: AppTextStyle.contentStyle.copyWith(
                             fontSize: 20,
                             fontWeight: FontWeight.bold,
-                            color: AppColor.primaryColor,
+                            color: AppColor.alertColor,
                           ),
                         ),
                       ),
@@ -279,7 +281,8 @@ class _VoucherManagementPageState extends State<VoucherManagementPage> {
                         children: [
                           Expanded(
                             child: MyButton(
-                              label: "Đồng ý",
+                              label: "Xóa",
+                              buttonColor: AppColor.alertColor,
                               onTap: () {
                                 context.read<AdminVoucherBloc>().add(
                                     AdminVoucherEvent.deleteVoucher(
