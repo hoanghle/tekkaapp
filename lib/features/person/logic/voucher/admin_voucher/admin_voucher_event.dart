@@ -71,4 +71,5 @@ class AdminVoucherEvent with _$AdminVoucherEvent {
   const factory AdminVoucherEvent.changeTab(int index) = _ChangeTab;
   const factory AdminVoucherEvent.getAvailableVouchers() = _GetAvailableVouchers;
   const factory AdminVoucherEvent.getDisabledVouchers() = _GetDisabledVouchers;
+  const factory AdminVoucherEvent.updateStatusVoucher({required int id, required int isActive}) = _UpdateStatusVoucher;
 }

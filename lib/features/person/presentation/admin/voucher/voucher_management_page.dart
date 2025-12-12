@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:tekka_flutter_project/core/constants/ui_values.dart';
 import 'package:tekka_flutter_project/features/person/logic/voucher/admin_voucher/admin_voucher_bloc.dart';
 import 'package:tekka_flutter_project/models/voucher/voucher.dart';
+import 'package:tekka_flutter_project/models/voucher/voucher_status.dart';
 import 'package:tekka_flutter_project/widgets/my_app_bar.dart';
 import 'package:tekka_flutter_project/widgets/my_button.dart';
 import 'package:tekka_flutter_project/widgets/my_tab_item.dart';
@@ -37,7 +38,6 @@ class _VoucherManagementPageState extends State<VoucherManagementPage> {
               Text("Quản lý voucher".toUpperCase(),
                   style: AppTextStyle.headerStyle),
               const SizedBox(height: 24),
-
               BlocConsumer<AdminVoucherBloc, AdminVoucherState>(
                 listener: (context, state) {
                   if (_pageController.hasClients) {
@@ -127,7 +127,6 @@ class _VoucherManagementPageState extends State<VoucherManagementPage> {
                   },
                 ),
               ),
-              // MyVoucher(),
             ],
           ),
         ),
@@ -149,6 +148,7 @@ class _VoucherManagementPageState extends State<VoucherManagementPage> {
             builder: (context, state) {
               return Column(
                 mainAxisSize: MainAxisSize.min,
+                mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 16.0),
@@ -165,7 +165,6 @@ class _VoucherManagementPageState extends State<VoucherManagementPage> {
                       height: 40,
                     ),
                   ),
-                  const SizedBox(height: 10)
                 ],
               );
             },
@@ -199,6 +198,7 @@ class _VoucherManagementPageState extends State<VoucherManagementPage> {
           minOrderValue: voucher.minOrderValue,
           usedQuantity: voucher.userLimit,
           isDisabled: state.selectedIndex == 1,
+          status: voucher.voucherStatus,
           onEditTap: () {
             final res = {
               'bloc': context.read<AdminVoucherBloc>(),
@@ -209,7 +209,7 @@ class _VoucherManagementPageState extends State<VoucherManagementPage> {
               extra: res,
             );
           },
-          onDeleteTap: () {
+          onUpdateStatusTap: () {
             _showWarningDialog(context, voucher);
           },
           onDetailedInfoTap: () {
@@ -272,21 +272,19 @@ class _VoucherManagementPageState extends State<VoucherManagementPage> {
                         ),
                       ),
                       const SizedBox(height: 20.0),
-                      Text(
-                        "Bạn có chắc chắn muốn xóa voucher \"${voucher.name}\"?",
-                        style: AppTextStyle.contentStyle,
+                      Center(
+                        child: Text(
+                          "Bạn có chắc chắn muốn ${voucher.voucherStatus == VoucherStatus.active ? "vô hiệu hóa" : "kích hoạt"} voucher \"${voucher.name}\"?",
+                          style: AppTextStyle.contentStyle,
+                        ),
                       ),
                       const SizedBox(height: 24.0),
                       Row(
                         children: [
                           Expanded(
                             child: MyButton(
-                              label: "Xóa",
-                              buttonColor: AppColor.alertColor,
+                              label: "Đóng",
                               onTap: () {
-                                context.read<AdminVoucherBloc>().add(
-                                    AdminVoucherEvent.deleteVoucher(
-                                        id: voucher.id));
                                 Navigator.of(context).pop();
                               },
                             ),
@@ -294,8 +292,17 @@ class _VoucherManagementPageState extends State<VoucherManagementPage> {
                           const SizedBox(width: 8.0),
                           Expanded(
                             child: MyButton(
-                              label: "Đóng",
+                              label: voucher.voucherStatus == VoucherStatus.active
+                                  ? "Vô hiệu hóa"
+                                  : "Kích hoạt",
+                              buttonColor: AppColor.alertColor,
                               onTap: () {
+                                context.read<AdminVoucherBloc>().add(
+                                      AdminVoucherEvent.updateStatusVoucher(
+                                        id: voucher.id,
+                                        isActive: voucher.voucherStatus == VoucherStatus.active ? 0 : 1,
+                                      ),
+                                    );
                                 Navigator.of(context).pop();
                               },
                             ),
@@ -324,12 +331,11 @@ class _VoucherManagementPageState extends State<VoucherManagementPage> {
         return MyTabItem(
           text: [
             "Còn hiệu lực",
-            "Hết hạn",
+            "Không khả dụng",
           ][index],
           isChosen: state.selectedIndex == index,
           itemCount: 2,
           onTap: () {
-            print("index: $index");
             context
                 .read<AdminVoucherBloc>()
                 .add(AdminVoucherEvent.changeTab(index));

@@ -37,6 +37,7 @@ class AdminVoucherBloc extends Bloc<AdminVoucherEvent, AdminVoucherState> {
     on<_ChangeTab>(_handleChangeTab);
     on<_GetAvailableVouchers>(_handleGetAvailableVouchers);
     on<_GetDisabledVouchers>(_handleGetDisabledVouchers);
+    on<_UpdateStatusVoucher>(_handleUpdateVoucherStatus);
   }
 
   FutureOr<void> _handleStarted(
@@ -492,6 +493,34 @@ class AdminVoucherBloc extends Bloc<AdminVoucherEvent, AdminVoucherState> {
       }
     } catch (e) {
       print("Error at _handleGetDisabledVouchers: $e");
+      emit(const AdminVoucherState.error("Đã có lỗi xảy ra"));
+    }
+  }
+
+  FutureOr<void> _handleUpdateVoucherStatus(
+    event,
+    Emitter<AdminVoucherState> emit,
+  ) async {
+    try {
+      if (state is Loaded) {
+        final loadedState = state as Loaded;
+        emit(const AdminVoucherState.loading());
+        final Voucher? updatedVoucher =
+            await _voucherUsecase.updateVoucherStatus(event.id, event.isActive);
+        if (updatedVoucher != null) {
+          final List<Voucher> updatedVouchers = [...loadedState.availableVouchers];
+          final index = updatedVouchers.indexWhere((v) => v.id == event.id);
+          if (index != -1) {
+            updatedVouchers[index] = updatedVoucher;
+          }
+          emit(loadedState.copyWith(availableVouchers: updatedVouchers));
+        } else {
+          emit(loadedState.copyWith(
+              message: "Cập nhật thất bại, vui lòng thử lại"));
+        }
+      }
+    } catch (e) {
+      print("Error at _handleUpdateVoucherStatus: $e");
       emit(const AdminVoucherState.error("Đã có lỗi xảy ra"));
     }
   }

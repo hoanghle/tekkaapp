@@ -5,6 +5,7 @@ import 'package:intl/intl.dart';
 import 'package:tekka_flutter_project/core/constants/strings.dart';
 import 'package:tekka_flutter_project/core/constants/ui_values.dart';
 import 'package:tekka_flutter_project/models/voucher/voucher.dart';
+import 'package:tekka_flutter_project/models/voucher/voucher_status.dart';
 import 'package:tekka_flutter_project/widgets/my_app_bar.dart';
 import 'package:tekka_flutter_project/widgets/my_button.dart';
 import 'package:tekka_flutter_project/widgets/my_text_field.dart';
@@ -44,7 +45,7 @@ class _SelectVoucherPageState extends State<SelectVoucherPage> {
 
   bool _canUseVoucher(Voucher voucher) {
     final now = DateTime.now();
-    final isActive = voucher.isActive == 1;
+    final isActive = voucher.voucherStatus == VoucherStatus.active;
     final isNotExpired = now.isBefore(voucher.timeEnd);
     final isStarted = now.isAfter(voucher.timeStart);
     final meetsMinOrder = widget.orderTotal >= voucher.minOrderValue;
