@@ -9,6 +9,7 @@ class MyAppBar extends StatelessWidget implements PreferredSize {
   final bool isCenter;
   final bool isLeadingImplied;
   final Widget? customLeading;
+  final Widget? customTitle;
 
   const MyAppBar({
     super.key,
@@ -17,16 +18,19 @@ class MyAppBar extends StatelessWidget implements PreferredSize {
     this.isCenter = true,
     this.isLeadingImplied = true,
     this.customLeading,
+    this.customTitle,
   }) : preferredSize = const Size.fromHeight(kToolbarHeight);
 
   @override
   Widget build(BuildContext context) {
     return AppBar(
       automaticallyImplyLeading: false,
-      title: Text(
-        title ?? "",
-        style: AppTextStyle.headerStyle,
-      ),
+      titleSpacing: 0,
+      title: customTitle ??
+          Text(
+            title ?? "",
+            style: AppTextStyle.headerStyle,
+          ),
       centerTitle: isCenter,
       elevation: 0,
       backgroundColor: Colors.white,

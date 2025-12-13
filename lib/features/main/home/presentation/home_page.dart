@@ -5,13 +5,14 @@ import 'package:tekka_flutter_project/core/constants/strings.dart';
 import 'package:tekka_flutter_project/core/constants/ui_values.dart';
 import 'package:tekka_flutter_project/core/services/session_data.dart';
 import 'package:tekka_flutter_project/core/utils/login_helper.dart';
+import 'package:tekka_flutter_project/features/main/home/presentation/widgets/my_search_bar.dart';
 import 'package:tekka_flutter_project/widgets/home/welcome_section.dart';
 import 'package:tekka_flutter_project/widgets/my_icon_button.dart';
 import 'package:tekka_flutter_project/widgets/my_search_button.dart';
 
-import '../../../widgets/home/banner.dart';
-import '../../../widgets/product_card.dart';
-import 'bloc/home_bloc.dart';
+import '../../../../widgets/home/banner.dart';
+import '../../../../widgets/product_card.dart';
+import '../bloc/home_bloc.dart';
 
 class HomePage extends StatefulWidget {
   const HomePage({super.key});
@@ -227,9 +228,13 @@ class _HomePageState extends State<HomePage> {
           const SliverToBoxAdapter(
             child: WelcomeSection(),
           ),
-          SliverPersistentHeader(
-            pinned: true,
-            delegate: _SearchHeaderDelegate(),
+          BlocBuilder<HomeBloc, HomeState>(
+            builder: (context, state) {
+              return SliverPersistentHeader(
+                pinned: true,
+                delegate: _SearchHeaderDelegate(state.trendingSuggestions),
+              );
+            },
           ),
           SliverToBoxAdapter(
             child: Padding(
@@ -237,6 +242,7 @@ class _HomePageState extends State<HomePage> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
+                  const SizedBox(height: 5),
                   BlocBuilder<HomeBloc, HomeState>(
                     builder: (context, state) {
                       if (state.isLoadingBanners) {
@@ -251,7 +257,7 @@ class _HomePageState extends State<HomePage> {
                       return const SizedBox(height: 160);
                     },
                   ),
-                  const SizedBox(height: 24),
+                  const SizedBox(height: 20),
                   Text(
                     'Sản phẩm nổi bật:',
                     style: AppTextStyle.lableStyle.copyWith(
@@ -397,6 +403,10 @@ class _HomePageState extends State<HomePage> {
 }
 
 class _SearchHeaderDelegate extends SliverPersistentHeaderDelegate {
+  final List<String> suggestions;
+
+  _SearchHeaderDelegate(this.suggestions);
+
   @override
   Widget build(
       BuildContext context, double shrinkOffset, bool overlapsContent) {
@@ -404,11 +414,8 @@ class _SearchHeaderDelegate extends SliverPersistentHeaderDelegate {
       color: AppColor.whiteColor,
       padding: AppPadding.pageHorizontalPadding,
       alignment: Alignment.center,
-      child: MySearchField(
-        hintText: 'Tìm kiếm sản phẩm...',
-        onChanged: (query) {
-          context.read<HomeBloc>().add(HomeEvent.searchProducts(query));
-        },
+      child: MySearchBar(
+        suggestions: suggestions,
       ),
     );
   }
@@ -419,5 +426,5 @@ class _SearchHeaderDelegate extends SliverPersistentHeaderDelegate {
   double get minExtent => 68;
   @override
   bool shouldRebuild(covariant SliverPersistentHeaderDelegate oldDelegate) =>
-      false;
+      true;
 }

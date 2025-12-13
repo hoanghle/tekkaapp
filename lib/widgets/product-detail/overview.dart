@@ -287,11 +287,12 @@ class _OverviewState extends State<Overview> {
                     color: AppColor.blackColor,
                   ),
                 ),
+                const SizedBox(height: 10),
                 Container(
                   height: 1,
                   color: AppColor.greyBorderColor.withOpacity(0.5),
                 ),
-                const SizedBox(height: 5),
+                const SizedBox(height: 10),
                 Row(
                   children: [
                     const Icon(Icons.star, color: Colors.orange, size: 18),
@@ -325,14 +326,14 @@ class _OverviewState extends State<Overview> {
                     ),
                   ],
                 ),
-                const SizedBox(height: 5),
+                const SizedBox(height: 6),
                 Row(
                   children: [
                     const Icon(Icons.verified_user_outlined,
                         color: Color(0xFF0CE0AB), size: 18),
                     const SizedBox(width: 6),
                     Text(
-                      'Bảo hành 2 năm',
+                      'Bảo hành chính hãng 2 năm',
                       style: AppTextStyle.montStyle.copyWith(
                         color: AppColor.blackColor.withOpacity(0.8),
                         fontSize: 14,
