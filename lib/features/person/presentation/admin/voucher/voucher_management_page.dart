@@ -199,6 +199,7 @@ class _VoucherManagementPageState extends State<VoucherManagementPage> {
           usedQuantity: voucher.userLimit,
           isDisabled: state.selectedIndex == 1,
           status: voucher.voucherStatus,
+          code: voucher.code,
           onEditTap: () {
             final res = {
               'bloc': context.read<AdminVoucherBloc>(),
@@ -214,6 +215,17 @@ class _VoucherManagementPageState extends State<VoucherManagementPage> {
           },
           onDetailedInfoTap: () {
             context.pushNamed('detail-voucher-page', extra: voucher);
+          },
+          onCreateAgainTap: () {
+            final res = {
+              'bloc': context.read<AdminVoucherBloc>(),
+              'voucher': voucher,
+              'isCreateAgain': true
+            };
+            context.pushNamed(
+              'create-voucher-page',
+              extra: res,
+            );
           },
         );
       },
@@ -274,8 +286,9 @@ class _VoucherManagementPageState extends State<VoucherManagementPage> {
                       const SizedBox(height: 20.0),
                       Center(
                         child: Text(
-                          "Bạn có chắc chắn muốn ${voucher.voucherStatus == VoucherStatus.active ? "vô hiệu hóa" : "kích hoạt"} voucher \"${voucher.name}\"?",
+                          "Bạn có chắc chắn muốn ${voucher.voucherStatus == VoucherStatus.active ? "vô hiệu hóa" : "kích hoạt"} voucher \"${voucher.name}\"? ${voucher.voucherStatus == VoucherStatus.notStarted ? "Nếu kích hoạt, thời gian bắt đầu sẽ thay đổi." : ""}",
                           style: AppTextStyle.contentStyle,
+                          textAlign: TextAlign.center,
                         ),
                       ),
                       const SizedBox(height: 24.0),

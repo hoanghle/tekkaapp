@@ -7,6 +7,7 @@ import 'package:tekka_flutter_project/widgets/my_button.dart';
 
 class MyVoucher extends StatelessWidget {
   final String name;
+  final String code;
   final String type;
   final DateTime timeStart;
   final DateTime timeEnd;
@@ -23,6 +24,7 @@ class MyVoucher extends StatelessWidget {
   const MyVoucher({
     super.key,
     this.name = "",
+    this.code = "",
     required this.timeStart,
     required this.timeEnd,
     this.usedQuantity = 0,
@@ -58,20 +60,33 @@ class MyVoucher extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisAlignment: MainAxisAlignment.start,
             children: [
-              Container(
-                padding: const EdgeInsets.fromLTRB(12, 4, 12, 4),
-                decoration: BoxDecoration(
-                  color: status.uiData.backgroundColor,
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: Text(
-                  status.label,
-                  style: AppTextStyle.contentStyle.copyWith(
-                    fontSize: AppValue.smallFontSize,
-                    color: status.uiData.textColor,
-                    fontWeight: FontWeight.w600,
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  Text(
+                    "CODE: $code",
+                    style: AppTextStyle.contentStyle.copyWith(
+                      color: AppColor.primaryColor,
+                      fontWeight: FontWeight.w700,
+                    )
                   ),
-                ),
+                  Container(
+                    padding: const EdgeInsets.fromLTRB(12, 4, 12, 4),
+                    decoration: BoxDecoration(
+                      color: status.uiData.backgroundColor,
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Text(
+                      status.label,
+                      style: AppTextStyle.contentStyle.copyWith(
+                        fontSize: AppValue.smallFontSize,
+                        color: status.uiData.textColor,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                ],
               ),
               const SizedBox(height: 10),
             ],

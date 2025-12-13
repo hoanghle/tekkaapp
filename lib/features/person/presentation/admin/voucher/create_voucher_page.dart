@@ -14,9 +14,11 @@ import 'package:tekka_flutter_project/widgets/my_text_field.dart';
 
 class CreateVoucherPage extends StatefulWidget {
   final Voucher? voucher;
+  final bool isCreateAgain;
   const CreateVoucherPage({
     super.key,
     this.voucher,
+    this.isCreateAgain = false,
   });
 
   @override
@@ -275,6 +277,7 @@ class _CreateVoucherPageState extends State<CreateVoucherPage> {
                             .copyWith(color: Colors.grey)),
                     controller: _maxValueDiscountController,
                     hintText: "0",
+                    errorText: state.maxDiscountValueError,
                   ),
                   _buildInforBoxSection(
                     title: "Số lượng",
@@ -319,7 +322,7 @@ class _CreateVoucherPageState extends State<CreateVoucherPage> {
                           label: "Xác nhận",
                           onTap: () {
                             // create new voucher
-                            if (widget.voucher == null) {
+                            if (widget.voucher == null || widget.isCreateAgain == true) {
                               context
                                   .read<AdminVoucherBloc>()
                                   .add(AdminVoucherEvent.createVoucher(

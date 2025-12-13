@@ -544,9 +544,13 @@ final GoRouter routers = GoRouter(
             final res = state.extra as Map<String, dynamic>;
             final AdminVoucherBloc adminVoucherBloc = res['bloc'];
             final Voucher? voucher = res['voucher'];
+            final bool isCreateAgain = res['isCreateAgain'] ?? false;
             return BlocProvider.value(
               value: adminVoucherBloc,
-              child: CreateVoucherPage(voucher: voucher),
+              child: CreateVoucherPage(
+                voucher: voucher,
+                isCreateAgain: isCreateAgain,
+              ),
             );
           },
           routes: [
