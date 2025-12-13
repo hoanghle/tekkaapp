@@ -33,6 +33,7 @@ class Voucher with _$Voucher {
     @JsonKey(name: 'voucher_products')
     @Default([])
     List<VoucherProduct> appliedProducts,
+    @JsonKey(name: 'is_partially_applicable') @Default(false) bool isPartiallyApplicable,
   }) = _Voucher;
 
   factory Voucher.fromJson(Map<String, dynamic> json) =>

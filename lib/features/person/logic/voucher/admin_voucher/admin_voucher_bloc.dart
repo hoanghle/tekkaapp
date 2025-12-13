@@ -128,12 +128,10 @@ class AdminVoucherBloc extends Bloc<AdminVoucherEvent, AdminVoucherState> {
     if (event.timeStart.isEmpty) {
       timeStartError = "Vui lòng không bỏ trống";
     } else if (start == null) {
-      print("start is null");
       timeStartError = "Thời gian bắt đầu không hợp lệ";
     }
 
     if (event.timeEnd.isEmpty) {
-      print("end is null");
       timeEndError = "Vui lòng không bỏ trống";
     } else if (end == null) {
       timeEndError = "Thời gian kết thúc không hợp lệ";
@@ -153,19 +151,7 @@ class AdminVoucherBloc extends Bloc<AdminVoucherEvent, AdminVoucherState> {
       descriptionError = "Vui lòng không bỏ trống";
     }
 
-    if (event.minOrderValue.isNotEmpty && event.type == 0) {
-      try {
-        final int minOrderValue = int.parse(event.minOrderValue);
-        final int value = int.parse(event.value);
-        if (minOrderValue > value) {
-          minOrderValueError = "Giá trị không hợp lệ";
-        }
-      } catch (e) {
-        minOrderValueError = "Giá trị không hợp lệ";
-      }
-    }
-
-    if (event.maxDiscountValue != null) {
+    if (event.maxDiscountValue != null && event.maxDiscountValue != "") {
       try {
         final int maxOrderValue = int.parse(event.maxDiscountValue!);
         final int value = int.parse(event.value);
@@ -185,7 +171,6 @@ class AdminVoucherBloc extends Bloc<AdminVoucherEvent, AdminVoucherState> {
         timeStartError == null &&
         timeEndError == null &&
         descriptionError == null &&
-        minOrderValueError == null &&
         maxOrderValueError == null;
 
     if (!isValid) {
@@ -240,7 +225,7 @@ class AdminVoucherBloc extends Bloc<AdminVoucherEvent, AdminVoucherState> {
               message: "Tạo voucher thành công",
             ));
             emit(Loaded(
-              vouchers: updatedVouchers,
+              availableVouchers: updatedVouchers,
               message: null,
             ));
           } else {

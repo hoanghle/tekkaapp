@@ -131,7 +131,7 @@ class ApiUrls {
   Uri apiDeleteAddress(int addressId) => Uri.parse("$baseUrl/api/user/delete-address/$addressId");
 
   // voucher
-  Uri apiGetUserAvailableVouchers() => Uri.parse("$baseUrl/api/voucher/get-available-vouchers-for-user");
+  Uri apiGetVouchersForOrder() => Uri.parse("$baseUrl/api/voucher/get-available-vouchers-for-order");
   Uri apiGetAllVouchers() => Uri.parse("$baseUrl/api/voucher/get-all-vouchers");
   Uri apiApplyVoucherByCode() => Uri.parse("$baseUrl/api/voucher/apply-voucher");
   Uri apiAddVoucherByCode() => Uri.parse("$baseUrl/api/voucher/add-voucher");

@@ -112,6 +112,7 @@ class _CheckoutProductsSectionState extends State<CheckoutProductsSection> {
   Widget _buildProductItem(CartItem item) {
     final discount = item.product?.discount ?? 0;
     final priceAfterDiscount = item.price - item.price * (discount / 100);
+    final finalItemPrice = priceAfterDiscount * item.quantity;
 
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -190,7 +191,7 @@ class _CheckoutProductsSectionState extends State<CheckoutProductsSection> {
                         const SizedBox(width: 8),
                       ],
                       Text(
-                        '${_currencyFormat.format(priceAfterDiscount)}đ',
+                        '${_currencyFormat.format(finalItemPrice)}đ',
                         style: AppTextStyle.contentStyle.copyWith(
                           color: AppColor.primaryColor,
                           fontWeight: FontWeight.w600,

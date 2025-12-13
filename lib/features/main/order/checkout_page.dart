@@ -263,6 +263,8 @@ class _CheckoutPageState extends State<CheckoutPage> {
                             VoucherSection(
                               selectedVoucher: selectedVoucher,
                               orderTotal: total,
+                              productIds: [
+                                ...widget.selectedItems.map((item) => item.productId)],
                             ),
                             const SizedBox(height: 16),
                             const Divider(),

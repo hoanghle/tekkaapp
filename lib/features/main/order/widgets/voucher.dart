@@ -11,11 +11,13 @@ import '../../../../core/constants/strings.dart';
 class VoucherSection extends StatelessWidget {
   final Voucher? selectedVoucher;
   final double orderTotal;
+  final List<int> productIds;
 
   const VoucherSection({
     super.key,
     this.selectedVoucher,
     required this.orderTotal,
+    required this.productIds,
   });
 
   @override
@@ -49,6 +51,7 @@ class VoucherSection extends StatelessWidget {
                     extra: {
                       'selectedVoucher': selectedVoucher,
                       'orderTotal': orderTotal,
+                      'productIds': productIds
                     },
                   );
                   if (result != null && result is Voucher) {

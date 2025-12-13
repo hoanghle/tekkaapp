@@ -21,8 +21,8 @@ class VoucherBloc extends Bloc<VoucherEvent, VoucherState> {
       ) async {
     emit(const VoucherState.loading());
     try {
-      final availableVouchers = await VoucherUsecase().getUserAvailableVouchers();
-      final allVouchers = await VoucherUsecase().getAllVouchers();
+      final List<Voucher> availableVouchers = await VoucherUsecase().getUserAvailableVouchers(event.productIds);
+      final List<Voucher> allVouchers = await VoucherUsecase().getAllVouchers();
 
       emit(VoucherState.loaded(
         availableVouchers: availableVouchers,
@@ -45,7 +45,7 @@ class VoucherBloc extends Bloc<VoucherEvent, VoucherState> {
       final result = await VoucherUsecase().applyVoucherByCode(event.code);
 
       if (result['success'] == true) {
-        final availableVouchers = await VoucherUsecase().getUserAvailableVouchers();
+        final availableVouchers = await VoucherUsecase().getUserAvailableVouchers(event.productIds);
         final allVouchers = await VoucherUsecase().getAllVouchers();
 
         final currentSelected = currentState is Loaded ? (currentState as Loaded).selectedVoucher : null;

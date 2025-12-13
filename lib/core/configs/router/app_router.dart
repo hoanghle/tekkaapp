@@ -275,9 +275,11 @@ final GoRouter routers = GoRouter(
         final extra = state.extra as Map<String, dynamic>;
         final selectedVoucher = extra['selectedVoucher'] as Voucher?;
         final orderTotal = extra['orderTotal'] as double;
+        final productIds = extra['productIds'] as List<int>;
         return SelectVoucherPage(
           selectedVoucher: selectedVoucher,
           orderTotal: orderTotal,
+          productIds: productIds,
         );
       },
     ),

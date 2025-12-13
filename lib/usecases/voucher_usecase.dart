@@ -10,11 +10,14 @@ class VoucherUsecase {
   factory VoucherUsecase() => _singleton;
   VoucherUsecase._internal();
 
-  Future<List<Voucher>> getUserAvailableVouchers() async {
+  Future<List<Voucher>> getUserAvailableVouchers(List<int> productIds) async {
     try {
+      final Map<String, dynamic> bodyRequest = {"product_ids": productIds};
+      print("bodyRequest: $bodyRequest");
       final Response response =
-          await ApiService().get(ApiUrls().apiGetUserAvailableVouchers());
+          await ApiService().post(ApiUrls().apiGetVouchersForOrder(), bodyRequest);
       final Map<String, dynamic> data = json.decode(response.body);
+      print("data: $data");
       if (data["success"] == true) {
         final List<Voucher> vouchers = (data["data"] as List)
             .map((voucherJson) => Voucher.fromJson(voucherJson))
