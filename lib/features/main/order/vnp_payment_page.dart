@@ -23,7 +23,7 @@ class _VnpPaymentPageState extends State<VnpPaymentPage> {
   @override
   void initState() {
     super.initState();
-    
+
     _controller = WebViewController()
       ..setJavaScriptMode(JavaScriptMode.unrestricted)
       ..setNavigationDelegate(
@@ -61,7 +61,7 @@ class _VnpPaymentPageState extends State<VnpPaymentPage> {
     // Parse URL parameters để lấy kết quả thanh toán
     final uri = Uri.parse(url);
     final responseCode = uri.queryParameters['vnp_ResponseCode'];
-    
+
     if (responseCode == '00') {
       // Thanh toán thành công
       await _orderUsecases.updatePayment(

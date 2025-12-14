@@ -185,4 +185,17 @@ class ApiUrls {
     final uri = Uri.parse("$baseUrl/api/statistics/products/monthly");
     return queryParams.isEmpty ? uri : uri.replace(queryParameters: queryParams);
   }
+
+  // search suggestions
+  Uri apiGetSearchSuggestions({String query = "", int limit = 10}) {
+    final queryParams = {
+      if (query.isNotEmpty) 'query': query,
+      'limit': limit.toString(),
+    };
+    final uri = Uri.parse("$baseUrl/api/search-suggestion/suggestions");
+    return uri.replace(queryParameters: queryParams);
+  }
+  Uri apiGetUserSearchHistory({int limit = 10}) => Uri.parse("$baseUrl/api/search-suggestion/history?limit=$limit");
+  Uri apiClearUserSearchHistory() => Uri.parse("$baseUrl/api/search-suggestion/history");
+  Uri apiGetTrendingSearches({int limit = 10, int days = 7}) => Uri.parse("$baseUrl/api/search-suggestion/trending?limit=$limit&days=$days");
 }

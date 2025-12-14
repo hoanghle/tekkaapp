@@ -6,6 +6,7 @@ import 'package:tekka_flutter_project/core/services/session_data.dart';
 import 'package:tekka_flutter_project/models/noti/unread_noti_response.dart';
 import 'package:tekka_flutter_project/usecases/cart_usecase.dart';
 import 'package:tekka_flutter_project/usecases/noti_usecase.dart';
+import 'package:tekka_flutter_project/usecases/search_usecase.dart';
 
 import '../../../../models/product/product_model.dart';
 import '../../../../usecases/home_usecase.dart';
@@ -18,10 +19,12 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
   final HomeUsecases _usecase = HomeUsecases();
   final NotiUsecases _notiUsecases = NotiUsecases();
   final CartUsecases _cartUsecases = CartUsecases();
+  final SearchUsecases _searchUsecases = SearchUsecases();
 
   HomeBloc() : super(const HomeState()) {
     on<_Started>(_onStarted);
     on<_GetHomeBanners>(_onGetHomeBanners);
+    on<_GetTrendingSuggestions>(_onGetTrendingSuggestions);
     on<_FetchInitialProducts>(_onFetchInitialProducts);
     on<_FetchMoreProducts>(_onFetchMoreProducts);
     on<_SearchProducts>(_onSearchProducts);
@@ -45,6 +48,19 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
         isLoadingBanners: false,
         errorMessage: e.toString(),
       ));
+    }
+  }
+
+  Future<void> _onGetTrendingSuggestions(
+    _GetTrendingSuggestions event,
+    Emitter<HomeState> emit,
+  ) async {
+    try {
+      final trending = await _searchUsecases.getTrendingSearches(limit: 5);
+      final suggestions = trending.map((t) => t.query).toList();
+      emit(state.copyWith(trendingSuggestions: suggestions));
+    } catch (e) {
+      // Nếu lỗi, giữ nguyên suggestions mặc định
     }
   }
 
@@ -134,6 +150,9 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
     try {
       final banners = await _usecase.getHomeBanners();
       final products = await _usecase.getHomeProducts(page: 1, limit: 10);
+      final trending = await _searchUsecases.getTrendingSearches(limit: 5);
+      final suggestions = trending.map((t) => t.query).toList();
+      
       int unreadNotiCount = 0;
       int cartCount = 0;
       if (SessionData.mine != null) {
@@ -150,6 +169,7 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
         isLoadingProducts: false,
         banners: banners,
         products: products.items,
+        trendingSuggestions: suggestions,
         currentPage: 1,
         hasMore: products.hasMore,
         unreadNotiLength: unreadNotiCount,

@@ -16,7 +16,8 @@ import 'package:tekka_flutter_project/features/main/noti/bloc/noti_bloc.dart';
 import 'package:tekka_flutter_project/features/main/noti/noti_page.dart';
 import 'package:tekka_flutter_project/features/main/order/vnp_payment_page.dart';
 import 'package:tekka_flutter_project/features/main/product/presentation/product_detail_page.dart';
-import 'package:tekka_flutter_project/features/main/home/home_page.dart';
+import 'package:tekka_flutter_project/features/main/home/presentation/home_page.dart';
+import 'package:tekka_flutter_project/features/main/home/presentation/search_page.dart';
 import 'package:tekka_flutter_project/features/main/person_page.dart';
 import 'package:tekka_flutter_project/features/person/logic/attribute_management/attribute_management_bloc.dart';
 import 'package:tekka_flutter_project/features/person/logic/category_management/category_management_bloc.dart';
@@ -371,6 +372,23 @@ final GoRouter routers = GoRouter(
             create: (context) => HomeBloc()..add(const HomeEvent.started()),
             child: const HomePage(),
           ),
+        ),
+        GoRoute(
+          name: 'search-page',
+          path: '/search',
+          builder: (context, state) {
+            final initialQuery = state.uri.queryParameters['query'];
+            final categoryIdStr = state.uri.queryParameters['categoryId'];
+            final categoryName = state.uri.queryParameters['categoryName'];
+            
+            final categoryId = categoryIdStr != null ? int.tryParse(categoryIdStr) : null;
+            
+            return SearchPage(
+              initialQuery: initialQuery,
+              categoryId: categoryId,
+              categoryName: categoryName,
+            );
+          },
         ),
         GoRoute(
           name: 'product-page',

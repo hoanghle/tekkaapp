@@ -9,6 +9,8 @@ import 'package:tekka_flutter_project/widgets/product-detail/specifications.dart
 import '../../../../core/constants/ui_values.dart';
 import '../../../../core/services/session_data.dart';
 import '../../../../models/cart/cart_item_model.dart';
+import '../../../../models/product_review/review_stats_model.dart';
+import '../../../../usecases/review_usecase.dart';
 import '../../../../widgets/header_action_buttons.dart';
 import '../../../../widgets/product-detail/bottom_action.dart';
 import '../../../../widgets/product-detail/recommend.dart';
@@ -29,6 +31,7 @@ class ProductDetailPage extends StatefulWidget {
 
 class _ProductDetailPageState extends State<ProductDetailPage> {
   final ScrollController _scrollController = ScrollController();
+  final ValueNotifier<ReviewStats?> _reviewStatsNotifier = ValueNotifier<ReviewStats?>(null);
 
   @override
   void initState() {
@@ -36,11 +39,19 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
     if (SessionData.mine != null) {
       context.read<FavoriteBloc>().add(FavoriteEvent.checkFavoriteStatus(widget.id));
     }
+    _loadReviewStats();
+  }
+
+  void _loadReviewStats() {
+    ReviewUseCase().getReviewStars(widget.id).then((stats) {
+      _reviewStatsNotifier.value = stats;
+    });
   }
 
   @override
   void dispose() {
     _scrollController.dispose();
+    _reviewStatsNotifier.dispose();
     super.dispose();
   }
 
@@ -108,18 +119,25 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
                       physics: const ClampingScrollPhysics(),
                       slivers: [
                         SliverToBoxAdapter(
-                          child: Overview(
-                            mainImage:
-                                allImages.isNotEmpty ? allImages.first : '',
-                            thumbnails: allImages,
-                            thumbnailLabels: allLabels,
-                            thumbnailPrices: allPrices,
-                            name: p.name,
-                            price: displayPrice,
-                            discount: p.discount,
-                            rating: 4.8,
-                            reviewsCount: 50,
-                            soldText: (p.totalSold).toString(),
+                          child: ValueListenableBuilder<ReviewStats?>(
+                            valueListenable: _reviewStatsNotifier,
+                            builder: (context, reviewStats, _) {
+                              final totalReviews = reviewStats?.ratingCounts.values.fold(0, (sum, count) => sum + count) ?? 0;
+                              
+                              return Overview(
+                                mainImage:
+                                    allImages.isNotEmpty ? allImages.first : '',
+                                thumbnails: allImages,
+                                thumbnailLabels: allLabels,
+                                thumbnailPrices: allPrices,
+                                name: p.name,
+                                price: displayPrice,
+                                discount: p.discount,
+                                rating: p.totalScore,
+                                reviewsCount: totalReviews,
+                                soldText: (p.totalSold).toString(),
+                              );
+                            },
                           ),
                         ),
                         const SliverToBoxAdapter(child: SizedBox(height: 8)),

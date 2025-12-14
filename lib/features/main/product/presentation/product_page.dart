@@ -1,4 +1,3 @@
-import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/svg.dart';
@@ -9,8 +8,8 @@ import 'package:tekka_flutter_project/widgets/my_icon_button.dart';
 import '../../../../core/constants/strings.dart';
 import '../../../../core/constants/ui_values.dart';
 import '../../../../models/category/category_model.dart';
-import '../../../../widgets/my_search_button.dart';
 import '../../../../widgets/product_card.dart';
+import '../../home/presentation/widgets/my_search_bar.dart';
 import '../bloc/product_bloc.dart';
 
 class ProductPage extends StatefulWidget {
@@ -21,10 +20,8 @@ class ProductPage extends StatefulWidget {
 }
 
 class _ProductPageState extends State<ProductPage> {
-  final TextEditingController _searchController = TextEditingController();
   final ScrollController _categoryScrollController = ScrollController();
   final ScrollController _productScrollController = ScrollController();
-  Timer? _debounce;
 
   @override
   void initState() {
@@ -51,8 +48,6 @@ class _ProductPageState extends State<ProductPage> {
 
   @override
   void dispose() {
-    _debounce?.cancel();
-    _searchController.dispose();
     _categoryScrollController.dispose();
     _productScrollController.dispose();
     super.dispose();
@@ -64,10 +59,15 @@ class _ProductPageState extends State<ProductPage> {
     return Scaffold(
       backgroundColor: AppColor.whiteColor,
       body: BlocBuilder<ProductBloc, ProductState>(
-        buildWhen: (previous, current) {
-          return current is! Loading;
-        },
         builder: (context, state) {
+          if (state is Loading || state is Initial) {
+            return const Center(
+              child: CircularProgressIndicator(
+                color: AppColor.primaryColor,
+              ),
+            );
+          }
+          
           final parentCategories = state.parentCategories ?? [];
           final subCategories = state.subCategories ?? [];
           final products = state.products ?? [];
@@ -331,48 +331,33 @@ class _ProductPageState extends State<ProductPage> {
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       Expanded(
-                        child: MySearchField(
-                          hintText: 'Tìm kiếm sản phẩm...',
-                          controller: _searchController,
-                          margin: EdgeInsets.zero,
-                          onChanged: (query) {
-                            if (_debounce?.isActive ?? false)
-                              _debounce!.cancel();
-
-                            _debounce =
-                                Timer(const Duration(milliseconds: 500), () {
-                              final bloc = context.read<ProductBloc>();
-                              final currentState = bloc.state;
-                              final currentSelectedChildId =
-                                  currentState.selectedChildId;
-                              final currentSelectedParentId =
-                                  currentState.selectedParentId;
-
-                              if (query.trim().isEmpty) {
-                                final currentCategoryId =
-                                    currentSelectedChildId ??
-                                        currentSelectedParentId;
-                                if (currentCategoryId != null) {
-                                  bloc.add(
-                                    ProductEvent.getProductsByCategory(
-                                        currentCategoryId),
-                                  );
-                                } else {
-                                  bloc.add(
-                                    const ProductEvent.getAllProducts(),
-                                  );
-                                }
-                              } else {
-                                bloc.add(
-                                  ProductEvent.searchProducts(
-                                    query: query.trim(),
-                                    categoryId: currentSelectedChildId ??
-                                        currentSelectedParentId ??
-                                        0,
-                                  ),
-                                );
-                              }
-                            });
+                        child: Builder(
+                          builder: (context) {
+                            // Lấy category hiện tại
+                            final currentCategoryId = selectedChildId ?? selectedParentId;
+                            String? currentCategoryName;
+                            
+                            if (currentCategoryId != null && currentCategoryId != -1) {
+                              // Tìm tên category
+                              final category = allCategories.firstWhere(
+                                (c) => c.id == currentCategoryId,
+                                orElse: () => subCategories.firstWhere(
+                                  (c) => c.id == currentCategoryId,
+                                  orElse: () => Category(id: 0, name: ''),
+                                ),
+                              );
+                              currentCategoryName = category.name;
+                            }
+                            
+                            return MySearchBar(
+                              showRotatingSuggestions: false,
+                              autoFocus: false,
+                              hintText: currentCategoryName != null
+                                  ? 'Tìm kiếm trong $currentCategoryName'
+                                  : 'Tìm kiếm sản phẩm',
+                              categoryId: currentCategoryId,
+                              categoryName: currentCategoryName,
+                            );
                           },
                         ),
                       ),
@@ -539,21 +524,6 @@ class _ProductPageState extends State<ProductPage> {
                           },
                         );
                       }),
-                      BlocBuilder<ProductBloc, ProductState>(
-                        buildWhen: (previous, current) =>
-                            current is Loading || previous is Loading,
-                        builder: (context, state) {
-                          if (state is Loading) {
-                            return Container(
-                              color: Colors.black12,
-                              child: const Center(
-                                child: CircularProgressIndicator(),
-                              ),
-                            );
-                          }
-                          return const SizedBox.shrink();
-                        },
-                      ),
                     ],
                   ),
                 ),
