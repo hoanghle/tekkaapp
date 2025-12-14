@@ -16,7 +16,7 @@ class Notification with _$Notification {
     @JsonKey(name: 'is_active') @Default(true) bool isActive,
     @JsonKey(name: 'read_at') String? readAt,
     @JsonKey(name: 'user_notification_id') @Default(0) int userNotificationId,
-    @JsonKey(name: 'createdAt') @Default('') String createdAt,
+    @JsonKey(name: 'createdAt') DateTime? createdAt,
     @JsonKey(name: 'updatedAt') @Default('') String updatedAt,
   }) = _Notification;
 

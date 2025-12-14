@@ -219,7 +219,7 @@ class AdminVoucherBloc extends Bloc<AdminVoucherEvent, AdminVoucherState> {
             productIds: event.productIds,
           );
           if (newVoucher != null) {
-            final updatedVouchers = List<Voucher>.from(loadedState.vouchers)
+            final updatedVouchers = List<Voucher>.from(loadedState.availableVouchers)
               ..add(newVoucher);
             emit(const AdminVoucherState.loaded(
               message: "Tạo voucher thành công",

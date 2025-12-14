@@ -264,7 +264,9 @@ class _CheckoutPageState extends State<CheckoutPage> {
                               selectedVoucher: selectedVoucher,
                               orderTotal: total,
                               productIds: [
-                                ...widget.selectedItems.map((item) => item.productId)],
+                                ...widget.selectedItems
+                                    .map((item) => item.productId)
+                              ],
                             ),
                             const SizedBox(height: 16),
                             const Divider(),
@@ -327,7 +329,11 @@ class _CheckoutPageState extends State<CheckoutPage> {
               onTap: isLoading
                   ? null
                   : () => _handleCheckout(
-                      context, selectedAddress, selectedVoucher, paymentMethod),
+                        context,
+                        selectedAddress,
+                        selectedVoucher,
+                        paymentMethod,
+                      ),
               label: isLoading ? 'Đang xử lý...' : 'Đặt hàng',
               buttonColor: AppColor.primaryColor,
               isDisabled: isLoading,

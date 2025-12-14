@@ -59,7 +59,7 @@ class _CartPageState extends State<CartPage> {
                             }
                             return Column(
                               children: [
-                                const SizedBox(height: 25),
+                                const SizedBox(height: 60),
                                 Expanded(
                                   child: ListView.builder(
                                     itemCount: items.length,

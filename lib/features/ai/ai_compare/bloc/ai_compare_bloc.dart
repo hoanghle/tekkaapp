@@ -123,8 +123,10 @@ class AiCompareBloc extends Bloc<AiCompareEvent, AiCompareState> {
           event.products.map((e) => e.name).toList();
       final List<ProductCompareResponse> productResponse =
           await _categoryUsecases.getAttributesOfProducts(productIds);
-      final String aiMessage =
-          await _aiAgentUsecase.compareProducts(productNames);
+      final String aiMessage = await _aiAgentUsecase.compareProducts(
+        productNames,
+        event.aiInstruction,
+      );
       emit(loadedState.copyWith(
         productCompareResponses: productResponse,
         aiMessage: aiMessage,

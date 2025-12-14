@@ -56,11 +56,16 @@ class AIAgentUsecase {
     }
   }
 
-  Future<String> compareProducts(List<String> productNames) async {
+  Future<String> compareProducts(
+    List<String> productNames,
+    String? aiInstruction,
+  ) async {
     try {
-      final Map<String, dynamic> bodyRequest = {"product_names": productNames};
-      final Response response = await ApiService().post(
-          ApiUrls().apiAICompare(), bodyRequest);
+      final Map<String, dynamic> bodyRequest = {
+        "product_names": productNames,
+      };
+      final Response response =
+          await ApiService().post(ApiUrls().apiAICompare(), bodyRequest);
       final Map<String, dynamic> data = json.decode(response.body);
       if (response.statusCode == 200) {
         return data["content"];

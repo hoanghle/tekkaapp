@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/widgets.dart';
 import 'package:intl/intl.dart';
 import 'package:tekka_flutter_project/core/constants/strings.dart';
 import 'package:tekka_flutter_project/core/constants/ui_values.dart';
@@ -128,10 +127,10 @@ class NotiItem extends StatelessWidget {
                     ),
                   )
                 : Text(content, style: AppTextStyle.contentStyle),
-            const SizedBox(height: 4),
+            const SizedBox(height: 8),
             createdAt != null
                 ? Text(
-                    "Ngày tạo: ${DateFormat('dd/MM/yyyy HH:mm').format(createdAt!)}",
+                    "Ngày tạo: ${DateFormat('dd/MM/yyyy').format(createdAt!)}",
                     style: AppTextStyle.contentStyle.copyWith(
                       fontSize: 12,
                       color: AppColor.greyContentColor,

@@ -8,6 +8,8 @@ class AiCompareEvent with _$AiCompareEvent {
       _SelectSubCategory;
   const factory AiCompareEvent.selectProducts(List<Product> products) =
       _SelectProducts;
-  const factory AiCompareEvent.compare({required List<Product> products}) =
-      _Compare;
+  const factory AiCompareEvent.compare({
+    required List<Product> products,
+    String? aiInstruction,
+  }) = _Compare;
 }

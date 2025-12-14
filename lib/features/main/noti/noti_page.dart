@@ -180,6 +180,7 @@ class _NotiPageState extends State<NotiPage> {
                 title: noti.title,
                 content: noti.body,
                 data: noti.notiData,
+                createdAt: noti.createdAt,
                 onTap: () {
                   if (!noti.isRead) {
                     context
@@ -201,6 +202,7 @@ class _NotiPageState extends State<NotiPage> {
                 title: noti.title,
                 content: noti.body,
                 data: noti.notiData,
+                createdAt: noti.createdAt,
                 onTap: () {
                   if (!noti.isRead) {
                     context
@@ -227,8 +229,10 @@ class _NotiPageState extends State<NotiPage> {
       itemBuilder: (context, index) {
         return MyTabItem(
           text: [
-            "Đơn hàng ${state.unreadOrderCount == 0 ? "" : "(${state.unreadOrderCount})"}",
-            "Hệ thống ${state.unreadSystemCount == 0 ? "" : "(${state.unreadSystemCount})"}",
+            // "Đơn hàng ${state.unreadOrderCount == 0 ? "" : "(${state.unreadOrderCount})"}",
+            // "Hệ thống ${state.unreadSystemCount == 0 ? "" : "(${state.unreadSystemCount})"}",
+            "Đơn hàng",
+            "Hệ thống",
           ][index],
           isChosen: state.selectedTabIndex == index,
           itemCount: 2,

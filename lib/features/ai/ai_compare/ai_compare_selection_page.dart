@@ -7,6 +7,7 @@ import 'package:tekka_flutter_project/features/ai/ai_compare/bloc/ai_compare_blo
 import 'package:tekka_flutter_project/models/ai_agent/product_compare_response.dart';
 import 'package:tekka_flutter_project/models/category/category_model.dart';
 import 'package:tekka_flutter_project/widgets/my_app_bar.dart';
+import 'package:tekka_flutter_project/widgets/my_area_text_field.dart';
 import 'package:tekka_flutter_project/widgets/my_button.dart';
 import 'package:tekka_flutter_project/widgets/my_multiple_dropdown.dart';
 
@@ -19,6 +20,7 @@ class AiCompareSelectionPage extends StatefulWidget {
 }
 
 class _AiCompareSelectionPageState extends State<AiCompareSelectionPage> {
+  final TextEditingController _aiAgentController = TextEditingController();
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
@@ -188,6 +190,21 @@ class _AiCompareSelectionPageState extends State<AiCompareSelectionPage> {
                             .add(AiCompareEvent.selectProducts(value));
                       },
                     ),
+                    // const SizedBox(height: 24),
+                    // Text(
+                    //   "Mô tả nhu cầu",
+                    //   style: AppTextStyle.contentStyle.copyWith(
+                    //     fontWeight: FontWeight.w600,
+                    //     fontSize: 16,
+                    //   ),
+                    // ),
+                    // const SizedBox(height: 10),
+                    // MyAreaTextField(
+                    //   controller: _aiAgentController,
+                    //   maxLines: 5,
+                    //   hint:
+                    //       "Hãy mô tả ngắn gọn nhu cầu của bạn để AI có thể cho bạn sản phẩm hợp lý nhất dựa theo dữ kiện so sánh. Ví dụ: Laptop văn phòng tốt nhất; Sinh viên cần chi phí rẻ,...",
+                    // ),
                     const SizedBox(height: 45),
                     !state.isComparing
                         ? MyButton(
@@ -195,9 +212,12 @@ class _AiCompareSelectionPageState extends State<AiCompareSelectionPage> {
                             label: "Tiến hành so sánh",
                             isDisabled: state.selectedProducts.length < 2,
                             onTap: () {
-                              context.read<AiCompareBloc>().add(
-                                  AiCompareEvent.compare(
-                                      products: state.selectedProducts));
+                              context
+                                  .read<AiCompareBloc>()
+                                  .add(AiCompareEvent.compare(
+                                    products: state.selectedProducts,
+                                    // aiInstruction: _aiAgentController.text,
+                                  ));
                             },
                           )
                         : Container(
