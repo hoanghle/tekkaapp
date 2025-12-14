@@ -189,7 +189,10 @@ class ProductBloc extends Bloc<ProductEvent, ProductState> {
 
     try {
       final categories = await _usecases.getAllCategories();
-      final products = await _usecases.getAllProducts();
+      final products = await _usecases.getAllProductsPagination(
+        page: 1,
+        limit: 20,
+      );
 
       final parentCategories = categories
           .where((c) => c.parentId == null || c.parentId == 0)
@@ -203,8 +206,11 @@ class ProductBloc extends Bloc<ProductEvent, ProductState> {
         parentCategories: parentCategories,
         subCategories: subCategories,
         products: products,
+        currentPage: 1,
+        hasMore: products.length >= 20,
       ));
     } catch (e) {
+      print('ERROR loading categories and products: $e');
       emit(ProductState.error(message: "Lỗi khi tải danh mục và sản phẩm: $e"));
     }
   }

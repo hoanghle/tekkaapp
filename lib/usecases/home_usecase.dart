@@ -61,10 +61,15 @@ class HomeUsecases {
     }
   }
 
-  Future<List<Product>> searchProducts(String query) async {
+  Future<List<Product>> searchProducts(String query, {int page = 1, int limit = 20, int? categoryId}) async {
     try {
       final Response response = await ApiService().get(
-        ApiUrls().apiSearchProducts(query, 0), // categoryId = 0 để search tất cả
+        ApiUrls().apiGetProductsPagination(
+          page: page,
+          limit: limit,
+          search: query,
+          categoryId: categoryId,
+        ),
       );
 
       final Map<String, dynamic> responseData = json.decode(response.body);
