@@ -40,7 +40,7 @@ class _BannerCarouselState extends State<BannerCarousel> {
             viewportFraction: 1.0,
             enableInfiniteScroll: true,
             enlargeCenterPage: false,
-            autoPlay: false,
+            autoPlay: true,
             onPageChanged: (index, reason) =>
                 setState(() => activeIndex = index),
           ),

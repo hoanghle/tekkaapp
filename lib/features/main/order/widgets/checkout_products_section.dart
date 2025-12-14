@@ -54,7 +54,8 @@ class _CheckoutProductsSectionState extends State<CheckoutProductsSection> {
                 physics: const NeverScrollableScrollPhysics(),
                 itemCount: displayItems.length,
                 separatorBuilder: (_, __) => Container(
-                  margin: const EdgeInsets.symmetric(vertical: AppValue.defaultSpacing),
+                  margin: const EdgeInsets.symmetric(
+                      vertical: AppValue.defaultSpacing),
                   height: 1,
                   color: AppColor.greyBorderColor,
                 ),
@@ -64,6 +65,7 @@ class _CheckoutProductsSectionState extends State<CheckoutProductsSection> {
                 },
               ),
               if (widget.selectedItems.length > 2) ...[
+                const SizedBox(height: 16),
                 GestureDetector(
                   onTap: () {
                     setState(() {
@@ -106,9 +108,11 @@ class _CheckoutProductsSectionState extends State<CheckoutProductsSection> {
       ],
     );
   }
+
   Widget _buildProductItem(CartItem item) {
     final discount = item.product?.discount ?? 0;
     final priceAfterDiscount = item.price - item.price * (discount / 100);
+    final finalItemPrice = priceAfterDiscount * item.quantity;
 
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -122,8 +126,9 @@ class _CheckoutProductsSectionState extends State<CheckoutProductsSection> {
           ),
           child: Builder(
             builder: (context) {
-              final imageUrl = item.variant?.imageUrl ?? item.product?.imageUrl ?? '';
-              
+              final imageUrl =
+                  item.variant?.imageUrl ?? item.product?.imageUrl ?? '';
+
               return imageUrl.isNotEmpty
                   ? ClipRRect(
                       borderRadius: BorderRadius.circular(8),
@@ -142,66 +147,63 @@ class _CheckoutProductsSectionState extends State<CheckoutProductsSection> {
         ),
         const SizedBox(width: 12),
         Expanded(
-          child: SizedBox(
-            height: 80,
-            child:
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
+            child: SizedBox(
+          height: 80,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(
+                item.product?.name ?? '',
+                style: AppTextStyle.contentStyle,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+              if (item.variant != null && item.variant!.options != null) ...[
                 Text(
-                  item.product?.name ?? '',
-                  style: AppTextStyle.contentStyle,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
+                  'Phân loại: ${item.variant!.options!.map((opt) => opt.value).join(', ')}',
+                  style: AppTextStyle.contentStyle.copyWith(
+                    fontSize: AppValue.smallFontSize,
+                    color: AppColor.greyIconColor,
+                  ),
                 ),
-                if (item.variant != null && item.variant!.options != null) ...[
+              ],
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
                   Text(
-                    'Phân loại: ${item.variant!.options!.map((opt) => opt.value).join(', ')}',
+                    'x${item.quantity}',
                     style: AppTextStyle.contentStyle.copyWith(
                       fontSize: AppValue.smallFontSize,
-                      color: AppColor.greyIconColor,
                     ),
                   ),
-                ],
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Text(
-                      'x${item.quantity}',
-                      style: AppTextStyle.contentStyle.copyWith(
-                        fontSize: AppValue.smallFontSize,
-                      ),
-                    ),
-                    Row(
-                      children: [
-                        if (discount > 0) ...[
-                          Text(
-                            '${_currencyFormat.format(item.price)}đ',
-                            style: AppTextStyle.contentStyle.copyWith(
-                              fontSize: AppValue.smallFontSize,
-                              color: AppColor.greyIconColor,
-                              decoration: TextDecoration.lineThrough,
-                            ),
-                          ),
-                          const SizedBox(width: 8),
-                        ],
+                  Row(
+                    children: [
+                      if (discount > 0) ...[
                         Text(
-                          '${_currencyFormat.format(priceAfterDiscount)}đ',
+                          '${_currencyFormat.format(item.price)}đ',
                           style: AppTextStyle.contentStyle.copyWith(
-                            color: AppColor.primaryColor,
-                            fontWeight: FontWeight.w600,
+                            fontSize: AppValue.smallFontSize,
+                            color: AppColor.greyIconColor,
+                            decoration: TextDecoration.lineThrough,
                           ),
                         ),
+                        const SizedBox(width: 8),
                       ],
-                    ),
-                  ],
-                ),
-
-              ],
-            ),
-          )
-        ),
+                      Text(
+                        '${_currencyFormat.format(finalItemPrice)}đ',
+                        style: AppTextStyle.contentStyle.copyWith(
+                          color: AppColor.primaryColor,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ],
+          ),
+        )),
       ],
     );
   }

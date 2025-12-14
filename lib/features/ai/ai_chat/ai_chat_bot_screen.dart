@@ -100,7 +100,7 @@ class _AIChatBotScreenState extends State<AIChatBotScreen> {
           final messageCount = state.historyMessages.length;
 
           // Tổng item:
-          // - 1 bubble bot typing (nếu có)
+          // - 1 bubble bot typing
           // - messages
           // - 1 loading-more (nếu có)
           final totalCount =

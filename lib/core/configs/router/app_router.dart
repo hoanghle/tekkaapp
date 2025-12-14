@@ -276,9 +276,11 @@ final GoRouter routers = GoRouter(
         final extra = state.extra as Map<String, dynamic>;
         final selectedVoucher = extra['selectedVoucher'] as Voucher?;
         final orderTotal = extra['orderTotal'] as double;
+        final productIds = extra['productIds'] as List<int>;
         return SelectVoucherPage(
           selectedVoucher: selectedVoucher,
           orderTotal: orderTotal,
+          productIds: productIds,
         );
       },
     ),
@@ -562,9 +564,13 @@ final GoRouter routers = GoRouter(
             final res = state.extra as Map<String, dynamic>;
             final AdminVoucherBloc adminVoucherBloc = res['bloc'];
             final Voucher? voucher = res['voucher'];
+            final bool isCreateAgain = res['isCreateAgain'] ?? false;
             return BlocProvider.value(
               value: adminVoucherBloc,
-              child: CreateVoucherPage(voucher: voucher),
+              child: CreateVoucherPage(
+                voucher: voucher,
+                isCreateAgain: isCreateAgain,
+              ),
             );
           },
           routes: [

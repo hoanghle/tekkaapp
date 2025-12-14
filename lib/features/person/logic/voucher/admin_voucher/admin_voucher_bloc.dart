@@ -34,6 +34,10 @@ class AdminVoucherBloc extends Bloc<AdminVoucherEvent, AdminVoucherState> {
     on<_SetInitialInformations>(_handleSetInitialInformations);
     on<_SetInitialProductIds>(_handleSetInitialProductIds);
     on<_DeleteVoucher>(_handleDeleteVoucher);
+    on<_ChangeTab>(_handleChangeTab);
+    on<_GetAvailableVouchers>(_handleGetAvailableVouchers);
+    on<_GetDisabledVouchers>(_handleGetDisabledVouchers);
+    on<_UpdateStatusVoucher>(_handleUpdateVoucherStatus);
   }
 
   FutureOr<void> _handleStarted(
@@ -41,7 +45,15 @@ class AdminVoucherBloc extends Bloc<AdminVoucherEvent, AdminVoucherState> {
     Emitter<AdminVoucherState> emit,
   ) async {
     try {
-      add(const AdminVoucherEvent.getVouchers());
+      emit(const AdminVoucherState.loading());
+      final List<Voucher> availableVouchers =
+          await _voucherUsecase.getAvailableVouchers();
+      final List<Voucher> disabledVouchers =
+          await _voucherUsecase.getDisabledVouchers();
+      emit(AdminVoucherState.loaded(
+        availableVouchers: availableVouchers,
+        disabledVouchers: disabledVouchers,
+      ));
     } catch (e) {
       print("Error at _handleStarted: $e");
       emit(const AdminVoucherState.error("Đã có lỗi xảy ra khi tải voucher"));
@@ -74,6 +86,19 @@ class AdminVoucherBloc extends Bloc<AdminVoucherEvent, AdminVoucherState> {
     String? timeStartError;
     String? timeEndError;
     String? descriptionError;
+    String? minOrderValueError;
+    String? maxOrderValueError;
+
+    DateTime? start;
+    DateTime? end;
+
+    try {
+      final inputFormat = DateFormat('dd/MM/yyyy HH:mm');
+      start = inputFormat.parse(event.timeStart);
+      end = inputFormat.parse(event.timeEnd);
+    } catch (_) {
+      timeStartError = "Định dạng thời gian không hợp lệ";
+    }
 
     if (event.name.isEmpty) {
       nameError = "Vui lòng nhập tên voucher";
@@ -90,14 +115,52 @@ class AdminVoucherBloc extends Bloc<AdminVoucherEvent, AdminVoucherState> {
     if (event.userLimtValue.isEmpty) {
       amountPerPersionError = "Vui lòng không bỏ trống";
     }
+    // if (event.timeStart.isEmpty) {
+    //   timeStartError = "Vui lòng không bỏ trống";
+    // } else if (event.timeStart.compareTo(event.timeEnd) > 0) {
+    //   timeStartError = "Thời gian bắt đầu phải nhỏ hơn thời gian kết thúc";
+    // }
+    // if (event.timeEnd.isEmpty) {
+    //   timeEndError = "Vui lòng không bỏ trống";
+    // } else if (event.timeEnd.compareTo(DateTime.now().toString()) < 0) {
+    //   timeEndError = "Không thể kết thúc trong quá khứ";
+    // }
     if (event.timeStart.isEmpty) {
       timeStartError = "Vui lòng không bỏ trống";
+    } else if (start == null) {
+      timeStartError = "Thời gian bắt đầu không hợp lệ";
     }
+
     if (event.timeEnd.isEmpty) {
       timeEndError = "Vui lòng không bỏ trống";
+    } else if (end == null) {
+      timeEndError = "Thời gian kết thúc không hợp lệ";
     }
+
+    if (start != null && end != null) {
+      if (start.isAfter(end)) {
+        timeStartError = "Thời gian bắt đầu phải nhỏ hơn thời gian kết thúc";
+      }
+
+      if (end.isBefore(DateTime.now())) {
+        timeEndError = "Không thể kết thúc trong quá khứ";
+      }
+    }
+
     if (event.description.isEmpty) {
       descriptionError = "Vui lòng không bỏ trống";
+    }
+
+    if (event.maxDiscountValue != null && event.maxDiscountValue != "") {
+      try {
+        final int maxOrderValue = int.parse(event.maxDiscountValue!);
+        final int value = int.parse(event.value);
+        if (maxOrderValue > value) {
+          maxOrderValueError = "Giá trị không hợp lệ";
+        }
+      } catch (e) {
+        maxOrderValueError = "Giá trị không hợp lệ";
+      }
     }
 
     bool isValid = nameError == null &&
@@ -107,7 +170,8 @@ class AdminVoucherBloc extends Bloc<AdminVoucherEvent, AdminVoucherState> {
         amountPerPersionError == null &&
         timeStartError == null &&
         timeEndError == null &&
-        descriptionError == null;
+        descriptionError == null &&
+        maxOrderValueError == null;
 
     if (!isValid) {
       emit(AdminVoucherState.loaded(
@@ -120,6 +184,8 @@ class AdminVoucherBloc extends Bloc<AdminVoucherEvent, AdminVoucherState> {
         timeStartError: timeStartError,
         timeEndError: timeEndError,
         descriptionError: descriptionError,
+        minOrderValueError: minOrderValueError,
+        maxDiscountValueError: maxOrderValueError,
       ));
       return;
     } else {
@@ -153,13 +219,13 @@ class AdminVoucherBloc extends Bloc<AdminVoucherEvent, AdminVoucherState> {
             productIds: event.productIds,
           );
           if (newVoucher != null) {
-            final updatedVouchers = List<Voucher>.from(loadedState.vouchers)
+            final updatedVouchers = List<Voucher>.from(loadedState.availableVouchers)
               ..add(newVoucher);
             emit(const AdminVoucherState.loaded(
               message: "Tạo voucher thành công",
             ));
             emit(Loaded(
-              vouchers: updatedVouchers,
+              availableVouchers: updatedVouchers,
               message: null,
             ));
           } else {
@@ -343,6 +409,25 @@ class AdminVoucherBloc extends Bloc<AdminVoucherEvent, AdminVoucherState> {
         final inputFormat = DateFormat('dd/MM/yyyy HH:mm');
         final timeStart = inputFormat.parse(event.timeStart);
         final timeEnd = inputFormat.parse(event.timeEnd);
+        String? timeStartError;
+        String? timeEndError;
+        if (timeStart.isAfter(timeEnd)) {
+          timeStartError = "Thời gian bắt đầu phải nhỏ hơn thời gian kết thúc";
+        }
+        if (timeEnd.isBefore(DateTime.now())) {
+          timeEndError = "Không thể kết thúc trong quá khứ";
+        }
+
+        final bool isValid = timeStartError == null && timeEndError == null;
+
+        if (!isValid) {
+          emit(loadedState.copyWith(
+            timeStartError: timeStartError,
+            timeEndError: timeEndError,
+          ));
+          return;
+        }
+
         final Voucher? voucher = await _voucherUsecase.updateVoucher(
           id: event.id,
           code: event.code,
@@ -366,10 +451,10 @@ class AdminVoucherBloc extends Bloc<AdminVoucherEvent, AdminVoucherState> {
         );
 
         if (voucher != null) {
-          final List<Voucher> updatedVoucher = [...loadedState.vouchers];
+          final List<Voucher> updatedVoucher = [...loadedState.availableVouchers];
           updatedVoucher.removeWhere((element) => element.id == voucher.id);
           updatedVoucher.add(voucher);
-          emit(loadedState.copyWith(vouchers: updatedVoucher));
+          emit(loadedState.copyWith(availableVouchers: updatedVoucher));
         } else {
           emit(loadedState.copyWith(message: "Cập nhật voucher thất bại"));
           emit(loadedState.copyWith(message: null));
@@ -436,6 +521,82 @@ class AdminVoucherBloc extends Bloc<AdminVoucherEvent, AdminVoucherState> {
     } catch (e) {
       print("Error at _handleDeleteVoucher: $e");
       emit(const AdminVoucherState.error("Đã có lỗi xảy ra khi xóa voucher"));
+    }
+  }
+
+  FutureOr<void> _handleChangeTab(
+    _ChangeTab event,
+    Emitter<AdminVoucherState> emit,
+  ) async {
+    if (state is Loaded) {
+      final loadedState = state as Loaded;
+      emit(loadedState.copyWith(selectedIndex: event.index));
+    }
+  }
+
+  FutureOr<void> _handleGetAvailableVouchers(
+    _GetAvailableVouchers event,
+    Emitter<AdminVoucherState> emit,
+  ) async {
+    try {
+      if (state is Loaded) {
+        final loadedState = state as Loaded;
+        emit(const AdminVoucherState.loading());
+        final List<Voucher> vouchers =
+            await _voucherUsecase.getAvailableVouchers();
+        emit(loadedState.copyWith(availableVouchers: vouchers));
+      }
+    } catch (e) {
+      print("Error at _handleGetAvailableVouchers: $e");
+      emit(const AdminVoucherState.error("Đã có lỗi xảy ra"));
+    }
+  }
+
+  FutureOr<void> _handleGetDisabledVouchers(
+    _GetDisabledVouchers event,
+    Emitter<AdminVoucherState> emit,
+  ) async {
+    try {
+      if (state is Loaded) {
+        final loadedState = state as Loaded;
+        emit(const AdminVoucherState.loading());
+        final List<Voucher> vouchers =
+            await _voucherUsecase.getDisabledVouchers();
+        emit(loadedState.copyWith(disabledVouchers: vouchers));
+      }
+    } catch (e) {
+      print("Error at _handleGetDisabledVouchers: $e");
+      emit(const AdminVoucherState.error("Đã có lỗi xảy ra"));
+    }
+  }
+
+  FutureOr<void> _handleUpdateVoucherStatus(
+    event,
+    Emitter<AdminVoucherState> emit,
+  ) async {
+    try {
+      if (state is Loaded) {
+        final loadedState = state as Loaded;
+        emit(const AdminVoucherState.loading());
+        final Voucher? updatedVoucher =
+            await _voucherUsecase.updateVoucherStatus(event.id, event.isActive);
+        if (updatedVoucher != null) {
+          final List<Voucher> updatedVouchers = [
+            ...loadedState.availableVouchers
+          ];
+          final index = updatedVouchers.indexWhere((v) => v.id == event.id);
+          if (index != -1) {
+            updatedVouchers[index] = updatedVoucher;
+          }
+          emit(loadedState.copyWith(availableVouchers: updatedVouchers));
+        } else {
+          emit(loadedState.copyWith(
+              message: "Cập nhật thất bại, vui lòng thử lại"));
+        }
+      }
+    } catch (e) {
+      print("Error at _handleUpdateVoucherStatus: $e");
+      emit(const AdminVoucherState.error("Đã có lỗi xảy ra"));
     }
   }
 }

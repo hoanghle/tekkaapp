@@ -131,7 +131,7 @@ class ApiUrls {
   Uri apiDeleteAddress(int addressId) => Uri.parse("$baseUrl/api/user/delete-address/$addressId");
 
   // voucher
-  Uri apiGetUserAvailableVouchers() => Uri.parse("$baseUrl/api/voucher/get-available-vouchers-for-user");
+  Uri apiGetVouchersForOrder() => Uri.parse("$baseUrl/api/voucher/get-available-vouchers-for-order");
   Uri apiGetAllVouchers() => Uri.parse("$baseUrl/api/voucher/get-all-vouchers");
   Uri apiApplyVoucherByCode() => Uri.parse("$baseUrl/api/voucher/apply-voucher");
   Uri apiAddVoucherByCode() => Uri.parse("$baseUrl/api/voucher/add-voucher");
@@ -139,6 +139,9 @@ class ApiUrls {
   Uri apiUpdateVoucher(int voucherId) => Uri.parse("$baseUrl/api/voucher/update-voucher/$voucherId");
   Uri apiDeleteVoucher(int voucherId) => Uri.parse("$baseUrl/api/voucher/delete-voucher/$voucherId");
   Uri apiGetProductsInVoucher(int voucherId) => Uri.parse("$baseUrl/api/voucher/get-products-in-voucher/$voucherId");
+  Uri apiGetAvailableVouchers() => Uri.parse("$baseUrl/api/voucher/get-available-vouchers");
+  Uri apiGetDisabledVouchers() => Uri.parse("$baseUrl/api/voucher/get-disabled-vouchers");
+  Uri apiUpdateStatusVoucher(int voucherId) => Uri.parse("$baseUrl/api/voucher/update-voucher-status/$voucherId");
 
   // AI
   Uri apiAIChat() => Uri.parse("$n8nBaseUrl/ai-agent/chatbot");

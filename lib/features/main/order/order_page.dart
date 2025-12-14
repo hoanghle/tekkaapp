@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:go_router/go_router.dart';
 import 'package:tekka_flutter_project/core/constants/ui_values.dart';
 import 'package:tekka_flutter_project/core/services/session_data.dart';
 import 'package:tekka_flutter_project/features/main/order/bloc/order_bloc.dart';
@@ -15,10 +14,10 @@ class OrderPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isAdmin = SessionData.mine?.role == UserRole.admin;
-    
+
     return BlocProvider(
       create: (context) => OrderBloc()
-        ..add(isAdmin 
+        ..add(isAdmin
             ? const OrderEvent.getAllOrders()
             : OrderEvent.getOrdersByUser(userId: SessionData.mine?.id ?? 0)),
       child: Scaffold(
@@ -59,10 +58,11 @@ class OrderPage extends StatelessWidget {
                       );
 
                       context.read<OrderBloc>().add(
-                        isAdmin
-                            ? const OrderEvent.getAllOrders()
-                            : OrderEvent.getOrdersByUser(userId: SessionData.mine?.id ?? 0),
-                      );
+                            isAdmin
+                                ? const OrderEvent.getAllOrders()
+                                : OrderEvent.getOrdersByUser(
+                                    userId: SessionData.mine?.id ?? 0),
+                          );
                     }
 
                     if (state is Cancelled) {
@@ -74,10 +74,11 @@ class OrderPage extends StatelessWidget {
                       );
 
                       context.read<OrderBloc>().add(
-                        isAdmin
-                            ? const OrderEvent.getAllOrders()
-                            : OrderEvent.getOrdersByUser(userId: SessionData.mine?.id ?? 0),
-                      );
+                            isAdmin
+                                ? const OrderEvent.getAllOrders()
+                                : OrderEvent.getOrdersByUser(
+                                    userId: SessionData.mine?.id ?? 0),
+                          );
                     }
 
                     if (state is StatusUpdated) {
@@ -89,13 +90,13 @@ class OrderPage extends StatelessWidget {
                       );
 
                       context.read<OrderBloc>().add(
-                        isAdmin
-                            ? const OrderEvent.getAllOrders()
-                            : OrderEvent.getOrdersByUser(userId: SessionData.mine?.id ?? 0),
-                      );
+                            isAdmin
+                                ? const OrderEvent.getAllOrders()
+                                : OrderEvent.getOrdersByUser(
+                                    userId: SessionData.mine?.id ?? 0),
+                          );
                     }
                   },
-
                   builder: (context, state) {
                     if (state is Initial) {
                       return const Center(
@@ -114,17 +115,20 @@ class OrderPage extends StatelessWidget {
                         child: Column(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
-                            const Icon(Icons.error_outline, size: 64, color: AppColor.alertColor),
+                            const Icon(Icons.error_outline,
+                                size: 64, color: AppColor.alertColor),
                             const SizedBox(height: 16),
                             Text(state.message),
                             const SizedBox(height: 16),
                             ElevatedButton(
                               onPressed: () {
                                 context.read<OrderBloc>().add(
-                                  isAdmin
-                                      ? const OrderEvent.getAllOrders()
-                                      : OrderEvent.getOrdersByUser(userId: SessionData.mine?.id ?? 0),
-                                );
+                                      isAdmin
+                                          ? const OrderEvent.getAllOrders()
+                                          : OrderEvent.getOrdersByUser(
+                                              userId:
+                                                  SessionData.mine?.id ?? 0),
+                                    );
                               },
                               child: const Text('Thử lại'),
                             ),
@@ -135,7 +139,8 @@ class OrderPage extends StatelessWidget {
 
                     if (state is Created) {
                       return const Center(
-                        child: CircularProgressIndicator(color: AppColor.primaryColor),
+                        child: CircularProgressIndicator(
+                            color: AppColor.primaryColor),
                       );
                     }
 
@@ -148,8 +153,11 @@ class OrderPage extends StatelessWidget {
                           child: Column(
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
-                              const Icon(Icons.shopping_bag_outlined,
-                                  size: 64, color: AppColor.greyIconColor),
+                              const Icon(
+                                Icons.shopping_bag_outlined,
+                                size: 64,
+                                color: AppColor.greyIconColor,
+                              ),
                               const SizedBox(height: 16),
                               Text(
                                 'Chưa có đơn hàng nào',
@@ -165,14 +173,16 @@ class OrderPage extends StatelessWidget {
                         color: AppColor.primaryColor,
                         onRefresh: () async {
                           context.read<OrderBloc>().add(
-                            isAdmin
-                                ? const OrderEvent.getAllOrders()
-                                : OrderEvent.getOrdersByUser(userId: SessionData.mine?.id ?? 0),
-                          );
+                                isAdmin
+                                    ? const OrderEvent.getAllOrders()
+                                    : OrderEvent.getOrdersByUser(
+                                        userId: SessionData.mine?.id ?? 0),
+                              );
                         },
                         child: ListView.separated(
                           itemCount: filtered.length,
-                          separatorBuilder: (_, __) => const SizedBox(height: 12),
+                          separatorBuilder: (_, __) =>
+                              const SizedBox(height: 12),
                           itemBuilder: (_, i) => OrderCard(
                             order: filtered[i],
                             isAdminView: isAdmin,

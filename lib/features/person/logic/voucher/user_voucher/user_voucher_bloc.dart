@@ -36,7 +36,7 @@ class UserVoucherBloc extends Bloc<UserVoucherEvent, UserVoucherState> {
     try {
       emit(const UserVoucherState.loading());
       final List<Voucher> vouchers =
-          await _voucherUsecase.getUserAvailableVouchers();
+          await _voucherUsecase.getAvailableVouchers();
       emit(UserVoucherState.loaded(listVoucher: vouchers));
     } catch (e) {
       print("Error at _handleGetUserVouchers: $e");
@@ -57,7 +57,7 @@ class UserVoucherBloc extends Bloc<UserVoucherEvent, UserVoucherState> {
         final bool success = result["success"] ?? false;
         if (success) {
           final List<Voucher> updatedVouchers =
-              await _voucherUsecase.getUserAvailableVouchers();
+              await _voucherUsecase.getAvailableVouchers();
           emit(const UserVoucherState.loaded(
             message: "Áp dụng voucher thành công",
           ));

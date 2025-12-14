@@ -50,8 +50,8 @@ class BottomCheckoutBar extends StatelessWidget {
             value: allSelected,
             onTap: () {
               context.read<CartBloc>().add(
-                CartEvent.toggleSelectAll(select: !allSelected),
-              );
+                    CartEvent.toggleSelectAll(select: !allSelected),
+                  );
             },
           ),
           const SizedBox(width: 8),
@@ -61,15 +61,16 @@ class BottomCheckoutBar extends StatelessWidget {
             Column(
               crossAxisAlignment: CrossAxisAlignment.end,
               children: [
-                Text(
-                  "${formatCurrency.format(totalOriginal)} đ",
-                  style: AppTextStyle.contentStyle.copyWith(
-                    fontSize: 13,
-                    color: Colors.grey,
-                    decoration: TextDecoration.lineThrough,
-                    decorationColor: AppColor.greyIconColor,
+                if (totalOriginal != 0)
+                  Text(
+                    "${formatCurrency.format(totalOriginal)} đ",
+                    style: AppTextStyle.contentStyle.copyWith(
+                      fontSize: 13,
+                      color: Colors.grey,
+                      decoration: TextDecoration.lineThrough,
+                      decorationColor: AppColor.greyIconColor,
+                    ),
                   ),
-                ),
                 Text(
                   "${formatCurrency.format(totalAfterDiscount)} đ",
                   style: AppTextStyle.lableStyle.copyWith(fontSize: 16),
@@ -80,16 +81,17 @@ class BottomCheckoutBar extends StatelessWidget {
             ElevatedButton(
               onPressed: totalAfterDiscount > 0
                   ? () {
-                // Get selected items
-                final selectedItems = items
-                    .where((item) => selectedIds.contains(item.id))
-                    .toList();
-                context.pushNamed('checkout-page', extra: selectedItems);
-              }
+                      // Get selected items
+                      final selectedItems = items
+                          .where((item) => selectedIds.contains(item.id))
+                          .toList();
+                      context.pushNamed('checkout-page', extra: selectedItems);
+                    }
                   : null,
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppColor.primaryColor,
-                padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(8),
                 ),
@@ -102,29 +104,28 @@ class BottomCheckoutBar extends StatelessWidget {
                 ),
               ),
             ),
-
           ] else ...[
             ElevatedButton(
               onPressed: selectedIds.isNotEmpty
                   ? () async {
-                final confirm = await showConfirmDialog(
-                  context: context,
-                  message:
-                  'Bạn có chắc muốn xoá ${selectedIds.length} sản phẩm đã chọn không?',
-                );
-                if (confirm) {
-                  for (var id in selectedIds) {
-                    context.read<CartBloc>().add(
-                      CartEvent.removeItem(cartItemId: id),
-                    );
-                  }
-                }
-              }
+                      final confirm = await showConfirmDialog(
+                        context: context,
+                        message:
+                            'Bạn có chắc muốn xoá ${selectedIds.length} sản phẩm đã chọn không?',
+                      );
+                      if (confirm) {
+                        for (var id in selectedIds) {
+                          context.read<CartBloc>().add(
+                                CartEvent.removeItem(cartItemId: id),
+                              );
+                        }
+                      }
+                    }
                   : null,
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppColor.primaryColor,
                 padding:
-                const EdgeInsets.symmetric(horizontal: 32, vertical: 12),
+                    const EdgeInsets.symmetric(horizontal: 32, vertical: 12),
                 shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(8)),
               ),

@@ -112,8 +112,7 @@ class _NotiManagementPageState extends State<NotiManagementPage> {
                                       isRead: true,
                                       isGlobalNoti: noti.isGlobal,
                                       data: noti.notiData,
-                                      createdAt:
-                                          DateTime.tryParse(noti.createdAt),
+                                      createdAt: noti.createdAt,
                                       isAdminSystemNoti: true,
                                       isActive: noti.isActive,
                                       onLockTap: () {

@@ -5,19 +5,23 @@ import 'package:intl/intl.dart';
 import 'package:tekka_flutter_project/core/constants/strings.dart';
 import 'package:tekka_flutter_project/core/constants/ui_values.dart';
 import 'package:tekka_flutter_project/models/voucher/voucher.dart';
+import 'package:tekka_flutter_project/models/voucher/voucher_status.dart';
 import 'package:tekka_flutter_project/widgets/my_app_bar.dart';
 import 'package:tekka_flutter_project/widgets/my_button.dart';
+import 'package:tekka_flutter_project/widgets/my_text_field.dart';
 
 import 'bloc/voucher_bloc.dart';
 
 class SelectVoucherPage extends StatefulWidget {
   final Voucher? selectedVoucher;
   final double orderTotal;
+  final List<int> productIds;
 
   const SelectVoucherPage({
     super.key,
     this.selectedVoucher,
     required this.orderTotal,
+    required this.productIds,
   });
 
   @override
@@ -43,24 +47,28 @@ class _SelectVoucherPageState extends State<SelectVoucherPage> {
 
   bool _canUseVoucher(Voucher voucher) {
     final now = DateTime.now();
-    final isActive = voucher.isActive == 1;
+    final isActive = voucher.voucherStatus == VoucherStatus.active;
     final isNotExpired = now.isBefore(voucher.timeEnd);
     final isStarted = now.isAfter(voucher.timeStart);
     final meetsMinOrder = widget.orderTotal >= voucher.minOrderValue;
     final hasUsageLeft = voucher.usedCount < voucher.usageLimit;
 
-    return isActive && isNotExpired && isStarted && meetsMinOrder && hasUsageLeft;
+    return isActive &&
+        isNotExpired &&
+        isStarted &&
+        meetsMinOrder &&
+        hasUsageLeft;
   }
 
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
       create: (context) => VoucherBloc()
-        ..add(const VoucherEvent.loadVouchers())
+        ..add(VoucherEvent.loadVouchers(widget.productIds))
         ..add(VoucherEvent.selectVoucher(voucher: widget.selectedVoucher)),
       child: Scaffold(
         backgroundColor: AppColor.whiteColor,
-        appBar: const MyAppBar(title: 'Chọn voucher'),
+        appBar: const MyAppBar(title: 'CHỌN VOUCHER'),
         body: BlocConsumer<VoucherBloc, VoucherState>(
           listener: (context, state) {
             if (state is CodeApplied) {
@@ -81,24 +89,28 @@ class _SelectVoucherPageState extends State<SelectVoucherPage> {
             }
           },
           builder: (context, state) {
-            if (state is Initial || state is Loading || state is ApplyingCode || state is CodeApplied) {
+            if (state is Initial ||
+                state is Loading ||
+                state is ApplyingCode ||
+                state is CodeApplied) {
               return const Center(child: CircularProgressIndicator());
             }
-            
+
             if (state is Error) {
               return Center(
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    const Icon(Icons.error_outline, size: 64, color: AppColor.alertColor),
+                    const Icon(Icons.error_outline,
+                        size: 64, color: AppColor.alertColor),
                     const SizedBox(height: 16),
                     Text(state.message),
                     const SizedBox(height: 16),
                     ElevatedButton(
                       onPressed: () {
-                        context.read<VoucherBloc>().add(
-                              const VoucherEvent.loadVouchers(),
-                            );
+                        context
+                            .read<VoucherBloc>()
+                            .add(VoucherEvent.loadVouchers(widget.productIds));
                       },
                       child: const Text('Thử lại'),
                     ),
@@ -106,107 +118,105 @@ class _SelectVoucherPageState extends State<SelectVoucherPage> {
                 ),
               );
             }
-            
+
             if (state is Loaded) {
-              final availableVouchers = state.availableVouchers;
-              final allVouchers = state.allVouchers;
-              final selectedVoucher = state.selectedVoucher;
-                return Column(
-                  children: [
-                    Container(
-                      padding: const EdgeInsets.all(16),
-                      color: AppColor.whiteColor,
-                      child: Row(
-                        children: [
-                          Expanded(
-                            child: TextField(
-                              controller: _codeController,
-                              decoration: InputDecoration(
-                                hintText: 'Nhập mã voucher',
-                                border: OutlineInputBorder(
-                                  borderRadius: BorderRadius.circular(8),
-                                ),
-                                contentPadding: const EdgeInsets.symmetric(
-                                  horizontal: 16,
-                                  vertical: 12,
-                                ),
-                              ),
+              final List<Voucher> availableVouchers = state.availableVouchers;
+              final List<Voucher> allVouchers = state.allVouchers;
+              final Voucher? selectedVoucher = state.selectedVoucher;
+              return Column(
+                children: [
+                  Container(
+                    padding: const EdgeInsets.all(16),
+                    color: AppColor.whiteColor,
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      children: [
+                        Expanded(
+                            child: MyTextField(
+                          controller: _codeController,
+                          hintText: "Nhập mã voucher",
+                        )),
+                        const SizedBox(width: 12),
+                        ElevatedButton(
+                          onPressed: () {
+                            if (_codeController.text.isNotEmpty) {
+                              context.read<VoucherBloc>().add(
+                                    VoucherEvent.applyVoucherCode(
+                                      code: _codeController.text,
+                                      productIds: widget.productIds,
+                                    ),
+                                  );
+                            }
+                          },
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: AppColor.primaryColor,
+                            minimumSize: const Size(0, 48),
+                            padding: const EdgeInsets.symmetric(horizontal: 24),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                            elevation: 0,
+                          ),
+                          child: Text(
+                            'Áp dụng',
+                            style: AppTextStyle.lableStyle.copyWith(
+                              color: AppColor.whiteColor,
                             ),
                           ),
-                          const SizedBox(width: 12),
-                          ElevatedButton(
-                            onPressed: () {
-                              if (_codeController.text.isNotEmpty) {
-                                context.read<VoucherBloc>().add(
-                                  VoucherEvent.applyVoucherCode(code: _codeController.text),
-                                );
-                              }
-                            },
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: AppColor.primaryColor,
-                              minimumSize: const Size(0, 48),
-                              padding: const EdgeInsets.symmetric(horizontal: 24),
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(8),
-                              ),
-                              elevation: 0,
-                            ),
-                            child: Text(
-                              'Áp dụng',
-                              style: AppTextStyle.lableStyle.copyWith(
-                                color: AppColor.whiteColor,
-                              ),
-                            ),
-                          )
-                        ],
-                      ),
+                        )
+                      ],
                     ),
-                    Expanded(
-                      child: ListView(
-                        padding: const EdgeInsets.all(16),
-                        children: [
-                          if (availableVouchers.isNotEmpty) ...[
-                            Text(
-                              'Voucher của bạn',
-                              style: AppTextStyle.titleStyle,
-                            ),
-                            const SizedBox(height: 12),
-                            ...availableVouchers.map((voucher) => _buildVoucherCard(voucher, selectedVoucher, context)),
-                            const SizedBox(height: 24),
-                          ],
-                          
-                          if (allVouchers.isNotEmpty) ...[
-                            Text(
-                              'Voucher khác',
-                              style: AppTextStyle.titleStyle,
-                            ),
-                            const SizedBox(height: 12),
-                            ...allVouchers
-                                .where((v) => !availableVouchers.any((av) => av.id == v.id))
-                                .map((voucher) => _buildVoucherCard(voucher, selectedVoucher, context)),
-                          ],
-                        ],
-                      ),
-                    ),
-                    Container(
+                  ),
+                  Expanded(
+                    child: ListView(
                       padding: const EdgeInsets.all(16),
-                      decoration: const BoxDecoration(
-                        color: Colors.white,
-                        border: Border(top: BorderSide(color: Colors.black12)),
-                      ),
-                      child: SafeArea(
-                        child: MyButton(
-                          label: selectedVoucher != null ? 'Áp dụng' : 'Bỏ qua',
-                          onTap: () {
-                            context.pop(selectedVoucher);
-                          },
-                        ),
+                      children: [
+                        if (availableVouchers.isNotEmpty) ...[
+                          const Text(
+                            'Voucher của bạn',
+                            style: AppTextStyle.titleStyle,
+                          ),
+                          const SizedBox(height: 12),
+                          ...availableVouchers.map((voucher) =>
+                              _buildVoucherCard(
+                                  voucher, selectedVoucher, context)),
+                          const SizedBox(height: 24),
+                        ],
+                        if (allVouchers.isNotEmpty) ...[
+                          const Text(
+                            'Voucher khác',
+                            style: AppTextStyle.titleStyle,
+                          ),
+                          const SizedBox(height: 12),
+                          ...allVouchers
+                              .where((v) =>
+                                  !availableVouchers.any((av) => av.id == v.id))
+                              .map((voucher) => _buildVoucherCard(
+                                  voucher, selectedVoucher, context)),
+                        ],
+                      ],
+                    ),
+                  ),
+                  Container(
+                    padding: const EdgeInsets.all(16),
+                    decoration: const BoxDecoration(
+                      color: Colors.white,
+                      border: Border(top: BorderSide(color: Colors.black12)),
+                    ),
+                    child: SafeArea(
+                      child: MyButton(
+                        label: selectedVoucher != null ? 'Áp dụng' : 'Bỏ qua',
+                        onTap: () {
+                          context.pop(selectedVoucher);
+                        },
                       ),
                     ),
-                  ],
-                );
+                  ),
+                ],
+              );
             }
-            
+
             return const SizedBox.shrink();
           },
         ),
@@ -214,7 +224,8 @@ class _SelectVoucherPageState extends State<SelectVoucherPage> {
     );
   }
 
-  Widget _buildVoucherCard(Voucher voucher, Voucher? selectedVoucher, BuildContext context) {
+  Widget _buildVoucherCard(
+      Voucher voucher, Voucher? selectedVoucher, BuildContext context) {
     final canUse = _canUseVoucher(voucher);
     final isSelected = selectedVoucher?.id == voucher.id;
 
@@ -222,20 +233,24 @@ class _SelectVoucherPageState extends State<SelectVoucherPage> {
       onTap: canUse
           ? () {
               context.read<VoucherBloc>().add(
-                VoucherEvent.selectVoucher(
-                  voucher: isSelected ? null : voucher,
-                ),
-              );
+                    VoucherEvent.selectVoucher(
+                      voucher: isSelected ? null : voucher,
+                    ),
+                  );
             }
           : null,
       child: Container(
         margin: const EdgeInsets.only(bottom: 12),
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          color: !canUse ? AppColor.greyD9Color.withOpacity(0.3) : AppColor.primaryColor.withOpacity(0.1),
+          color: !canUse
+              ? AppColor.greyD9Color.withOpacity(0.3)
+              : AppColor.primaryColor.withOpacity(0.1),
           borderRadius: BorderRadius.circular(12),
           border: Border.all(
-            color: isSelected ? AppColor.primaryColor : AppColor.primaryColor.withOpacity(0.3),
+            color: isSelected
+                ? AppColor.primaryColor
+                : AppColor.primaryColor.withOpacity(0.3),
           ),
         ),
         child: Stack(
@@ -251,7 +266,6 @@ class _SelectVoucherPageState extends State<SelectVoucherPage> {
                   height: 70,
                 ),
                 const SizedBox(width: 20),
-                  
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -300,7 +314,9 @@ class _SelectVoucherPageState extends State<SelectVoucherPage> {
                 if (canUse)
                   Icon(
                     isSelected ? Icons.check_circle : Icons.circle_outlined,
-                    color: isSelected ? AppColor.primaryColor : AppColor.greyIconColor,
+                    color: isSelected
+                        ? AppColor.primaryColor
+                        : AppColor.greyIconColor,
                     size: 28,
                   ),
               ],

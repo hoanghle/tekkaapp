@@ -1289,7 +1289,8 @@ class ProductBloc extends Bloc<ProductEvent, ProductState> {
     try {
       String imageUrl = event.image;
       if (imageUrl.isNotEmpty && File(imageUrl).existsSync()) {
-        emit(const ProductState.loading(message: "Đang upload ảnh sản phẩm..."));
+        emit(
+            const ProductState.loading(message: "Đang upload ảnh sản phẩm..."));
         final uploadedUrl = await _usecases.uploadImage(File(imageUrl));
         if (uploadedUrl != null) {
           imageUrl = uploadedUrl;

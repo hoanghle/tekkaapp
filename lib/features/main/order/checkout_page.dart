@@ -113,8 +113,9 @@ class _CheckoutPageState extends State<CheckoutPage> {
         '${selectedAddress.receiverAddress}, ${selectedAddress.wardName}, ${selectedAddress.districtName}, ${selectedAddress.provinceName}';
 
     final note = _noteController.text.trim();
-    final finalTotal = (_calculateTotal() - _calculateDiscount(selectedVoucher)).clamp(0.0, double.infinity);
-    
+    final finalTotal = (_calculateTotal() - _calculateDiscount(selectedVoucher))
+        .clamp(0.0, double.infinity);
+
     context.read<order.OrderBloc>().add(
           order.OrderEvent.createOrder(
             userId: user.id,
@@ -150,15 +151,17 @@ class _CheckoutPageState extends State<CheckoutPage> {
               listener: (context, state) {
                 if (state is order.Created) {
                   // Get payment method from CheckoutBloc state since backend doesn't return it
-                  final checkoutState = context.read<checkout.CheckoutBloc>().state;
+                  final checkoutState =
+                      context.read<checkout.CheckoutBloc>().state;
                   String paymentMethod = 'COD';
                   if (checkoutState is checkout.Loaded) {
                     paymentMethod = checkoutState.selectedPaymentMethod;
                   }
-                  
+
                   if (paymentMethod == "COD") {
                     context.goNamed('order-success-page');
-                  } else if (paymentMethod == "VNPAY" && state.paymentUrl != null) {
+                  } else if (paymentMethod == "VNPAY" &&
+                      state.paymentUrl != null) {
                     final paymentUrl = state.paymentUrl;
                     context.pushNamed('vnp-payment-page', queryParameters: {
                       "paymentUrl": paymentUrl,
@@ -191,7 +194,10 @@ class _CheckoutPageState extends State<CheckoutPage> {
             builder: (context, checkoutState) {
               if (checkoutState is checkout.Initial ||
                   checkoutState is checkout.Loading) {
-                return const Center(child: CircularProgressIndicator());
+                return const Center(
+                    child: CircularProgressIndicator(
+                  color: AppColor.primaryColor,
+                ));
               }
 
               if (checkoutState is checkout.Error) {
@@ -226,9 +232,8 @@ class _CheckoutPageState extends State<CheckoutPage> {
                 final deliveryMethod = checkoutState.selectedDeliveryMethod;
                 final total = _calculateTotal();
                 final discount = _calculateDiscount(selectedVoucher);
-                final finalTotal = (total - discount).clamp(0.0, double.infinity);
-
-                print("final total: $finalTotal");
+                final finalTotal =
+                    (total - discount).clamp(0.0, double.infinity);
 
                 return Column(
                   children: [
@@ -248,35 +253,49 @@ class _CheckoutPageState extends State<CheckoutPage> {
                               selectedAddress: selectedAddress,
                             ),
                             const SizedBox(height: 16),
+                            const Divider(),
+                            const SizedBox(height: 16),
                             CheckoutProductsSection(
-                              selectedItems: widget.selectedItems,
-                            ),
+                                selectedItems: widget.selectedItems),
+                            const SizedBox(height: 16),
+                            const Divider(),
                             const SizedBox(height: 16),
                             VoucherSection(
                               selectedVoucher: selectedVoucher,
                               orderTotal: total,
+                              productIds: [
+                                ...widget.selectedItems
+                                    .map((item) => item.productId)
+                              ],
                             ),
                             const SizedBox(height: 16),
-                            PaymentMethodSection(
-                              selectedMethod: paymentMethod,
-                            ),
+                            const Divider(),
+                            const SizedBox(height: 16),
+                            PaymentMethodSection(selectedMethod: paymentMethod),
+                            const SizedBox(height: 16),
+                            const Divider(),
                             const SizedBox(height: 16),
                             CheckoutNoteSection(
-                              noteController: _noteController,
-                            ),
+                                noteController: _noteController),
+                            const SizedBox(height: 16),
+                            const Divider(),
                             const SizedBox(height: 16),
                             PriceSection(
                               total: total,
                               discount: discount,
                               finalTotal: finalTotal,
                             ),
-                            const SizedBox(height: 100),
+                            const SizedBox(height: 24),
                           ],
                         ),
                       ),
                     ),
-                    _buildBottomBar(context, selectedAddress, selectedVoucher,
-                        paymentMethod),
+                    _buildBottomBar(
+                      context,
+                      selectedAddress,
+                      selectedVoucher,
+                      paymentMethod,
+                    ),
                   ],
                 );
               }
@@ -310,7 +329,11 @@ class _CheckoutPageState extends State<CheckoutPage> {
               onTap: isLoading
                   ? null
                   : () => _handleCheckout(
-                      context, selectedAddress, selectedVoucher, paymentMethod),
+                        context,
+                        selectedAddress,
+                        selectedVoucher,
+                        paymentMethod,
+                      ),
               label: isLoading ? 'Đang xử lý...' : 'Đặt hàng',
               buttonColor: AppColor.primaryColor,
               isDisabled: isLoading,

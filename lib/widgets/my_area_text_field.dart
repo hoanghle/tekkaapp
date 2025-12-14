@@ -7,6 +7,7 @@ class MyAreaTextField extends StatefulWidget {
   final int? maxLength;
   final String? errorText;
   final String label;
+  final String? hint;
   const MyAreaTextField({
     super.key,
     this.controller,
@@ -14,6 +15,7 @@ class MyAreaTextField extends StatefulWidget {
     this.maxLength,
     this.errorText,
     this.label = "",
+    this.hint,
   });
 
   @override
@@ -41,6 +43,9 @@ class _MyAreaTextFieldState extends State<MyAreaTextField> {
           maxLength: widget.maxLength,
           decoration: InputDecoration(
             errorText: widget.errorText,
+            hintText: widget.hint,
+            hintStyle: AppTextStyle.contentStyle
+                .copyWith(color: AppColor.greyContentColor),
             enabledBorder: const OutlineInputBorder(
               borderRadius: BorderRadius.all(Radius.circular(8.0)),
               borderSide: BorderSide(

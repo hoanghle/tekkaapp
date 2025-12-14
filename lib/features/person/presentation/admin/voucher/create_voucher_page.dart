@@ -14,9 +14,11 @@ import 'package:tekka_flutter_project/widgets/my_text_field.dart';
 
 class CreateVoucherPage extends StatefulWidget {
   final Voucher? voucher;
+  final bool isCreateAgain;
   const CreateVoucherPage({
     super.key,
     this.voucher,
+    this.isCreateAgain = false,
   });
 
   @override
@@ -268,14 +270,16 @@ class _CreateVoucherPageState extends State<CreateVoucherPage> {
                     controller: _minValueDiscountController,
                     hintText: "0",
                   ),
-                  _buildInforBoxSection(
-                    title: "Mức giảm tối đa (tùy chọn)",
-                    prefix: Text("đ",
-                        style: AppTextStyle.contentStyle
-                            .copyWith(color: Colors.grey)),
-                    controller: _maxValueDiscountController,
-                    hintText: "0",
-                  ),
+                  if (state.selectedTypeValue == 1)
+                    _buildInforBoxSection(
+                      title: "Mức giảm tối đa (tùy chọn)",
+                      prefix: Text("đ",
+                          style: AppTextStyle.contentStyle
+                              .copyWith(color: Colors.grey)),
+                      controller: _maxValueDiscountController,
+                      hintText: "0",
+                      errorText: state.maxDiscountValueError,
+                    ),
                   _buildInforBoxSection(
                     title: "Số lượng",
                     errorText: state.amountError,
@@ -319,7 +323,8 @@ class _CreateVoucherPageState extends State<CreateVoucherPage> {
                           label: "Xác nhận",
                           onTap: () {
                             // create new voucher
-                            if (widget.voucher == null) {
+                            if (widget.voucher == null ||
+                                widget.isCreateAgain == true) {
                               context
                                   .read<AdminVoucherBloc>()
                                   .add(AdminVoucherEvent.createVoucher(

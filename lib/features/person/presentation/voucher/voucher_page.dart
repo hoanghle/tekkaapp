@@ -70,27 +70,33 @@ class _VoucherPageState extends State<VoucherPage> {
                           },
                         ),
                         const SizedBox(height: 16),
-                        ListView.separated(
-                          separatorBuilder: (context, index) =>
-                              const SizedBox(height: 12),
-                          shrinkWrap: true,
-                          itemCount: state.vouchers.length,
-                          itemBuilder: (context, index) {
-                            final voucher = state.vouchers[index];
-                            return MyVoucher(
-                              name: voucher.name,
-                              type: voucher.type,
-                              timeStart: voucher.timeStart,
-                              timeEnd: voucher.timeEnd,
-                              minOrderValue: voucher.minOrderValue,
-                              usedQuantity: voucher.userLimit,
-                              onDetailedInfoTap: () {
-                                context.pushNamed('detail-voucher-page',
-                                    extra: voucher);
-                              },
-                            );
-                          },
+                        Expanded(
+                          child: ListView.separated(
+                            separatorBuilder: (context, index) =>
+                                const SizedBox(height: 12),
+                            shrinkWrap: true,
+                            itemCount: state.vouchers.length,
+                            itemBuilder: (context, index) {
+                              final voucher = state.vouchers[index];
+                              return MyVoucher(
+                                code: voucher.code,
+                                status: voucher.voucherStatus,
+                                remainingQuantity: voucher.usageLimit - voucher.usedCount,
+                                name: voucher.name,
+                                type: voucher.type,
+                                timeStart: voucher.timeStart,
+                                timeEnd: voucher.timeEnd,
+                                minOrderValue: voucher.minOrderValue,
+                                usedQuantity: voucher.userLimit,
+                                onDetailedInfoTap: () {
+                                  context.pushNamed('detail-voucher-page',
+                                      extra: voucher);
+                                },
+                              );
+                            },
+                          ),
                         ),
+                        const SizedBox(height: 16),
                       ],
                     );
                   },

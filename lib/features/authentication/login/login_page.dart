@@ -3,7 +3,9 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:tekka_flutter_project/core/constants/strings.dart';
 import 'package:tekka_flutter_project/core/constants/ui_values.dart';
+import 'package:tekka_flutter_project/core/services/session_data.dart';
 import 'package:tekka_flutter_project/features/authentication/login/bloc/login_bloc.dart';
+import 'package:tekka_flutter_project/models/role/user_role.dart';
 import 'package:tekka_flutter_project/widgets/my_button.dart';
 import 'package:tekka_flutter_project/widgets/my_text_field.dart';
 
@@ -29,7 +31,11 @@ class _LoginPageState extends State<LoginPage> {
           listener: (context, state) {
             if (state is Success) {
               Navigator.pop(context);
-              context.goNamed('home-page');
+              if (SessionData.mine!.role == UserRole.admin) {
+                context.goNamed('statistics-page');
+              } else {
+                context.goNamed('home-page');
+              }
             }
 
             if (state is Loading) {
