@@ -9,7 +9,6 @@ import 'package:tekka_flutter_project/core/utils/login_helper.dart';
 import 'package:tekka_flutter_project/features/main/home/presentation/widgets/my_search_bar.dart';
 import 'package:tekka_flutter_project/widgets/home/welcome_section.dart';
 import 'package:tekka_flutter_project/widgets/my_icon_button.dart';
-import 'package:tekka_flutter_project/widgets/my_search_button.dart';
 import 'package:tekka_flutter_project/widgets/product_shimmer.dart';
 
 import '../../../../widgets/home/banner.dart';
@@ -185,23 +184,14 @@ class _HomePageState extends State<HomePage> {
                                   },
                                 ),
                                 Positioned(
-                                  top: 0,
-                                  right: 0,
+                                  top: 2,
+                                  right: 4,
                                   child: Container(
-                                    height: 16,
-                                    width: 16,
+                                    height: 10,
+                                    width: 10,
                                     decoration: const BoxDecoration(
                                       color: AppColor.alertColor,
                                       shape: BoxShape.circle,
-                                    ),
-                                    child: Center(
-                                      child: Text(
-                                        state.unreadNotiLength.toString(),
-                                        style: const TextStyle(
-                                          fontSize: 10,
-                                          color: AppColor.whiteColor,
-                                        ),
-                                      ),
                                     ),
                                   ),
                                 ),

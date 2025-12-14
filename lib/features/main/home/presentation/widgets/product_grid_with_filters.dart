@@ -458,19 +458,19 @@ class _ProductGridWithFiltersState extends State<ProductGridWithFilters> {
                     ),
                   ),
                 ),
-              if (!widget.hasMore && sortedProducts.isNotEmpty)
-                const Padding(
-                  padding: EdgeInsets.symmetric(vertical: 16),
-                  child: Center(
-                    child: Text(
-                      'Hết sản phẩm rồi',
-                      style: TextStyle(
-                        fontSize: 14,
-                        color: Colors.grey,
-                      ),
-                    ),
-                  ),
-                ),
+              // if (!widget.hasMore && sortedProducts.isNotEmpty)
+              //   const Padding(
+              //     padding: EdgeInsets.symmetric(vertical: 16),
+              //     child: Center(
+              //       child: Text(
+              //         'Hết sản phẩm rồi',
+              //         style: TextStyle(
+              //           fontSize: 14,
+              //           color: Colors.grey,
+              //         ),
+              //       ),
+              //     ),
+              //   ),
             ],
           ),
         ),
