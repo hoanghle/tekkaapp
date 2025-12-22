@@ -27,6 +27,8 @@ class FirebaseManagementService {
         );
         final Map<String, dynamic> data = json.decode(response.body);
         print("create fcm token: ${data["message"]}");
+      } else {
+        print("fcm token: $token");
       }
     } catch (e) {
       print("Error at initFCM: $e");

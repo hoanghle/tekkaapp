@@ -185,7 +185,10 @@ class _NotiPageState extends State<NotiPage> {
                   if (!noti.isRead) {
                     context
                         .read<notiBloc.NotiBloc>()
-                        .add(notiBloc.NotiEvent.readNoti(noti.id));
+                        .add(notiBloc.NotiEvent.readNoti(
+                          noti.id,
+                          orderId: noti.notiData?.orderId,
+                        ));
                   } else {
                     if (noti.notiData != null) {
                       context.read<notiBloc.NotiBloc>().add(
