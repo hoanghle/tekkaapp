@@ -114,12 +114,13 @@ class NotiBloc extends Bloc<NotiEvent, NotiState> {
             ));
 
             // get order detail to navigate to detail page
-            final Order selectedOrder =
-                await _orderUsecases.getDetailedOrderById(event.id);
-            emit(loadedState.copyWith(selectedOrder: selectedOrder));
-            emit(loadedState.copyWith(selectedOrder: null));
+            if (event.orderId != null) {
+              final Order selectedOrder =
+                  await _orderUsecases.getDetailedOrderById(event.orderId!);
+              emit(loadedState.copyWith(selectedOrder: selectedOrder));
+              emit(loadedState.copyWith(selectedOrder: null));
+            }
           } else if (loadedState.selectedTabIndex == 1) {
-            print("Reading system notification");
             final List<Notification> newSystemList =
                 loadedState.systemNotiList.map((noti) {
               if (noti.id == event.id) {
@@ -212,6 +213,7 @@ class NotiBloc extends Bloc<NotiEvent, NotiState> {
     try {
       if (state is Loaded) {
         final loadedState = state as Loaded;
+        print(">>> _handleGetOrder: ${event.orderId}");
         final Order selectedOrder =
             await _orderUsecases.getDetailedOrderById(event.orderId);
         emit(loadedState.copyWith(selectedOrder: selectedOrder));

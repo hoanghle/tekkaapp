@@ -5,7 +5,8 @@ class NotiEvent with _$NotiEvent {
   const factory NotiEvent.started() = _Started;
   const factory NotiEvent.getSystemNotis() = _GetSystemNotis;
   const factory NotiEvent.getOrderNotis() = _GetOrderNotis;
-  const factory NotiEvent.readNoti(int id) = _ReadNoti;
+  const factory NotiEvent.readNoti(int id, {int? orderId}) = _ReadNoti;
+  
   const factory NotiEvent.readAllNoti({
     required String fromDate,
     required String toDate,
