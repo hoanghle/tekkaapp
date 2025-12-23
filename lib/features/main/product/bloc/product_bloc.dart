@@ -5,6 +5,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:path_provider/path_provider.dart';
+import 'package:tekka_flutter_project/core/constants/numbers.dart';
 import '../../../../models/attribute/attribute_model.dart';
 import '../../../../models/category/category_model.dart';
 import '../../../../models/product/product_model.dart';
@@ -55,6 +56,7 @@ class ProductBloc extends Bloc<ProductEvent, ProductState> {
     on<_SaveSelectedAttributes>(_handleSaveSelectedAttributes);
     on<_ActivateProduct>(_handleActivateProduct);
     on<_DeactivateProduct>(_handleDeactivateProduct);
+    on<_GetAllProductsByAdmin>(_handleGetAllProductsByAdmin);
   }
   FutureOr<void> _handleParentChanged(
     _ParentChanged event,
@@ -1443,6 +1445,17 @@ class ProductBloc extends Bloc<ProductEvent, ProductState> {
       }
     } catch (e) {
       emit(ProductState.error(message: "Lỗi khi cập nhật sản phẩm: $e"));
+    }
+  }
+
+  FutureOr<void> _handleGetAllProductsByAdmin(
+    _GetAllProductsByAdmin event,
+    Emitter<ProductState> emit,
+  ) async {
+    try {
+      
+    } catch (e) {
+      emit(ProductState.error(message: "Lỗi: $e"));
     }
   }
 }

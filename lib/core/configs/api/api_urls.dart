@@ -73,6 +73,12 @@ class ApiUrls {
     return uri.replace(queryParameters: queryParams);
   }
   Uri apiGetAttributesOfProducts() => Uri.parse("$baseUrl/api/product/get-attribute-of-products");
+  Uri apiGetAllProductsByAdmin({
+    int limit = AppNumber.limitLoad,
+    int page = 1,
+    int isActive = 1,
+    String search = "",
+  }) => Uri.parse("$baseUrl/api/product/get-all-products-by-admin?limit=$limit&page=$page&is_active=$isActive&search=$search");
 
   // attribute
   Uri apiCreateAttribute() => Uri.parse("$baseUrl/api/attribute/create-attribute");

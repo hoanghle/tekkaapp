@@ -596,4 +596,32 @@ class CategoryUsecases {
       rethrow;
     }
   }
+
+  Future<List<Product>> getAllProductsByAdminRole({
+    int page = 1,
+    int limit = AppNumber.limitLoad,
+    String search = "",
+    int isActive = 1,
+  }) async {
+    try {
+      final Response response =
+          await ApiService().get(ApiUrls().apiGetAllProductsByAdmin(
+        page: page,
+        limit: limit,
+        search: search,
+        isActive: isActive,
+      ));
+      final Map<String, dynamic> data = json.decode(response.body);
+      if (data["success"] == true) {
+        final List<dynamic> list = data["data"];
+        return list.map((e) => Product.fromJson(e)).toList();
+      } else {
+        return [];
+      }
+    } catch (e) {
+      print("Error at getAllProductsByAdminRole usecase: $e");
+      Exception("Error at getAllProductsByAdminRole usecase: $e");
+      rethrow;
+    }
+  }
 }

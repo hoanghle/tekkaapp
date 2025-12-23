@@ -2,16 +2,17 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
+import 'package:tekka_flutter_project/core/constants/numbers.dart';
 import 'package:tekka_flutter_project/core/constants/strings.dart';
+import 'package:tekka_flutter_project/features/main/product/bloc/product_management/product_management_bloc.dart';
 import 'package:tekka_flutter_project/widgets/my_button.dart';
 import 'package:tekka_flutter_project/widgets/my_icon_button.dart';
+import 'package:tekka_flutter_project/widgets/my_tab_item.dart';
 
 import '../../../../../core/constants/ui_values.dart';
 import '../../../../../models/product/product_model.dart';
 import '../../../../../widgets/my_app_bar.dart';
 import '../../../../../widgets/my_search_button.dart';
-import '../../bloc/product_bloc.dart';
-
 
 class ProductManagerPage extends StatefulWidget {
   const ProductManagerPage({super.key});
@@ -22,11 +23,15 @@ class ProductManagerPage extends StatefulWidget {
 
 class _ProductManagerPageState extends State<ProductManagerPage> {
   final TextEditingController _searchController = TextEditingController();
+  final ScrollController _scrollController = ScrollController();
+  final PageController _pageController = PageController();
 
   @override
   void initState() {
     super.initState();
-    context.read<ProductBloc>().add(const ProductEvent.getAllProducts());
+    context
+        .read<ProductManagementBloc>()
+        .add(const ProductManagementEvent.started());
   }
 
   @override
@@ -73,6 +78,21 @@ class _ProductManagerPageState extends State<ProductManagerPage> {
             child: Text("Quản lý sản phẩm".toUpperCase(),
                 style: AppTextStyle.headerStyle),
           ),
+          const SizedBox(height: 20),
+          BlocBuilder<ProductManagementBloc, ProductManagementState>(
+            builder: (context, state) {
+              return Padding(
+                padding: AppPadding.pageHorizontalPadding,
+                child: SizedBox(
+                  height: 45,
+                  child: _buildTabs(
+                    context,
+                    state,
+                  ),
+                ),
+              );
+            },
+          ),
           const SizedBox(height: 16),
           Padding(
             padding: AppPadding.pageHorizontalPadding,
@@ -82,97 +102,137 @@ class _ProductManagerPageState extends State<ProductManagerPage> {
                 return MySearchField(
                   hintText: 'Tìm kiếm sản phẩm...',
                   controller: _searchController,
-                  onChanged: (query) {},
+                  onChanged: (query) {
+                    context
+                        .read<ProductManagementBloc>()
+                        .add(ProductManagementEvent.searchProduct(query));
+                  },
                 );
               },
             ),
           ),
           Expanded(
-            child: ValueListenableBuilder<TextEditingValue>(
-              valueListenable: _searchController,
-              builder: (context, value, child) {
-                final searchQuery = value.text;
-
-                return BlocConsumer<ProductBloc, ProductState>(
-                  listener: (context, state) {
-                    state.maybeWhen(
-                      orElse: () {},
-                      success: (message, tempProductInfo, products) {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(
-                            content: Text(message),
-                            backgroundColor: Colors.green,
-                          ),
-                        );
-                      },
-                      error: (message, tempProductInfo) {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(
-                            content: Text(message),
-                            backgroundColor: Colors.red,
-                          ),
-                        );
-                      },
-                    );
-                  },
-                  builder: (context, state) {
-                    if (state is Loading) {
-                      return const Center(child: CircularProgressIndicator());
-                    }
-
-                    final products = state.products ?? [];
-                    final filteredProducts =
-                        _filterProducts(products, searchQuery);
-
-                    if (filteredProducts.isEmpty) {
-                      return Center(
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Icon(
-                              Icons.inventory_2_outlined,
-                              size: 80,
-                              color: Colors.grey[400],
-                            ),
-                            const SizedBox(height: 16),
-                            Text(
-                              searchQuery.isEmpty
-                                  ? "Chưa có sản phẩm nào"
-                                  : "Không tìm thấy sản phẩm",
-                              style: AppTextStyle.montStyle.copyWith(
-                                fontSize: 16,
-                                color: Colors.grey[600],
-                              ),
-                            ),
-                          ],
-                        ),
-                      );
-                    }
-
-                    return RefreshIndicator(
-                      onRefresh: () async {
-                        context
-                            .read<ProductBloc>()
-                            .add(const ProductEvent.getAllProducts());
-                      },
-                      child: ListView.separated(
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 16, vertical: 8),
-                        itemCount: filteredProducts.length,
-                        separatorBuilder: (_, __) => const SizedBox(height: 12),
-                        itemBuilder: (context, index) {
-                          final product = filteredProducts[index];
-                          return _ProductManagementCard(product: product);
-                        },
-                      ),
-                    );
-                  },
-                );
-              },
+            child: PageView(
+              controller: _pageController,
+              children: [
+                _buildProductSection(),
+              ],
             ),
           ),
         ],
       ),
+    );
+  }
+
+  ValueListenableBuilder<TextEditingValue> _buildProductSection() {
+    return ValueListenableBuilder<TextEditingValue>(
+      valueListenable: _searchController,
+      builder: (context, value, child) {
+        final searchQuery = value.text;
+
+        return BlocConsumer<ProductManagementBloc, ProductManagementState>(
+          listener: (context, state) {
+            if (state is Error) {
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(
+                  content: Text(state.errorMessage),
+                  backgroundColor: Colors.red,
+                ),
+              );
+            }
+          },
+          builder: (context, state) {
+            if (state is Loaded) {
+              if (state.isLoading) {
+                return const Center(child: CircularProgressIndicator(
+                  color: AppColor.primaryColor,
+                ));
+              }
+
+              final products = state.selectedTabIndex == 0
+                  ? state.activeProducts
+                  : state.deactiveProducts;
+              final filteredProducts = _filterProducts(products, searchQuery);
+
+              if (filteredProducts.isEmpty) {
+                return Center(
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Icon(
+                        Icons.inventory_2_outlined,
+                        size: 80,
+                        color: Colors.grey[400],
+                      ),
+                      const SizedBox(height: 16),
+                      Text(
+                        searchQuery.isEmpty
+                            ? "Chưa có sản phẩm nào"
+                            : "Không tìm thấy sản phẩm",
+                        style: AppTextStyle.montStyle.copyWith(
+                          fontSize: 16,
+                          color: Colors.grey[600],
+                        ),
+                      ),
+                    ],
+                  ),
+                );
+              }
+
+              return RefreshIndicator(
+                onRefresh: () async {
+                  context
+                      .read<ProductManagementBloc>()
+                      .add(ProductManagementEvent.getProducts(
+                        isActive: state.selectedTabIndex == 0 ? 1 : 0,
+                        limit: AppNumber.limitLoad,
+                      ));
+                },
+                child: ListView.separated(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                  itemCount: filteredProducts.length,
+                  separatorBuilder: (_, __) => const SizedBox(height: 12),
+                  itemBuilder: (context, index) {
+                    final product = filteredProducts[index];
+                    return _ProductManagementCard(product: product);
+                  },
+                ),
+              );
+            }
+            return const Center(child: CircularProgressIndicator(
+              color: AppColor.primaryColor,
+            ));
+          },
+        );
+      },
+    );
+  }
+
+  Widget _buildTabs(BuildContext context, ProductManagementState state) {
+    return ListView.builder(
+      controller: _scrollController,
+      shrinkWrap: true,
+      scrollDirection: Axis.horizontal,
+      itemCount: 2,
+      itemBuilder: (context, index) {
+        return MyTabItem(
+          text: [
+            "Đang bán",
+            "Vô hiệu hóa",
+          ][index],
+          isChosen: state.selectedTabIndex == index,
+          itemCount: 2,
+          onTap: () {
+            context.read<ProductManagementBloc>().add(
+                  ProductManagementEvent.changeTab(
+                    index,
+                    _searchController.text,
+                  ),
+                );
+          },
+        );
+      },
     );
   }
 }
@@ -422,12 +482,14 @@ class _ProductManagementCard extends StatelessWidget {
                       label: "Xác nhận",
                       onTap: () {
                         if (product.isActive == 1) {
-                          context.read<ProductBloc>().add(
-                            ProductEvent.deactivateProduct(product.id),
+                          context.read<ProductManagementBloc>().add(
+                                ProductManagementEvent.deactivateProduct(
+                                    product.id),
                               );
                         } else {
-                          context.read<ProductBloc>().add(
-                            ProductEvent.activateProduct(product.id),
+                          context.read<ProductManagementBloc>().add(
+                                ProductManagementEvent.activateProduct(
+                                    product.id),
                               );
                         }
                         Navigator.of(context).pop();
