@@ -7,6 +7,7 @@ import 'package:tekka_flutter_project/models/attribute/attribute_model.dart';
 import 'package:tekka_flutter_project/widgets/my_app_bar.dart';
 import 'package:tekka_flutter_project/widgets/my_button.dart';
 import 'package:tekka_flutter_project/widgets/my_icon_button.dart';
+import 'package:tekka_flutter_project/widgets/my_search_button.dart';
 import 'package:tekka_flutter_project/widgets/my_text_field.dart';
 
 class AttributeManagementPage extends StatefulWidget {
@@ -18,6 +19,7 @@ class AttributeManagementPage extends StatefulWidget {
 }
 
 class _AttributeManagementPageState extends State<AttributeManagementPage> {
+  final TextEditingController _searchController = TextEditingController();
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -45,6 +47,17 @@ class _AttributeManagementPageState extends State<AttributeManagementPage> {
             Text("Quản lý thuộc tính".toUpperCase(),
                 style: AppTextStyle.headerStyle),
             const SizedBox(height: 24),
+            MySearchField(
+              hintText: "Tìm kiếm",
+              controller: _searchController,
+              onChanged: (value) {},
+              onSubmit: (value) {
+                context
+                    .read<AttributeManagementBloc>()
+                    .add(AttributeManagementEvent.search(value));
+              },
+            ),
+            const SizedBox(height: 12),
             BlocConsumer<AttributeManagementBloc, AttributeManagementState>(
               listener: (context, state) {
                 if (state is Loaded && state.message != null) {
@@ -66,7 +79,10 @@ class _AttributeManagementPageState extends State<AttributeManagementPage> {
               builder: (context, state) {
                 if (state is Initial) {
                   return const Expanded(
-                    child: Center(child: CircularProgressIndicator()),
+                    child: Center(
+                        child: CircularProgressIndicator(
+                      color: AppColor.primaryColor,
+                    )),
                   );
                 }
                 return Expanded(

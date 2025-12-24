@@ -47,7 +47,14 @@ class _CategoryManagementPageState extends State<CategoryManagementPage> {
                 },
                 builder: (context, state) {
                   if (state is Loading) {
-                    return const Center(child: CircularProgressIndicator());
+                    return const Center(child: CircularProgressIndicator(
+                      color: AppColor.primaryColor,
+                    ));
+                  }
+                  if (state is Loaded && state.isLoading) {
+                    return const Center(child: CircularProgressIndicator(
+                      color: AppColor.primaryColor,
+                    ));
                   }
                   return SingleChildScrollView(
                     child: CategoryTree(

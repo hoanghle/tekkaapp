@@ -7,6 +7,7 @@ import 'package:tekka_flutter_project/models/noti/notification.dart' as my_noti;
 import 'package:tekka_flutter_project/widgets/my_app_bar.dart';
 import 'package:tekka_flutter_project/widgets/my_area_text_field.dart';
 import 'package:tekka_flutter_project/widgets/my_button.dart';
+import 'package:tekka_flutter_project/widgets/my_search_button.dart';
 import 'package:tekka_flutter_project/widgets/my_text_field.dart';
 import 'package:tekka_flutter_project/widgets/noti_item.dart';
 
@@ -18,6 +19,7 @@ class NotiManagementPage extends StatefulWidget {
 }
 
 class _NotiManagementPageState extends State<NotiManagementPage> {
+  final TextEditingController _searchController = TextEditingController();
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -73,9 +75,10 @@ class _NotiManagementPageState extends State<NotiManagementPage> {
                     builder: (context, state) {
                   return Column(
                     children: [
-                      MyTextField(
-                        hintText: "Tìm kiếm",
-                        onSubmit: (value) {
+                      MySearchField(
+                        hintText: "Tìm kiếm",
+                        controller: _searchController,
+                        onChanged: (value) {
                           context
                               .read<NotiManagementBloc>()
                               .add(NotiManagementEvent.loadSystemNotis(
@@ -83,7 +86,7 @@ class _NotiManagementPageState extends State<NotiManagementPage> {
                               ));
                         },
                       ),
-                      const SizedBox(height: 24),
+                      const SizedBox(height: 10),
                     ],
                   );
                 }),

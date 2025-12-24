@@ -97,10 +97,10 @@ class CategoryUsecases {
     }
   }
 
-  Future<List<Attribute>> getAllAttributes() async {
+  Future<List<Attribute>> getAllAttributes({String? search}) async {
     try {
       final Response response =
-          await ApiService().get(ApiUrls().apiGetAllAttributes());
+          await ApiService().get(ApiUrls().apiGetAllAttributes(search: search ?? ""));
       final Map<String, dynamic> responseData = json.decode(response.body);
       final List<dynamic> data = responseData['data'];
 

@@ -10,4 +10,5 @@ class AttributeManagementEvent with _$AttributeManagementEvent {
     String? name,
     int? isActive}
   ) = _UpdateAttribute;
+  const factory AttributeManagementEvent.search(String query) = _Search;
 }

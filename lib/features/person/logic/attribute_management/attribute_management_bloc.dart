@@ -18,6 +18,7 @@ class AttributeManagementBloc
     on<_Started>(_handleStarted);
     on<_AddAttribute>(_handleAddAttribute);
     on<_UpdateAttribute>(_handleUpdateAttribute);
+    on<_Search>(_handleSearch);
   }
 
   FutureOr<void> _handleStarted(
@@ -104,6 +105,28 @@ class AttributeManagementBloc
       }
     } catch (e) {
       print("Error at _handleUpdateAttribute: $e");
+      emit(const AttributeManagementState.error(
+          "Đã có lỗi xảy ra, vui lòng thử lại!"));
+    }
+  }
+
+  FutureOr<void> _handleSearch(
+    _Search event,
+    Emitter<AttributeManagementState> emit,
+  ) async {
+    try {
+      if (state is Loaded) {
+        final loadedState = state as Loaded;
+        emit(loadedState.copyWith(isLoading: true));
+        final List<Attribute> attributes =
+          await _categoryUsecases.getAllAttributes(search: event.query);
+        emit(loadedState.copyWith(
+          attributes: attributes,
+          isLoading: false,
+        ));
+      }
+    } catch (e) {
+      print("Error at _handleSearch: $e");
       emit(const AttributeManagementState.error(
           "Đã có lỗi xảy ra, vui lòng thử lại!"));
     }

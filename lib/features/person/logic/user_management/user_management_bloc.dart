@@ -102,7 +102,7 @@ class UserManagementBloc
   ) async {
     try {
       emit(const UserManagementState.loading());
-      final List<User> users = await _userUsecases.getUserList();
+      final List<User> users = await _userUsecases.getUserList(search: event.query);
       originalUserList = users;
       emit(UserManagementState.loaded(users: users));
     } catch (e) {

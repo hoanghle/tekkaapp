@@ -49,20 +49,30 @@ class CategoryManagementBloc
         final bool isSuccess = await _categoryUsecases.updateCategory(
             id: event.id, isActive: true);
         if (isSuccess) {
+          emit(loadedState.copyWith(isLoading: true));
           final List<Category> updatedCategories =
-              loadedState.categories.map((cat) {
-            if (cat.id == event.id) {
-              return cat.copyWith(isActive: 1);
-            }
-            return cat;
-          }).toList();
+              await _categoryUsecases.getAllCategoriesByAdminRole();
           final updatedCategoryTree = convertCategoriesToMap(updatedCategories);
-          emit(loadedState.copyWith(message: "Đã mở khóa danh mục"));
+          emit(loadedState.copyWith(message: "Đã mở khóa danh mục", isLoading: false));
           emit(loadedState.copyWith(
             message: null,
             categoryTree: updatedCategoryTree,
             categories: updatedCategories,
           ));
+          // final List<Category> updatedCategories =
+          //     loadedState.categories.map((cat) {
+          //   if (cat.id == event.id) {
+          //     return cat.copyWith(isActive: 1);
+          //   }
+          //   return cat;
+          // }).toList();
+          // final updatedCategoryTree = convertCategoriesToMap(updatedCategories);
+          // emit(loadedState.copyWith(message: "Đã mở khóa danh mục"));
+          // emit(loadedState.copyWith(
+          //   message: null,
+          //   categoryTree: updatedCategoryTree,
+          //   categories: updatedCategories,
+          // ));
         } else {
           emit(loadedState.copyWith(
               message: "Đã có lỗi xảy ra, vui lòng thử lại!"));
@@ -84,22 +94,34 @@ class CategoryManagementBloc
       if (state is Loaded) {
         final loadedState = state as Loaded;
         final bool isSuccess = await _categoryUsecases.updateCategory(
-            id: event.id, isActive: false);
+          id: event.id,
+          isActive: false,
+        );
         if (isSuccess) {
+          emit(loadedState.copyWith(isLoading: true));
           final List<Category> updatedCategories =
-              loadedState.categories.map((cat) {
-            if (cat.id == event.id) {
-              return cat.copyWith(isActive: 0);
-            }
-            return cat;
-          }).toList();
+              await _categoryUsecases.getAllCategoriesByAdminRole();
           final updatedCategoryTree = convertCategoriesToMap(updatedCategories);
-          emit(loadedState.copyWith(message: "Đã vô hiệu hóa danh mục"));
+          emit(loadedState.copyWith(message: "Đã vô hiệu hóa danh mục", isLoading: false));
           emit(loadedState.copyWith(
             message: null,
             categoryTree: updatedCategoryTree,
             categories: updatedCategories,
           ));
+          // final List<Category> updatedCategories =
+          //     loadedState.categories.map((cat) {
+          //   if (cat.id == event.id) {
+          //     return cat.copyWith(isActive: 0);
+          //   }
+          //   return cat;
+          // }).toList();
+          // final updatedCategoryTree = convertCategoriesToMap(updatedCategories);
+          // emit(loadedState.copyWith(message: "Đã vô hiệu hóa danh mục"));
+          // emit(loadedState.copyWith(
+          //   message: null,
+          //   categoryTree: updatedCategoryTree,
+          //   categories: updatedCategories,
+          // ));
         } else {
           emit(loadedState.copyWith(
               message: "Đã có lỗi xảy ra, vui lòng thử lại!"));

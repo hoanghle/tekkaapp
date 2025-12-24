@@ -26,7 +26,9 @@ class ApiUrls {
   Uri apiGetAllCategories() => Uri.parse("$baseUrl/api/category/get-all-categories");
   Uri apiGetAllCategoriesByAdminRole() => Uri.parse("$baseUrl/api/category/get-admin-all-categories");
   Uri apiDeleteCategory(int id) => Uri.parse("$baseUrl/api/category/delete-category/$id");
-  Uri apiGetAllAttributes() => Uri.parse("$baseUrl/api/attribute/get-all-attributes");
+  Uri apiGetAllAttributes({
+    String search = "",
+  }) => Uri.parse("$baseUrl/api/attribute/get-all-attributes?search=$search");
   Uri apiAddAttributeToCategory() => Uri.parse("$baseUrl/api/category-attributes/bulk");
   Uri apiGetAttributesByCategory(int categoryId) => Uri.parse("$baseUrl/api/category-attributes/$categoryId");
   Uri apiUploadImage() => Uri.parse("$baseUrl/api/upload/upload-image/");
@@ -123,7 +125,7 @@ class ApiUrls {
   // user
   Uri apiGetProfileByToken() => Uri.parse('$baseUrl/api/user/get-profile-by-token');
   Uri apiUpdateUserProfileById(int userId) => Uri.parse('$baseUrl/api/user/update-profile-by-id/$userId');
-  Uri apiGetAllUsers() => Uri.parse('$baseUrl/api/user/get-all-users');
+  Uri apiGetAllUsers({String? search}) => Uri.parse('$baseUrl/api/user/get-all-users?search=$search');
   Uri apiActivateUser(int userId) => Uri.parse('$baseUrl/api/user/activate-user/$userId');
   Uri apiUnactivateUser(int userId) => Uri.parse('$baseUrl/api/user/unactivate-user/$userId');
   Uri apiChangeRoleUser(int userId) => Uri.parse('$baseUrl/api/user/change-role/$userId');

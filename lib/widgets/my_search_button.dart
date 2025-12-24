@@ -6,6 +6,7 @@ import '../core/constants/ui_values.dart';
 class MySearchField extends StatefulWidget {
   final String hintText;
   final ValueChanged<String> onChanged;
+  final Function(String)? onSubmit;
   final TextEditingController? controller;
   final EdgeInsetsGeometry? margin;
 
@@ -15,6 +16,7 @@ class MySearchField extends StatefulWidget {
     required this.onChanged,
     this.controller,
     this.margin,
+    this.onSubmit,
   }) : super(key: key);
 
   @override
@@ -48,6 +50,7 @@ class _MySearchFieldState extends State<MySearchField> {
       child: TextField(
         controller: _controller,
         onChanged: widget.onChanged,
+        onSubmitted: widget.onSubmit,
         decoration: InputDecoration(
           hintText: widget.hintText,
           hintStyle: AppTextStyle.montStyle.copyWith(
