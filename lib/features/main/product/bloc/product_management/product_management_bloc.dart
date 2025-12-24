@@ -144,7 +144,7 @@ class ProductManagementBloc
           isActive: 1,
         );
 
-        if (success) {
+        if (success == true) {
           final products = await _categoryUsecases.getAllProductsByAdminRole(
             isActive: state.selectedTabIndex == 0 ? 1 : 0,
             page: currentPage,
@@ -161,7 +161,8 @@ class ProductManagementBloc
             ));
           }
         } else {
-          emit(loadedState.copyWith(message: "Cập nhật thất bại!"));
+          emit(loadedState.copyWith(message: "Đã có lỗi xảy ra, vui lòng thử lại!"));
+          emit(loadedState.copyWith(message: ""));
         }
       }
     } catch (e) {
@@ -199,7 +200,8 @@ class ProductManagementBloc
             ));
           }
         } else {
-          emit(loadedState.copyWith(message: "Cập nhật thất bại!"));
+          emit(loadedState.copyWith(message: "Đã có lỗi xảy ra, vui lòng thử lại!"));
+          emit(loadedState.copyWith(message: ""));
         }
       }
     } catch (e) {

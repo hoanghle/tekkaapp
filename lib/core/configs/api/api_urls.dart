@@ -24,6 +24,7 @@ class ApiUrls {
   Uri apiCreateCategory() => Uri.parse("$baseUrl/api/category/create-category");
   Uri apiCreateFullCategory() => Uri.parse("$baseUrl/api/category/create-full-category");
   Uri apiGetAllCategories() => Uri.parse("$baseUrl/api/category/get-all-categories");
+  Uri apiGetAllCategoriesByAdminRole() => Uri.parse("$baseUrl/api/category/get-admin-all-categories");
   Uri apiDeleteCategory(int id) => Uri.parse("$baseUrl/api/category/delete-category/$id");
   Uri apiGetAllAttributes() => Uri.parse("$baseUrl/api/attribute/get-all-attributes");
   Uri apiAddAttributeToCategory() => Uri.parse("$baseUrl/api/category-attributes/bulk");
@@ -45,7 +46,7 @@ class ApiUrls {
   Uri apiCreateVariant() => Uri.parse("$baseUrl/api/product-variants/");
   Uri apiCreateVariantsBulk() => Uri.parse("$baseUrl/api/product-variants/bulk");
   Uri apiUpdateVariantsBulk() => Uri.parse("$baseUrl/api/product-variants/bulk-update");
-  Uri apiUpdateActivityProduct(int productId) => Uri.parse("$baseUrl/api/product/update-product/$productId");
+  Uri apiUpdateActivityProduct(int productId) => Uri.parse("$baseUrl/api/product/$productId/status");
   Uri apiGetProductsPagination({
     int limit = AppNumber.limitLoad, 
     int page = 1, 

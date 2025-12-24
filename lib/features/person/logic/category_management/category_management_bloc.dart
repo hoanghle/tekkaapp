@@ -26,7 +26,7 @@ class CategoryManagementBloc
     try {
       emit(const CategoryManagementState.loading());
       final List<Category> categories =
-          await _categoryUsecases.getAllCategories();
+          await _categoryUsecases.getAllCategoriesByAdminRole();
       final categoryMap = convertCategoriesToMap(categories);
       emit(CategoryManagementState.loaded(
         categoryTree: categoryMap,
@@ -57,7 +57,7 @@ class CategoryManagementBloc
             return cat;
           }).toList();
           final updatedCategoryTree = convertCategoriesToMap(updatedCategories);
-          emit(loadedState.copyWith(message: "Đã vô hiệu hóa"));
+          emit(loadedState.copyWith(message: "Đã mở khóa danh mục"));
           emit(loadedState.copyWith(
             message: null,
             categoryTree: updatedCategoryTree,
@@ -94,7 +94,7 @@ class CategoryManagementBloc
             return cat;
           }).toList();
           final updatedCategoryTree = convertCategoriesToMap(updatedCategories);
-          emit(loadedState.copyWith(message: "Đã mở khóa thành công"));
+          emit(loadedState.copyWith(message: "Đã vô hiệu hóa danh mục"));
           emit(loadedState.copyWith(
             message: null,
             categoryTree: updatedCategoryTree,

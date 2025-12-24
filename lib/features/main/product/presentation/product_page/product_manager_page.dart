@@ -140,11 +140,66 @@ class _ProductManagerPageState extends State<ProductManagerPage> {
                 ),
               );
             }
+            if (state is Loaded && state.message.isNotEmpty) {
+              showDialog(
+                context: context,
+                builder: (context) {
+                  return Dialog(
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(20.0),
+                      side: const BorderSide(
+                        color: AppColor.primaryColor,
+                        width: 1.0,
+                      ),
+                    ),
+                    insetPadding: AppPadding.pageHorizontalPadding,
+                    child: Container(
+                      padding: AppPadding.pageHorizontalPadding,
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(20.0),
+                        color: Colors.white,
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const SizedBox(height: 20.0),
+                          Center(
+                            child: Text(
+                              "THÔNG BÁO",
+                              style: AppTextStyle.contentStyle.copyWith(
+                                fontSize: 20,
+                                fontWeight: FontWeight.bold,
+                                color: AppColor.primaryColor,
+                              ),
+                            ),
+                          ),
+                          const SizedBox(height: 20.0),
+                          Text(
+                            state.message,
+                            style: AppTextStyle.contentStyle,
+                          ),
+                          const SizedBox(height: 24.0),
+                          MyButton(
+                            label: 'OK',
+                            onTap: () {
+                              Navigator.of(context).pop();
+                            },
+                          ),
+                          const SizedBox(height: 16.0),
+                        ],
+                      ),
+                    ),
+                  );
+                },
+              );
+            }
           },
           builder: (context, state) {
             if (state is Loaded) {
               if (state.isLoading) {
-                return const Center(child: CircularProgressIndicator(
+                return const Center(
+                    child: CircularProgressIndicator(
                   color: AppColor.primaryColor,
                 ));
               }
@@ -200,7 +255,8 @@ class _ProductManagerPageState extends State<ProductManagerPage> {
                 ),
               );
             }
-            return const Center(child: CircularProgressIndicator(
+            return const Center(
+                child: CircularProgressIndicator(
               color: AppColor.primaryColor,
             ));
           },

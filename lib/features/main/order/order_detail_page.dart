@@ -77,7 +77,7 @@ class OrderDetailPage extends StatelessWidget {
                     discount: discount,
                     finalTotal: finalTotal,
                   ),
-                  const SizedBox(height: 100),
+                  const SizedBox(height: 24),
                 ],
               ),
             ),
