@@ -183,7 +183,9 @@ class _AttributeManagementPageState extends State<AttributeManagementPage> {
                       ),
                       const SizedBox(height: 16),
                       state.isLoading
-                          ? const Center(child: CircularProgressIndicator())
+                          ? const Center(child: CircularProgressIndicator(
+                              color: AppColor.primaryColor,
+                          ))
                           : Row(
                               mainAxisAlignment: MainAxisAlignment.center,
                               children: [

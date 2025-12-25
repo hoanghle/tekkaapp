@@ -165,7 +165,9 @@ class _AddAttributeToCategoryPageState
                       );
                     }
                     
-                    return const Center(child: CircularProgressIndicator());
+                    return const Center(child: CircularProgressIndicator(
+                      color: AppColor.primaryColor,
+                    ));
                   },
                 ),
               ),

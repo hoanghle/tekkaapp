@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:go_router/go_router.dart';
+import 'package:tekka_flutter_project/core/constants/ui_values.dart';
 import 'package:tekka_flutter_project/usecases/order_usecase.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 
@@ -107,7 +108,9 @@ class _VnpPaymentPageState extends State<VnpPaymentPage> {
           WebViewWidget(controller: _controller),
           if (_isLoading)
             const Center(
-              child: CircularProgressIndicator(),
+              child: CircularProgressIndicator(
+                color: AppColor.primaryColor,
+              ),
             ),
         ],
       ),

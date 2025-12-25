@@ -179,7 +179,9 @@ class _RevenueTabState extends State<_RevenueTab> {
               builder: (context, state) {
                 if (state is StatisticsLoading) {
                   return const Center(
-                    child: CircularProgressIndicator(),
+                    child: CircularProgressIndicator(
+                      color: AppColor.primaryColor,
+                    ),
                   );
                 }
 
@@ -364,7 +366,9 @@ class _TopProductsTabState extends State<_TopProductsTab> {
               builder: (context, state) {
                 if (state is StatisticsLoading) {
                   return const Center(
-                    child: CircularProgressIndicator(),
+                    child: CircularProgressIndicator(
+                      color: AppColor.primaryColor,
+                    ),
                   );
                 }
 
@@ -561,7 +565,9 @@ class _OrderStatusTabState extends State<_OrderStatusTab> {
               builder: (context, state) {
                 if (state is StatisticsLoading) {
                   return const Center(
-                    child: CircularProgressIndicator(),
+                    child: CircularProgressIndicator(
+                      color: AppColor.primaryColor,
+                    ),
                   );
                 }
 
@@ -805,7 +811,9 @@ class _MonthlyProductStatsTabState extends State<_MonthlyProductStatsTab> {
               builder: (context, state) {
                 if (state is StatisticsLoading) {
                   return const Center(
-                    child: CircularProgressIndicator(),
+                    child: CircularProgressIndicator(
+                      color: AppColor.primaryColor,
+                    ),
                   );
                 }
 
@@ -1130,7 +1138,9 @@ class _InventoryTabState extends State<_InventoryTab> {
                   );
                 }
                 return const Center(
-                  child: CircularProgressIndicator(),
+                  child: CircularProgressIndicator(
+                    color: AppColor.primaryColor,
+                  ),
                 );
               },
             ),
@@ -1139,7 +1149,9 @@ class _InventoryTabState extends State<_InventoryTab> {
               builder: (context, state) {
                 if (state is StatisticsLoading) {
                   return const Center(
-                    child: CircularProgressIndicator(),
+                    child: CircularProgressIndicator(
+                      color: AppColor.primaryColor,
+                    ),
                   );
                 }
                 if (state is InventoryLoaded) {

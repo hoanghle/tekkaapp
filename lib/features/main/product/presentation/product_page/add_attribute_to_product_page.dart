@@ -95,7 +95,9 @@ class _AddAttributeToProductPageState extends State<AddAttributeToProductPage> {
           child: BlocBuilder<ProductBloc, ProductState>(
             builder: (context, state) {
               if (state is Loading) {
-                return const Center(child: CircularProgressIndicator());
+                return const Center(child: CircularProgressIndicator(
+                  color: AppColor.primaryColor,
+                ));
               }
               List<Attribute> attributes = [];
               List<int> selectedIds = [];

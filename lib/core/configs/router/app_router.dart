@@ -20,7 +20,6 @@ import 'package:tekka_flutter_project/features/main/product/presentation/product
 import 'package:tekka_flutter_project/features/main/home/presentation/home_page.dart';
 import 'package:tekka_flutter_project/features/main/home/presentation/search_page.dart';
 import 'package:tekka_flutter_project/features/person/person_page.dart';
-import 'package:tekka_flutter_project/features/main/product/presentation/product_page/old_product_manager_page.dart';
 import 'package:tekka_flutter_project/features/main/product/presentation/product_page/product_manager_page.dart';
 import 'package:tekka_flutter_project/features/person/logic/attribute_management/attribute_management_bloc.dart';
 import 'package:tekka_flutter_project/features/person/logic/category_management/category_management_bloc.dart';

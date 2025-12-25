@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:tekka_flutter_project/core/constants/ui_values.dart';
 import 'package:tekka_flutter_project/core/services/session_data.dart';
@@ -46,10 +47,10 @@ class _OrderCardState extends State<OrderCard> {
 
   Future<void> _checkAllReviewed() async {
     setState(() => _isCheckingReviews = true);
-    
+
     try {
       bool allReviewed = true;
-      
+
       for (var item in widget.order.items) {
         final product = item.product;
         if (product != null) {
@@ -57,14 +58,14 @@ class _OrderCardState extends State<OrderCard> {
             orderId: widget.order.id,
             productId: product.id,
           );
-          
+
           if (!isReviewed) {
             allReviewed = false;
             break;
           }
         }
       }
-      
+
       if (mounted) {
         setState(() {
           _allReviewed = allReviewed;
@@ -150,7 +151,9 @@ class _OrderCardState extends State<OrderCard> {
                         ),
                         const SizedBox(width: 4),
                         Icon(
-                          _isExpanded ? Icons.keyboard_arrow_up : Icons.keyboard_arrow_down,
+                          _isExpanded
+                              ? Icons.keyboard_arrow_up
+                              : Icons.keyboard_arrow_down,
                           color: AppColor.primaryColor,
                           size: 20,
                         ),
@@ -161,9 +164,7 @@ class _OrderCardState extends State<OrderCard> {
                 const SizedBox(height: 12),
                 const Divider(height: 1),
                 const SizedBox(height: 12),
-                
                 if (widget.isAdminView) ..._buildCustomerInfo(),
-                
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
@@ -180,7 +181,6 @@ class _OrderCardState extends State<OrderCard> {
                   ],
                 ),
                 const SizedBox(height: 12),
-
                 if (widget.isAdminView)
                   _buildAdminButtons(context)
                 else
@@ -197,125 +197,127 @@ class _OrderCardState extends State<OrderCard> {
     final product = item.product;
     final variant = item.variant;
 
-    final String variantText =
-    (variant != null && variant.options != null)
+    final String variantText = (variant != null && variant.options != null)
         ? variant.options.map((o) => o.value).join(', ')
         : '';
 
     final discount = product?.discount ?? 0;
     final price = item.price;
     final priceBeforeDiscount =
-    discount > 0 ? (price / (1 - discount / 100)).round() : price;
+        discount > 0 ? (price / (1 - discount / 100)).round() : price;
 
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Container(
-            width: 80,
-            height: 80,
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(8),
-              border: Border.all(color: AppColor.greyBorderColor),
-              image: () {
+      child: GestureDetector(
+        onTap: () => context.pushNamed('product-detail-page',
+            pathParameters: {"id": product.id.toString()}),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Container(
+              width: 80,
+              height: 80,
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(8),
+                border: Border.all(color: AppColor.greyBorderColor),
+                image: () {
+                  final imageUrl = variant?.imageUrl ?? product?.imageUrl;
+                  return imageUrl != null
+                      ? DecorationImage(
+                          image: NetworkImage(imageUrl),
+                          fit: BoxFit.cover,
+                        )
+                      : null;
+                }(),
+              ),
+              child: () {
                 final imageUrl = variant?.imageUrl ?? product?.imageUrl;
-                return imageUrl != null
-                    ? DecorationImage(
-                        image: NetworkImage(imageUrl),
-                        fit: BoxFit.cover,
-                      )
+                return imageUrl == null
+                    ? const Icon(Icons.image, color: AppColor.greyIconColor)
                     : null;
               }(),
             ),
-            child: () {
-              final imageUrl = variant?.imageUrl ?? product?.imageUrl;
-              return imageUrl == null
-                  ? const Icon(Icons.image, color: AppColor.greyIconColor)
-                  : null;
-            }(),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: SizedBox(
-              height: 80,
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Expanded(
-                    child: Align(
-                      alignment: Alignment.centerLeft,
-                      child: Text(
-                        product?.name ?? '',
-                        style: AppTextStyle.contentStyle.copyWith(
-                          fontWeight: FontWeight.w600,
-                        ),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ),
-                  ),
-                  Expanded(
-                    child: Align(
-                      alignment: Alignment.centerLeft,
-                      child: Text(
-                        variantText.isNotEmpty
-                            ? 'Phân loại: $variantText'
-                            : '',
-                        style: AppTextStyle.contentStyle.copyWith(
-                          fontSize: AppValue.smallFontSize,
-                          color: AppColor.greyIconColor,
-                        ),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ),
-                  ),
-                  Expanded(
-                    child: Align(
-                      alignment: Alignment.centerLeft,
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Text(
-                            'x${item.amount}',
-                            style: AppTextStyle.contentStyle.copyWith(
-                              fontSize: AppValue.smallFontSize,
-                              color: AppColor.greyIconColor,
-                            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: SizedBox(
+                height: 80,
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Expanded(
+                      child: Align(
+                        alignment: Alignment.centerLeft,
+                        child: Text(
+                          product?.name ?? '',
+                          style: AppTextStyle.contentStyle.copyWith(
+                            fontWeight: FontWeight.w600,
                           ),
-
-                          Row(
-                            children: [
-                              if (discount > 0) ...[
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                    ),
+                    Expanded(
+                      child: Align(
+                        alignment: Alignment.centerLeft,
+                        child: Text(
+                          variantText.isNotEmpty
+                              ? 'Phân loại: $variantText'
+                              : '',
+                          style: AppTextStyle.contentStyle.copyWith(
+                            fontSize: AppValue.smallFontSize,
+                            color: AppColor.greyIconColor,
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                    ),
+                    Expanded(
+                      child: Align(
+                        alignment: Alignment.centerLeft,
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Text(
+                              'x${item.amount}',
+                              style: AppTextStyle.contentStyle.copyWith(
+                                fontSize: AppValue.smallFontSize,
+                                color: AppColor.greyIconColor,
+                              ),
+                            ),
+                            Row(
+                              children: [
+                                if (discount > 0) ...[
+                                  Text(
+                                    '${_currencyFormat.format(priceBeforeDiscount)}đ',
+                                    style: AppTextStyle.contentStyle.copyWith(
+                                      fontSize: AppValue.smallFontSize,
+                                      color: AppColor.greyIconColor,
+                                      decoration: TextDecoration.lineThrough,
+                                    ),
+                                  ),
+                                  const SizedBox(width: 6),
+                                ],
                                 Text(
-                                  '${_currencyFormat.format(priceBeforeDiscount)}đ',
+                                  '${_currencyFormat.format(price)}đ',
                                   style: AppTextStyle.contentStyle.copyWith(
-                                    fontSize: AppValue.smallFontSize,
-                                    color: AppColor.greyIconColor,
-                                    decoration: TextDecoration.lineThrough,
+                                    fontWeight: FontWeight.w600,
+                                    color: AppColor.primaryColor,
                                   ),
                                 ),
-                                const SizedBox(width: 6),
                               ],
-                              Text(
-                                '${_currencyFormat.format(price)}đ',
-                                style: AppTextStyle.contentStyle.copyWith(
-                                  fontWeight: FontWeight.w600,
-                                  color: AppColor.primaryColor,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ],
+                            ),
+                          ],
+                        ),
                       ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -326,7 +328,8 @@ class _OrderCardState extends State<OrderCard> {
       const SizedBox(height: 6),
       _buildInfoRow(Icons.phone_outlined, widget.order.userPhone),
       const SizedBox(height: 6),
-      _buildInfoRow(Icons.location_on_outlined, widget.order.userAddress, maxLines: 2),
+      _buildInfoRow(Icons.location_on_outlined, widget.order.userAddress,
+          maxLines: 2),
       const SizedBox(height: 6),
       _buildInfoRow(
         Icons.payment_outlined,
@@ -434,11 +437,11 @@ class _OrderCardState extends State<OrderCard> {
               message: 'Bạn có chắc chắn muốn xác nhận đơn hàng này không?',
               onConfirm: () {
                 context.read<OrderBloc>().add(
-                  OrderEvent.adminUpdateOrderStatus(
-                    orderId: widget.order.id,
-                    status: 'confirmed',
-                  ),
-                );
+                      OrderEvent.adminUpdateOrderStatus(
+                        orderId: widget.order.id,
+                        status: 'confirmed',
+                      ),
+                    );
               },
             ),
             style: ElevatedButton.styleFrom(
@@ -466,7 +469,7 @@ class _OrderCardState extends State<OrderCard> {
     final canCancel = widget.order.status == 'pending';
     final isDelivered = widget.order.status == 'delivered';
     final isCompleted = widget.order.status == 'completed';
-    
+
     return Row(
       children: [
         Expanded(
@@ -511,15 +514,17 @@ class _OrderCardState extends State<OrderCard> {
                         ? () => _showCancelConfirmDialog(
                               context,
                               title: 'XÁC NHẬN HỦY ĐƠN',
-                              message: 'Bạn có chắc chắn muốn hủy đơn hàng này không?',
+                              message:
+                                  'Bạn có chắc chắn muốn hủy đơn hàng này không?',
                             )
                         : null)),
             style: ElevatedButton.styleFrom(
-              backgroundColor: (isCompleted && !_isCheckingReviews && !_allReviewed) ||
-                      isDelivered ||
-                      canCancel
-                  ? AppColor.primaryColor
-                  : AppColor.greyIconColor,
+              backgroundColor:
+                  (isCompleted && !_isCheckingReviews && !_allReviewed) ||
+                          isDelivered ||
+                          canCancel
+                      ? AppColor.primaryColor
+                      : AppColor.greyIconColor,
               padding: const EdgeInsets.symmetric(vertical: 12),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(8),
@@ -555,15 +560,15 @@ class _OrderCardState extends State<OrderCard> {
       context: context,
       builder: (context) => const RejectReasonDialog(),
     );
-    
+
     if (reason != null && context.mounted) {
       context.read<OrderBloc>().add(
-        OrderEvent.adminUpdateOrderStatus(
-          orderId: widget.order.id,
-          status: 'cancelled',
-          cancelReason: reason,
-        ),
-      );
+            OrderEvent.adminUpdateOrderStatus(
+              orderId: widget.order.id,
+              status: 'cancelled',
+              cancelReason: reason,
+            ),
+          );
     }
   }
 
@@ -585,8 +590,8 @@ class _OrderCardState extends State<OrderCard> {
         onConfirm();
       } else {
         context.read<OrderBloc>().add(
-          OrderEvent.cancelOrder(orderId: widget.order.id),
-        );
+              OrderEvent.cancelOrder(orderId: widget.order.id),
+            );
       }
     }
   }
@@ -602,8 +607,8 @@ class _OrderCardState extends State<OrderCard> {
 
     if (confirmed && context.mounted) {
       context.read<OrderBloc>().add(
-        OrderEvent.userConfirmReceived(orderId: widget.order.id),
-      );
+            OrderEvent.userConfirmReceived(orderId: widget.order.id),
+          );
     }
   }
 

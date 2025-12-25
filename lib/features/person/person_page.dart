@@ -235,17 +235,17 @@ class PersonPage extends StatelessWidget {
       children: [
         _buildOptionItem(
           label: "Chính sách và điều khoản",
-          onTap: () => context.goNamed('register-page'),
+          onTap: () => context.pushNamed('policy-page'),
         ),
         const SizedBox(height: 16),
         _buildOptionItem(
           label: "Hỗ trợ",
-          onTap: () => context.goNamed('register-page'),
+          onTap: () => context.pushNamed('support-page'),
         ),
         const SizedBox(height: 16),
         _buildOptionItem(
           label: "Đăng nhập",
-          onTap: () => context.goNamed('login-page'),
+          onTap: () => context.pushNamed('login-page'),
         ),
       ],
     );

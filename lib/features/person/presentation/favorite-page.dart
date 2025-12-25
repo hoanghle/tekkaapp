@@ -40,7 +40,9 @@ class _FavoritePageState extends State<FavoritePage> {
                 builder: (context, state) {
                   if (state is FavoriteLoading) {
                     return const Center(
-                      child: CircularProgressIndicator(),
+                      child: CircularProgressIndicator(
+                        color: AppColor.primaryColor,
+                      ),
                     );
                   }
                   

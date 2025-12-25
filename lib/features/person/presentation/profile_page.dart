@@ -160,7 +160,9 @@ class _ProfilePageState extends State<ProfilePage> {
                               ),
                             )
                           : const Center(
-                              child: CircularProgressIndicator(),
+                              child: CircularProgressIndicator(
+                                color: AppColor.primaryColor,
+                              ),
                             )
                     ],
                   );
