@@ -10,6 +10,7 @@ class RegisterState with _$RegisterState {
     String? rePasswordError,
     String? otpError,
     @Default(0) int countdown,
+    @Default(false) bool isTickedPolicyBox,
   }) = Initial;
   const factory RegisterState.loading() = Loading;
   const factory RegisterState.success() = Success;
@@ -26,4 +27,5 @@ class RegisterState with _$RegisterState {
   String? get rePasswordError =>
       mapOrNull(initial: (value) => value.rePasswordError);
   String? get otpError => mapOrNull(initial: (value) => value.otpError);
+  bool get isTickedPolicyBox => mapOrNull(initial: (value) => value.isTickedPolicyBox) ?? false;
 }

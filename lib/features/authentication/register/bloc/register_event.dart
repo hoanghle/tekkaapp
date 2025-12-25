@@ -30,4 +30,5 @@ class RegisterEvent with _$RegisterEvent {
 
   const factory RegisterEvent.startCountdown() = _RegisterEventStartCountdown;
   const factory RegisterEvent.tickCountdown() = _RegisterEventTickCountdown;
+  const factory RegisterEvent.tickPolicyBox(bool isTick) = _RegisterEventTickPolicyBox;
 }

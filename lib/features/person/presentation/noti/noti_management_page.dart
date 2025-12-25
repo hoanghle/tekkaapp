@@ -8,7 +8,6 @@ import 'package:tekka_flutter_project/widgets/my_app_bar.dart';
 import 'package:tekka_flutter_project/widgets/my_area_text_field.dart';
 import 'package:tekka_flutter_project/widgets/my_button.dart';
 import 'package:tekka_flutter_project/widgets/my_search_button.dart';
-import 'package:tekka_flutter_project/widgets/my_text_field.dart';
 import 'package:tekka_flutter_project/widgets/noti_item.dart';
 
 class NotiManagementPage extends StatefulWidget {

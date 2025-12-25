@@ -20,6 +20,7 @@ class RegisterBloc extends Bloc<RegisterEvent, RegisterState> {
     on<_RegisterEventResendOTP>(_handleResendOTP);
     on<_RegisterEventStartCountdown>(_handleStartCountdown);
     on<_RegisterEventTickCountdown>(_handleTickCountdown);
+    on<_RegisterEventTickPolicyBox>(_handleTickPolicyBox);
   }
 
   @override
@@ -211,6 +212,21 @@ class RegisterBloc extends Bloc<RegisterEvent, RegisterState> {
       }
     } else {
       _countdownTimer?.cancel();
+    }
+  }
+
+  FutureOr<void> _handleTickPolicyBox(
+    _RegisterEventTickPolicyBox event,
+    Emitter<RegisterState> emit,
+  ) async {
+    try {
+      if (state is Initial) {
+        final initState = state as Initial;
+        emit(initState.copyWith(isTickedPolicyBox: event.isTick));
+      }
+    } catch (e) {
+      print("get error at _handleTickPolicyBox: $e");
+
     }
   }
 }

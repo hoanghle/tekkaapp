@@ -4,6 +4,7 @@ import 'package:tekka_flutter_project/core/constants/strings.dart';
 import 'package:tekka_flutter_project/core/constants/ui_values.dart';
 import 'package:tekka_flutter_project/core/services/session_data.dart';
 import 'package:tekka_flutter_project/models/role/user_role.dart';
+import 'package:tekka_flutter_project/widgets/my_button.dart';
 
 class PersonPage extends StatelessWidget {
   final UserRole userRole;
@@ -23,11 +24,10 @@ class PersonPage extends StatelessWidget {
           },
         ),
         PersonOption(
-          title: 'Địa điểm giao hàng',
-          onTap: () {
-            context.pushNamed('address-page');
-          }
-        ),
+            title: 'Địa điểm giao hàng',
+            onTap: () {
+              context.pushNamed('address-page');
+            }),
         PersonOption(
           title: 'Kho Voucher',
           onTap: () {
@@ -61,8 +61,7 @@ class PersonPage extends StatelessWidget {
         PersonOption(
           title: 'Đăng xuất',
           onTap: () {
-            SessionData.logout();
-            context.goNamed('login-page');
+            _showWarningLogoutDialog(context);
           },
           hasArrowRight: false,
         ),
@@ -248,6 +247,88 @@ class PersonPage extends StatelessWidget {
           onTap: () => context.pushNamed('login-page'),
         ),
       ],
+    );
+  }
+
+  void _showWarningLogoutDialog(BuildContext context) {
+    showDialog(
+      context: context,
+      builder: (context) => Dialog(
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(20.0),
+            side: const BorderSide(
+              color: AppColor.primaryColor,
+              width: 1.0,
+            ),
+          ),
+          insetPadding: AppPadding.pageHorizontalPadding,
+          child: Container(
+            padding: AppPadding.pageHorizontalPadding,
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(20.0),
+              color: Colors.white,
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Align(
+                  alignment: Alignment.topRight,
+                  child: IconButton(
+                    icon: const Icon(Icons.close, color: AppColor.primaryColor),
+                    onPressed: () {
+                      Navigator.of(context).pop();
+                    },
+                  ),
+                ),
+                Center(
+                  child: Text(
+                    "THÔNG BÁO",
+                    style: AppTextStyle.titleStyle.copyWith(
+                      fontSize: 20,
+                      color: AppColor.primaryColor,
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 16.0),
+                Text(
+                  "Bạn có chắc chắn muốn đăng xuất không?",
+                  style: AppTextStyle.contentStyle.copyWith(
+                    fontSize: 16.0,
+                  ),
+                  textAlign: TextAlign.center,
+                ),
+                const SizedBox(height: 20.0),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Expanded(
+                      child: MyButton(
+                        width: 100.0,
+                        label: "Hủy",
+                        buttonColor: AppColor.primaryColor,
+                        onTap: () {
+                          Navigator.of(context).pop();
+                        },
+                      ),
+                    ),
+                    const SizedBox(width: 16.0),
+                    Expanded(
+                      child: MyButton(
+                        width: 100.0,
+                        label: "Xác nhận",
+                        onTap: () {
+                          SessionData.logout();
+                          context.goNamed('login-page');
+                        },
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 16.0),
+              ],
+            ),
+          ),
+        ),
     );
   }
 }
