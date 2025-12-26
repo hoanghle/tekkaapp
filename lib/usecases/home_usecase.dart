@@ -4,13 +4,14 @@ import 'package:flutter/foundation.dart';
 import 'package:tekka_flutter_project/core/configs/api/api_urls.dart';
 import 'package:tekka_flutter_project/core/services/api_service.dart';
 import '../models/product/product_model.dart';
+import '../models/banner/banner_model.dart';
 
 class HomeUsecases {
   static final HomeUsecases _singleton = HomeUsecases._internal();
   factory HomeUsecases() => _singleton;
   HomeUsecases._internal();
 
-  Future<List<String>> getHomeBanners() async {
+  Future<List<BannerModel>> getHomeBanners() async {
     try {
       final Response response =
       await ApiService().get(ApiUrls().apiGetHomeBanners());
@@ -20,7 +21,7 @@ class HomeUsecases {
           responseData["success"] == true &&
           responseData["data"] != null) {
         final List<dynamic> list = responseData["data"];
-        return list.map((e) => e["url"].toString()).toList();
+        return list.map((e) => BannerModel.fromJson(e)).toList();
       } else {
         debugPrint("getHomeBanners failed: ${response.body}");
         return [];

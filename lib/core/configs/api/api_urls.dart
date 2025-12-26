@@ -113,6 +113,15 @@ class ApiUrls {
   //home
   Uri apiGetHomeProducts() => Uri.parse("$baseUrl/api/home/get-products");
   Uri apiGetHomeBanners() => Uri.parse("$baseUrl/api/home/get-banner");
+  
+  //banner management
+  Uri apiGetAllBanners() => Uri.parse("$baseUrl/api/banner/list");
+  Uri apiCreateBanner() => Uri.parse("$baseUrl/api/banner/create");
+  Uri apiUpdateBanner(int id) => Uri.parse("$baseUrl/api/banner/$id");
+  Uri apiDeleteBanner(int id) => Uri.parse("$baseUrl/api/banner/$id");
+  Uri apiToggleBannerActive(int id) => Uri.parse("$baseUrl/api/banner/$id/toggle-active");
+  Uri apiReorderBanners() => Uri.parse("$baseUrl/api/banner/reorder/update");
+
   // user
   Uri apiGetProfileByToken() => Uri.parse('$baseUrl/api/user/get-profile-by-token');
   Uri apiUpdateUserProfileById(int userId) => Uri.parse('$baseUrl/api/user/update-profile-by-id/$userId');

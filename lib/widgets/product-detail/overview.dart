@@ -43,23 +43,9 @@ class _OverviewState extends State<Overview> {
 
     print("discount: ${widget.discount}");
 
-    if (widget.thumbnailPrices != null && widget.thumbnailPrices!.length > 1) {
-      int minIndex = 1;
-      int minPrice = widget.thumbnailPrices![1];
-      for (int i = 2; i < widget.thumbnailPrices!.length; i++) {
-        if (widget.thumbnailPrices![i] < minPrice) {
-          minPrice = widget.thumbnailPrices![i];
-          minIndex = i;
-        }
-      }
-      _currentIndex = minIndex;
-      _currentImage = widget.thumbnails[minIndex];
-      _pageController = PageController(initialPage: minIndex);
-    } else {
-      _currentIndex = 0;
-      _currentImage = widget.mainImage;
-      _pageController = PageController();
-    }
+    _currentIndex = 0;
+    _currentImage = widget.mainImage;
+    _pageController = PageController();
   }
 
   @override

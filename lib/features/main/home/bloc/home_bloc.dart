@@ -9,6 +9,7 @@ import 'package:tekka_flutter_project/usecases/noti_usecase.dart';
 import 'package:tekka_flutter_project/usecases/search_usecase.dart';
 
 import '../../../../models/product/product_model.dart';
+import '../../../../models/banner/banner_model.dart';
 import '../../../../usecases/home_usecase.dart';
 
 part 'home_event.dart';

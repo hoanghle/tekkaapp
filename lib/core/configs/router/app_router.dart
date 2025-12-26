@@ -32,6 +32,7 @@ import 'package:tekka_flutter_project/features/person/presentation/admin/categor
 import 'package:tekka_flutter_project/features/person/presentation/admin/voucher/choose_voucher_product_page.dart';
 import 'package:tekka_flutter_project/features/person/presentation/admin/voucher/create_voucher_page.dart';
 import 'package:tekka_flutter_project/features/person/presentation/admin/user_management_page.dart';
+import 'package:tekka_flutter_project/features/person/presentation/admin/banner_management_page.dart';
 import 'package:tekka_flutter_project/features/person/presentation/admin/voucher/voucher_management_page.dart';
 import 'package:tekka_flutter_project/features/person/presentation/change_password_page.dart';
 import 'package:tekka_flutter_project/features/person/presentation/noti/add_users_to_noti_page.dart';
@@ -396,10 +397,13 @@ final GoRouter routers = GoRouter(
           name: 'product-page',
           path: '/product',
           builder: (context, state) {
+            final categoryIdStr = state.uri.queryParameters['categoryId'];
+            final categoryId = categoryIdStr != null ? int.tryParse(categoryIdStr) : null;
+            
             return BlocProvider(
               create: (_) =>
                   ProductBloc()..add(const ProductEvent.getAllCategories()),
-              child: const ProductPage(),
+              child: ProductPage(categoryId: categoryId),
             );
           },
         ),
@@ -549,6 +553,13 @@ final GoRouter routers = GoRouter(
           },
         ),
       ],
+    ),
+    GoRoute(
+      name: 'banner-management-page',
+      path: '/banner-management',
+      builder: (context, state) {
+        return const BannerManagementPage();
+      },
     ),
     GoRoute(
       name: 'voucher-management-page',

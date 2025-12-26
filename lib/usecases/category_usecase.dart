@@ -135,7 +135,11 @@ class CategoryUsecases {
   Future<List<Product>> getAllProducts() async {
     try {
       final Response response =
-          await ApiService().get(ApiUrls().apiGetAllProducts());
+          await ApiService().get(ApiUrls().apiGetProductsPagination(
+            page: 1,
+            limit: 1000, // Lấy nhiều để đủ cho selection
+            search: "",
+          ));
       final Map<String, dynamic> data = json.decode(response.body);
       if (data["success"] == true && data["data"] != null) {
         final List<dynamic> list = data["data"];
