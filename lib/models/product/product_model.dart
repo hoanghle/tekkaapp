@@ -8,6 +8,8 @@ part 'product_model.freezed.dart';
 
 @freezed
 class Product with _$Product {
+  const Product._();
+
   const factory Product({
     @JsonKey(name: "id") @Default(0) int id,
     @JsonKey(name: "name") @Default("") String name,
@@ -26,4 +28,36 @@ class Product with _$Product {
   }) = _Product;
 
   factory Product.fromJson(Map<String, dynamic> json) => _$ProductFromJson(json);
+
+  int get minVariantPrice {
+    if (variants == null || variants!.isEmpty) {
+      return price;
+    }
+    
+    int? minPrice;
+    for (var variant in variants!) {
+      if (variant.price != null) {
+        if (minPrice == null || variant.price! < minPrice) {
+          minPrice = variant.price!;
+        }
+      }
+    }
+    return minPrice ?? price;
+  }
+
+  int get maxVariantPrice {
+    if (variants == null || variants!.isEmpty) {
+      return price;
+    }
+    
+    int? maxPrice;
+    for (var variant in variants!) {
+      if (variant.price != null) {
+        if (maxPrice == null || variant.price! > maxPrice) {
+          maxPrice = variant.price!;
+        }
+      }
+    }
+    return maxPrice ?? price;
+  }
 }

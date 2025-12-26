@@ -101,7 +101,7 @@ class SearchBloc extends Bloc<SearchEvent, SearchState> {
     _SearchProducts event,
     Emitter<SearchState> emit,
   ) async {
-    if (event.query.trim().isEmpty) return;
+    if (event.query.trim().isEmpty && event.categoryId == null) return;
 
     _lastQuery = event.query.trim();
     _categoryId = event.categoryId;

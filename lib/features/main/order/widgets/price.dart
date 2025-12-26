@@ -43,12 +43,11 @@ class PriceSection extends StatelessWidget {
               const SizedBox(height: 8),
               PriceRow(label: 'Tổng tiền phí vận chuyển', amount: 0),
               const SizedBox(height: 8),
-              if (discount >= 0)
-                PriceRow(
-                  label: 'Giảm giá',
-                  amount: -discount,
-                  isDiscount: true,
-                ),
+              PriceRow(
+                label: 'Giảm giá',
+                amount: -discount,
+                isDiscount: true,
+              ),
               const Divider(height: 24),
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,

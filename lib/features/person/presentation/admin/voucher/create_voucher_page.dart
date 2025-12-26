@@ -92,6 +92,7 @@ class _CreateVoucherPageState extends State<CreateVoucherPage> {
                     content: Text(state.message!),
                   ),
                 );
+                context.pop();
               }
             },
             builder: (context, state) {
