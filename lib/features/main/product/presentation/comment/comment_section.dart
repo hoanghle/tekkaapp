@@ -78,7 +78,9 @@ class _CommentSectionState extends State<CommentSection> {
                     return const Center(
                       child: Padding(
                         padding: EdgeInsets.all(20),
-                        child: CircularProgressIndicator(),
+                        child: CircularProgressIndicator(
+                          color: AppColor.primaryColor,
+                        ),
                       ),
                     );
                   }

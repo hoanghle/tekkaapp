@@ -62,8 +62,11 @@ class AIAgentUsecase {
   ) async {
     try {
       final Map<String, dynamic> bodyRequest = {
-        "product_names": productNames,
+        "products": productNames,
+        "ai_instruction": aiInstruction ?? ""
       };
+      print("bodyRequest compareProducts: $bodyRequest");
+      print("ApiUrls().apiAICompare(): ${ApiUrls().apiAICompare()}");
       final Response response =
           await ApiService().post(ApiUrls().apiAICompare(), bodyRequest);
       final Map<String, dynamic> data = json.decode(response.body);

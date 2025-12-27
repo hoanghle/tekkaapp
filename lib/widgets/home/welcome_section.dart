@@ -32,8 +32,9 @@ class WelcomeSection extends StatelessWidget {
               ? const Text(
                   "Let's explore the technology!",
                   style: TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.w500,
+                    fontSize: 16,
+                    fontWeight: FontWeight.w600,
+                    fontFamily: AppTextStyle.montFont,
                   ),
                 )
               : Text(

@@ -6,6 +6,7 @@ import 'package:http/http.dart' as http;
 import 'package:tekka_flutter_project/core/configs/api/api_urls.dart';
 import 'package:tekka_flutter_project/core/constants/numbers.dart';
 import 'package:tekka_flutter_project/models/ai_agent/product_compare_response.dart';
+import 'package:tekka_flutter_project/models/product/product_update_status_response.dart';
 import '../core/services/api_service.dart';
 import '../models/attribute/attribute_model.dart';
 import '../models/category/category_model.dart';
@@ -96,10 +97,10 @@ class CategoryUsecases {
     }
   }
 
-  Future<List<Attribute>> getAllAttributes() async {
+  Future<List<Attribute>> getAllAttributes({String? search}) async {
     try {
       final Response response =
-          await ApiService().get(ApiUrls().apiGetAllAttributes());
+          await ApiService().get(ApiUrls().apiGetAllAttributes(search: search ?? ""));
       final Map<String, dynamic> responseData = json.decode(response.body);
       final List<dynamic> data = responseData['data'];
 
@@ -598,6 +599,66 @@ class CategoryUsecases {
       print("Error at getAttributesOfProducts usecase: $e");
       Exception("Error at getAttributesOfProducts usecase: $e");
       rethrow;
+    }
+  }
+
+  Future<List<Product>> getAllProductsByAdminRole({
+    int page = 1,
+    int limit = AppNumber.limitLoad,
+    String search = "",
+    int isActive = 1,
+  }) async {
+    try {
+      final Response response =
+          await ApiService().get(ApiUrls().apiGetAllProductsByAdmin(
+        page: page,
+        limit: limit,
+        search: search,
+        isActive: isActive,
+      ));
+      final Map<String, dynamic> data = json.decode(response.body);
+      if (data["success"] == true) {
+        final List<dynamic> list = data["data"];
+        return list.map((e) => Product.fromJson(e)).toList();
+      } else {
+        return [];
+      }
+    } catch (e) {
+      print("Error at getAllProductsByAdminRole usecase: $e");
+      Exception("Error at getAllProductsByAdminRole usecase: $e");
+      rethrow;
+    }
+  }
+
+  Future<ProductUpdateStatusResponse> updateStatusProduct(int productId, int status) async {
+    try {
+      final Map<String, dynamic> bodyRequest = {"is_active": status};
+      final Response response = await ApiService()
+          .patch(ApiUrls().apiUpdateActivityProduct(productId), bodyRequest);
+      final Map<String, dynamic> data = json.decode(response.body);
+      return ProductUpdateStatusResponse.fromJson(data);
+    } catch (e) {
+      print("Error at updateStatusProduct usecase: $e");
+      Exception("Error at updateStatusProduct usecase: $e");
+      rethrow;
+    }
+  }
+
+  Future<List<Category>> getAllCategoriesByAdminRole() async {
+    try {
+      final Response response =
+          await ApiService().get(ApiUrls().apiGetAllCategoriesByAdminRole());
+      final Map<String, dynamic> responseData = json.decode(response.body);
+      final List<dynamic> data = responseData['data'];
+
+      if (data.isEmpty) {
+        return [];
+      } else {
+        return data.map((e) => Category.fromJson(e)).toList();
+      }
+    } catch (e) {
+      print("Error at get all categories usecase: $e");
+      return [];
     }
   }
 }

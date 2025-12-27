@@ -93,7 +93,9 @@ class _SelectVoucherPageState extends State<SelectVoucherPage> {
                 state is Loading ||
                 state is ApplyingCode ||
                 state is CodeApplied) {
-              return const Center(child: CircularProgressIndicator());
+              return const Center(child: CircularProgressIndicator(
+                color: AppColor.primaryColor,
+              ));
             }
 
             if (state is Error) {

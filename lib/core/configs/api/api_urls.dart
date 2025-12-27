@@ -24,8 +24,11 @@ class ApiUrls {
   Uri apiCreateCategory() => Uri.parse("$baseUrl/api/category/create-category");
   Uri apiCreateFullCategory() => Uri.parse("$baseUrl/api/category/create-full-category");
   Uri apiGetAllCategories() => Uri.parse("$baseUrl/api/category/get-all-categories");
+  Uri apiGetAllCategoriesByAdminRole() => Uri.parse("$baseUrl/api/category/get-admin-all-categories");
   Uri apiDeleteCategory(int id) => Uri.parse("$baseUrl/api/category/delete-category/$id");
-  Uri apiGetAllAttributes() => Uri.parse("$baseUrl/api/attribute/get-all-attributes");
+  Uri apiGetAllAttributes({
+    String search = "",
+  }) => Uri.parse("$baseUrl/api/attribute/get-all-attributes?search=$search");
   Uri apiAddAttributeToCategory() => Uri.parse("$baseUrl/api/category-attributes/bulk");
   Uri apiGetAttributesByCategory(int categoryId) => Uri.parse("$baseUrl/api/category-attributes/$categoryId");
   Uri apiUploadImage() => Uri.parse("$baseUrl/api/upload/upload-image/");
@@ -45,7 +48,7 @@ class ApiUrls {
   Uri apiCreateVariant() => Uri.parse("$baseUrl/api/product-variants/");
   Uri apiCreateVariantsBulk() => Uri.parse("$baseUrl/api/product-variants/bulk");
   Uri apiUpdateVariantsBulk() => Uri.parse("$baseUrl/api/product-variants/bulk-update");
-  Uri apiUpdateActivityProduct(int productId) => Uri.parse("$baseUrl/api/product/update-product/$productId");
+  Uri apiUpdateActivityProduct(int productId) => Uri.parse("$baseUrl/api/product/$productId/status");
   Uri apiGetProductsPagination({
     int limit = AppNumber.limitLoad, 
     int page = 1, 
@@ -73,6 +76,12 @@ class ApiUrls {
     return uri.replace(queryParameters: queryParams);
   }
   Uri apiGetAttributesOfProducts() => Uri.parse("$baseUrl/api/product/get-attribute-of-products");
+  Uri apiGetAllProductsByAdmin({
+    int limit = AppNumber.limitLoad,
+    int page = 1,
+    int isActive = 1,
+    String search = "",
+  }) => Uri.parse("$baseUrl/api/product/get-all-products-by-admin?limit=$limit&page=$page&is_active=$isActive&search=$search");
 
   // attribute
   Uri apiCreateAttribute() => Uri.parse("$baseUrl/api/attribute/create-attribute");
@@ -125,7 +134,7 @@ class ApiUrls {
   // user
   Uri apiGetProfileByToken() => Uri.parse('$baseUrl/api/user/get-profile-by-token');
   Uri apiUpdateUserProfileById(int userId) => Uri.parse('$baseUrl/api/user/update-profile-by-id/$userId');
-  Uri apiGetAllUsers() => Uri.parse('$baseUrl/api/user/get-all-users');
+  Uri apiGetAllUsers({String? search}) => Uri.parse('$baseUrl/api/user/get-all-users?search=$search');
   Uri apiActivateUser(int userId) => Uri.parse('$baseUrl/api/user/activate-user/$userId');
   Uri apiUnactivateUser(int userId) => Uri.parse('$baseUrl/api/user/unactivate-user/$userId');
   Uri apiChangeRoleUser(int userId) => Uri.parse('$baseUrl/api/user/change-role/$userId');

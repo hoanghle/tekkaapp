@@ -64,10 +64,10 @@ class UserUsecases {
     }
   }
 
-  Future<List<User>> getUserList() async {
+  Future<List<User>> getUserList({String? search}) async {
     try {
       final Response response =
-          await ApiService().get(ApiUrls().apiGetAllUsers());
+          await ApiService().get(ApiUrls().apiGetAllUsers(search: search ?? ""));
       final Map<String, dynamic> data = json.decode(response.body);
       if (data["success"] == true) {
         return (data["data"] as List).map((e) => User.fromJson(e)).toList();

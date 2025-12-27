@@ -119,4 +119,10 @@ class ProductEvent with _$ProductEvent {
   }) = _ToggleProductStatus;
   const factory ProductEvent.activateProduct(int id) = _ActivateProduct;
   const factory ProductEvent.deactivateProduct(int id) = _DeactivateProduct;
+  const factory ProductEvent.getAllProductsByAdmin({
+    required int page,
+    required int limit,
+    required int isActive,
+    String? search,
+  }) = _GetAllProductsByAdmin;
 }

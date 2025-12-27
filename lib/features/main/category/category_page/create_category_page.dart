@@ -103,7 +103,9 @@ class _CreateCategoryPageState extends State<CreateCategoryPage> {
                   }
                   
                   if (state is Loading) {
-                    return const Center(child: CircularProgressIndicator());
+                    return const Center(child: CircularProgressIndicator(
+                      color: AppColor.primaryColor,
+                    ));
                   }
 
                   final parentCats = state.parentCategories ?? [];

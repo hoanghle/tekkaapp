@@ -9,6 +9,7 @@ import 'package:tekka_flutter_project/models/user/user_model.dart';
 import 'package:tekka_flutter_project/widgets/my_app_bar.dart';
 import 'package:tekka_flutter_project/widgets/my_button.dart';
 import 'package:tekka_flutter_project/widgets/my_icon_button.dart';
+import 'package:tekka_flutter_project/widgets/my_search_button.dart';
 
 class UserManagementPage extends StatefulWidget {
   const UserManagementPage({super.key});
@@ -18,6 +19,8 @@ class UserManagementPage extends StatefulWidget {
 }
 
 class _UserManagementPageState extends State<UserManagementPage> {
+  final TextEditingController _searchController = TextEditingController();
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -40,12 +43,27 @@ class _UserManagementPageState extends State<UserManagementPage> {
                 "Quản lý người dùng".toUpperCase(),
                 style: AppTextStyle.headerStyle,
               ),
-              const SizedBox(height: AppValue.defaultSpacing),
+              const SizedBox(height: 24),
+              MySearchField(
+                hintText: "Tìm kiếm",
+                controller: _searchController,
+                onChanged: (value) {},
+                onSubmit: (value) {
+                  context
+                      .read<UserManagementBloc>()
+                      .add(UserManagementEvent.getUsers(query: value));
+                },
+              ),
+              const SizedBox(height: 12),
               BlocBuilder<UserManagementBloc, UserManagementState>(
                   builder: (context, state) {
                 if (state is Initial || state is Loading) {
                   return const Expanded(
-                    child: Center(child: CircularProgressIndicator()),
+                    child: Center(
+                      child: CircularProgressIndicator(
+                        color: AppColor.primaryColor,
+                      ),
+                    ),
                   );
                 }
                 return Expanded(
@@ -86,6 +104,15 @@ class _UserManagementPageState extends State<UserManagementPage> {
                                           : AppColor.greyD9Color,
                                     ),
                                   ),
+                                  const SizedBox(height: 4),
+                                  Text(
+                                    "Role: ${user.role.label}",
+                                    style: AppTextStyle.contentStyle.copyWith(
+                                      color: user.isActive == 1
+                                          ? AppColor.blackColor
+                                          : AppColor.greyD9Color,
+                                    ),
+                                  ),
                                 ],
                               ),
                             ),
@@ -108,7 +135,7 @@ class _UserManagementPageState extends State<UserManagementPage> {
                       );
                     },
                     separatorBuilder: (context, index) =>
-                        const SizedBox(height: AppValue.defaultSpacing),
+                        const SizedBox(height: 24),
                     itemCount: state.users.length,
                   ),
                 );

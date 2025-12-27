@@ -132,7 +132,9 @@ class _RegisterOTPPageState extends State<RegisterOTPPage> {
                           ),
                           const SizedBox(height: 32.0),
                           if (state is Loading)
-                            const Center(child: CircularProgressIndicator())
+                            const Center(child: CircularProgressIndicator(
+                              color: AppColor.primaryColor,
+                            ))
                           else
                             MyButton(
                               width: myScreen.width * 0.45,

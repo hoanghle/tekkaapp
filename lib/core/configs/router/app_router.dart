@@ -15,10 +15,12 @@ import 'package:tekka_flutter_project/features/authentication/reset_password/res
 import 'package:tekka_flutter_project/features/main/noti/bloc/noti_bloc.dart';
 import 'package:tekka_flutter_project/features/main/noti/noti_page.dart';
 import 'package:tekka_flutter_project/features/main/order/vnp_payment_page.dart';
+import 'package:tekka_flutter_project/features/main/product/bloc/product_management/product_management_bloc.dart';
 import 'package:tekka_flutter_project/features/main/product/presentation/product_detail_page.dart';
 import 'package:tekka_flutter_project/features/main/home/presentation/home_page.dart';
 import 'package:tekka_flutter_project/features/main/home/presentation/search_page.dart';
-import 'package:tekka_flutter_project/features/main/person_page.dart';
+import 'package:tekka_flutter_project/features/person/person_page.dart';
+import 'package:tekka_flutter_project/features/main/product/presentation/product_page/product_manager_page.dart';
 import 'package:tekka_flutter_project/features/person/logic/attribute_management/attribute_management_bloc.dart';
 import 'package:tekka_flutter_project/features/person/logic/category_management/category_management_bloc.dart';
 import 'package:tekka_flutter_project/features/person/logic/noti_management/noti_management_bloc.dart';
@@ -67,7 +69,6 @@ import '../../../features/main/product/presentation/product_page/edit_attribute_
 import '../../../features/main/product/presentation/product_page/edit_product_page.dart';
 import '../../../features/main/product/presentation/product_page/edit_variant_page.dart';
 import '../../../features/main/product/presentation/product_page/product_filter_page.dart';
-import '../../../features/main/product/presentation/product_page/product_manager_page.dart';
 import '../../../features/main/order/order_page.dart';
 import '../../../features/main/order/checkout_page.dart';
 import '../../../features/main/order/order_success_page.dart';
@@ -147,7 +148,7 @@ final GoRouter routers = GoRouter(
       path: '/product-manager',
       name: 'product-manager-page',
       builder: (context, state) => BlocProvider(
-        create: (_) => ProductBloc()..add(const ProductEvent.getAllProducts()),
+        create: (_) => ProductManagementBloc()..add(const ProductManagementEvent.started()),
         child: const ProductManagerPage(),
       ),
     ),

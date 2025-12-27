@@ -148,7 +148,9 @@ class _EditProductPageState extends State<EditProductPage> {
               final isLoading = state is Loading || currentProduct == null;
 
               if (isLoading) {
-                return const Center(child: CircularProgressIndicator());
+                return const Center(child: CircularProgressIndicator(
+                  color: AppColor.primaryColor,
+                ));
               }
 
               return Column(

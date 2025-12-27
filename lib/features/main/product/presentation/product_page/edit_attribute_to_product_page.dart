@@ -112,7 +112,9 @@ class _EditAttributeToProductPageState
 
                   if (state is! LoadedAttributes)
                     const Expanded(
-                      child: Center(child: CircularProgressIndicator()),
+                      child: Center(child: CircularProgressIndicator(
+                        color: AppColor.primaryColor,
+                      )),
                     )
                   else
                     Expanded(
@@ -222,7 +224,9 @@ class _EditAttributeToProductPageState
                             context: context,
                             barrierDismissible: false,
                             builder: (_) => const Center(
-                                child: CircularProgressIndicator()),
+                                child: CircularProgressIndicator(
+                                  color: AppColor.primaryColor,
+                                )),
                           );
                           await Future.delayed(const Duration(seconds: 1));
                           if (context.mounted) {

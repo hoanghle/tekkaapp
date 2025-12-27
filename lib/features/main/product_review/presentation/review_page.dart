@@ -74,7 +74,9 @@ class ReviewPage extends StatelessWidget {
                 builder: (context, state) {
                   if (state is Loading) {
                     return const Center(
-                      child: CircularProgressIndicator(),
+                      child: CircularProgressIndicator(
+                        color: AppColor.primaryColor,
+                      ),
                     );
                   }
 

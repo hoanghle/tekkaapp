@@ -226,7 +226,9 @@ class _AddAddressPageState extends State<AddAddressPage> {
                   ),
                   const SizedBox(height: 24),
                   state is Loading
-                      ? const Center(child: CircularProgressIndicator())
+                      ? const Center(child: CircularProgressIndicator(
+                        color: AppColor.primaryColor,
+                      ))
                       : Center(
                           child: MyButton(
                             width: size.width * 0.5,
