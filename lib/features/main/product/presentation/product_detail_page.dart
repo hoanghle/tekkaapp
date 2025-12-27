@@ -89,7 +89,7 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
                   if (p.imageUrl != null && p.imageUrl!.isNotEmpty) {
                     allImages.add(p.imageUrl!);
                     allLabels.add('Sản phẩm');
-                    allPrices.add(p.price);
+                    allPrices.add(p.minVariantPrice);
                   }
 
                   if (hasVariants) {

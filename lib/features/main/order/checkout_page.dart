@@ -59,11 +59,12 @@ class _CheckoutPageState extends State<CheckoutPage> {
     final total = _calculateTotal();
     if (total < voucher.minOrderValue) return 0;
 
-    if (voucher.type == 'percentage') {
+    if (voucher.type == 'percent') {
       final discount = total * (voucher.value / 100);
-      return discount > voucher.maxDiscount
-          ? voucher.maxDiscount.toDouble()
-          : discount;
+      if (voucher.maxDiscount > 0 && discount > voucher.maxDiscount) {
+        return voucher.maxDiscount.toDouble();
+      }
+      return discount;
     } else {
       return voucher.value;
     }

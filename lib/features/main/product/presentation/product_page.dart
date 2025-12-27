@@ -15,7 +15,8 @@ import '../../home/presentation/widgets/my_search_bar.dart';
 import '../bloc/product_bloc.dart';
 
 class ProductPage extends StatefulWidget {
-  const ProductPage({super.key});
+  final int? categoryId;
+  const ProductPage({super.key, this.categoryId});
 
   @override
   State<ProductPage> createState() => _ProductPageState();
@@ -28,9 +29,22 @@ class _ProductPageState extends State<ProductPage> {
   @override
   void initState() {
     super.initState();
-    context
-        .read<ProductBloc>()
-        .add(const ProductEvent.getAllCategoriesAndProducts());
+    
+    if (widget.categoryId != null) {
+      context
+          .read<ProductBloc>()
+          .add(const ProductEvent.getAllCategories());
+      
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        context
+            .read<ProductBloc>()
+            .add(ProductEvent.getProductsByCategory(widget.categoryId!));
+      });
+    } else {
+      context
+          .read<ProductBloc>()
+          .add(const ProductEvent.getAllCategoriesAndProducts());
+    }
 
     _productScrollController.addListener(_onScroll);
   }

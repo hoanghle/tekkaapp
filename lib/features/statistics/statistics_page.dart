@@ -224,6 +224,19 @@ class _RevenueTabState extends State<_RevenueTab> {
                                   ),
                                 )
                                 .toList(),
+                            barTouchData: BarTouchData(
+                              touchTooltipData: BarTouchTooltipData(
+                                getTooltipItem: (group, groupIndex, rod, rodIndex) {
+                                  return BarTooltipItem(
+                                    '${NumberFormat('#,###', 'vi').format(rod.toY.toInt())} VNĐ',
+                                    const TextStyle(
+                                      color: Colors.white,
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                  );
+                                },
+                              ),
+                            ),
                             titlesData: FlTitlesData(
                               leftTitles: const AxisTitles(
                                 sideTitles: SideTitles(showTitles: false),
@@ -824,7 +837,7 @@ class _MonthlyProductStatsTabState extends State<_MonthlyProductStatsTab> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        "Tổng số lượng: ${NumberFormat('#,###').format(stats.total?.totalSold ?? 0)}",
+                        "Số lượng sản phẩm bán được: ${NumberFormat('#,###').format(stats.total?.totalSold ?? 0)}",
                         style: AppTextStyle.titleStyle,
                       ),
                       const SizedBox(height: 8),
@@ -989,19 +1002,24 @@ class _MonthlyProductStatsTabState extends State<_MonthlyProductStatsTab> {
                                 PieChartData(
                                   sections: stats.productTotalSale!
                                       .map(
-                                        (product) => PieChartSectionData(
-                                          color: _getRandomLightColor(),
-                                          value: product.sold.toDouble(),
-                                          title:
-                                              "${product.productName}\n${product.percent.toStringAsFixed(1)}%",
-                                          radius: 100,
-                                          titleStyle:
-                                              AppTextStyle.contentStyle.copyWith(
-                                            color: AppColor.whiteColor,
-                                            fontWeight: FontWeight.bold,
-                                            fontSize: AppValue.smallFontSize,
-                                          ),
-                                        ),
+                                        (product) {
+                                          final shortName = product.productName.length > 15
+                                              ? '${product.productName.substring(0, 15)}...'
+                                              : product.productName;
+                                          return PieChartSectionData(
+                                            color: _getRandomLightColor(),
+                                            value: product.sold.toDouble(),
+                                            title:
+                                                "$shortName\n${product.percent.toStringAsFixed(1)}%",
+                                            radius: 100,
+                                            titleStyle:
+                                                AppTextStyle.contentStyle.copyWith(
+                                              color: AppColor.whiteColor,
+                                              fontWeight: FontWeight.bold,
+                                              fontSize: AppValue.smallFontSize,
+                                            ),
+                                          );
+                                        },
                                       )
                                       .toList(),
                                   sectionsSpace: 2,

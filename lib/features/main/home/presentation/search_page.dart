@@ -29,8 +29,8 @@ class SearchPage extends StatelessWidget {
     return BlocProvider(
       create: (context) {
         final bloc = SearchBloc(HomeUsecases(), SearchUsecases());
-        // Chỉ load initial data nếu ko có initialQuery
-        if (initialQuery == null || initialQuery!.isEmpty) {
+        // Chỉ load initial data nếu ko có initialQuery và ko có categoryId
+        if ((initialQuery == null || initialQuery!.isEmpty) && categoryId == null) {
           bloc.add(const SearchEvent.loadInitialData());
         }
         return bloc;
@@ -67,8 +67,11 @@ class _SearchPageContentState extends State<_SearchPageContent> {
   void initState() {
     super.initState();
 
-    if (widget.initialQuery != null && widget.initialQuery!.isNotEmpty) {
-      _searchController.text = widget.initialQuery!;
+    if ((widget.initialQuery != null && widget.initialQuery!.isNotEmpty) || 
+        widget.categoryId != null) {
+      if (widget.initialQuery != null && widget.initialQuery!.isNotEmpty) {
+        _searchController.text = widget.initialQuery!;
+      }
       _hasAutoSearched = true;
     } else {
       _searchController.addListener(_onSearchTextChanged);
@@ -87,7 +90,7 @@ class _SearchPageContentState extends State<_SearchPageContent> {
           FocusScope.of(context).unfocus();
           context.read<SearchBloc>().add(
                 SearchEvent.searchProducts(
-                  widget.initialQuery!,
+                  widget.initialQuery ?? '',
                   categoryId: widget.categoryId,
                 ),
               );
