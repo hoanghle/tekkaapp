@@ -190,21 +190,22 @@ class _AiCompareSelectionPageState extends State<AiCompareSelectionPage> {
                             .add(AiCompareEvent.selectProducts(value));
                       },
                     ),
-                    // const SizedBox(height: 24),
-                    // Text(
-                    //   "Mô tả nhu cầu",
-                    //   style: AppTextStyle.contentStyle.copyWith(
-                    //     fontWeight: FontWeight.w600,
-                    //     fontSize: 16,
-                    //   ),
-                    // ),
-                    // const SizedBox(height: 10),
-                    // MyAreaTextField(
-                    //   controller: _aiAgentController,
-                    //   maxLines: 5,
-                    //   hint:
-                    //       "Hãy mô tả ngắn gọn nhu cầu của bạn để AI có thể cho bạn sản phẩm hợp lý nhất dựa theo dữ kiện so sánh. Ví dụ: Laptop văn phòng tốt nhất; Sinh viên cần chi phí rẻ,...",
-                    // ),
+                    const SizedBox(height: 24),
+                    Text(
+                      "Mô tả nhu cầu",
+                      style: AppTextStyle.contentStyle.copyWith(
+                        fontWeight: FontWeight.w600,
+                        fontSize: 16,
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                    MyAreaTextField(
+                      controller: _aiAgentController,
+                      maxLines: 5,
+                      maxLength: 100,
+                      hint:
+                          "Hãy mô tả ngắn gọn nhu cầu của bạn để AI có thể cho bạn sản phẩm hợp lý nhất dựa theo dữ kiện so sánh. Ví dụ: Laptop thích hợp để chơi game,...",
+                    ),
                     const SizedBox(height: 45),
                     !state.isComparing
                         ? MyButton(
@@ -212,12 +213,12 @@ class _AiCompareSelectionPageState extends State<AiCompareSelectionPage> {
                             label: "Tiến hành so sánh",
                             isDisabled: state.selectedProducts.length < 2,
                             onTap: () {
-                              context
-                                  .read<AiCompareBloc>()
-                                  .add(AiCompareEvent.compare(
-                                    products: state.selectedProducts,
-                                    // aiInstruction: _aiAgentController.text,
-                                  ));
+                              context.read<AiCompareBloc>().add(
+                                    AiCompareEvent.compare(
+                                      products: state.selectedProducts,
+                                      aiInstruction: _aiAgentController.text,
+                                    ),
+                                  );
                             },
                           )
                         : Container(

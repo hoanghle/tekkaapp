@@ -251,8 +251,20 @@ class _HomePageState extends State<HomePage> {
 
                       if (state.banners.isNotEmpty) {
                         return BannerCarousel(banners: state.banners);
+                      } else {
+                        return Container(
+                          width: double.infinity,
+                          height: 160,
+                          decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(12)),
+                          child: Image.asset(
+                            AppString.defaultBanner,
+                            width: double.infinity,
+                            height: 160,
+                            fit: BoxFit.cover,
+                          ),
+                        );
                       }
-                      return const SizedBox(height: 160);
                     },
                   ),
                   const SizedBox(height: 20),
