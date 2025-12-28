@@ -149,6 +149,7 @@ class _OverviewState extends State<Overview> {
                           child: Container(
                             margin: const EdgeInsets.only(right: 8),
                             child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.center,
                               children: [
                                 Container(
                                   width: 55,
@@ -177,6 +178,7 @@ class _OverviewState extends State<Overview> {
                                   const SizedBox(height: 4),
                                   SizedBox(
                                     width: 55,
+                                    height: 32,
                                     child: Text(
                                       label,
                                       textAlign: TextAlign.center,

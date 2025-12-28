@@ -113,9 +113,6 @@ class RegisterBloc extends Bloc<RegisterEvent, RegisterState> {
             email: event.email,
             password: event.password,
             rePassword: event.rePassword));
-      } else {
-        emit(const RegisterState.registerError(
-            "Đã có lỗi xảy ra. Vui lòng thử lại"));
       }
     }
   }
