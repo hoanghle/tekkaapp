@@ -56,3 +56,5 @@ android/app/src/main/AndroidManifest.xml
 /windows/
 
 .env
+
+lib/firebase_options.dart
