@@ -58,3 +58,4 @@ android/app/src/main/AndroidManifest.xml
 .env
 
 lib/firebase_options.dart
+firebase.json
